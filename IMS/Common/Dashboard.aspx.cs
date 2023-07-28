@@ -36,15 +36,15 @@ namespace IMS.Common
                 {
                     auditorPanel.Visible = false;
                     Panel1.Visible = true;
-                    //BindReturnedCashpayout();
-                    //BindReturnedBankDrop();
-                    //BindReturnPhysicalInventory();
-                    //BindInvoiceInventory();
-                    //BindDEOSales();
-                    //BindOtherInventory();
+                    BindReturnedCashpayout();
+                    BindReturnedBankDrop();
+                    BindReturnPhysicalInventory();
+                    BindInvoiceInventory();
+                    BindDEOSales();
+                    BindOtherInventory();
                     BindPaperStatus();
-                    //BindReturnInventory();
-                    //BindCreditInventory();
+                    BindReturnInventory();
+                    BindCreditInventory();
                     if (Session["mRoleID"] != null)
                     {
                         if (Session["mRoleID"].ToString().Trim() == "2" || (Session["stype"] != null && Session["stype"].ToString().Trim() == "2"))
@@ -62,7 +62,7 @@ namespace IMS.Common
                             ssvrPanel.Visible = false;
                             //BindReturnedCashpayout();
                             //BindReturnedBankDrop();
-                            //  gvDEAlert.DataBind();
+                            //gvDEAlert.DataBind();
                         }
                         else
                         {
