@@ -788,7 +788,7 @@ namespace IMS.Audit
                 bankDropModel.InitiateComment = txtInit.Text.Trim();
                 bankDropModel.Status = 0;
                 bankDropModel.CompId = _CompanyId;
-                bankDropModel.SiteId = _SiteId;
+                bankDropModel.SiteId = Session["SId"].ToString(); ;
                 if (lstCashPayoutDetailModels.Count > 0)
                     bankDropModel.CashPaidToEmp = lstCashPayoutDetailModels.Sum(cc => cc.CashPaidAmount);
                 bankDropModel.InitiateComment = txtInit.Text.Trim();
