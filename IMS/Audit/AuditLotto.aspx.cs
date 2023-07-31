@@ -24,24 +24,13 @@ namespace IMS.Audit
         SqlDatabase db; SqlConnection contran; SqlCommand cmd;
         String sql, field; DataSet ds; IDataReader DataReader = null;
         bool _flag = false;
+        decimal Pk_SalesDocId;
         static string _RoleId, _SiteId = string.Empty;
         #region [Sales Document Voucher Primary Key]
         /// <summary>
         /// Sales Document Voucher Primary Key
         /// </summary>
-        public decimal Pk_SalesDocId
-        {
-            get
-            {
-                decimal id = 0;
-                decimal.TryParse(pk_SalesDocId.Value, out id);
-                return id;
-            }
-            set
-            {
-                pk_SalesDocId.Value = value.ToString();
-            }
-        }
+        
         #endregion
 
         #region [Page Load Event New]

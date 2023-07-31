@@ -72,7 +72,7 @@
                     <div class="box box-primary">
                         <div class="box-header with-border">
                             <h3 class="box-title"></h3>
-                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow:auto;">
+                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
                                     <ItemTemplate>
                                         <table class="table">
@@ -143,7 +143,7 @@
                                     <asp:TemplateField HeaderText="Item">
                                         <ItemTemplate>
                                             <a href="../EOD/LottoVarianceReport.aspx">
-                                            <asp:Label ID="lblItem" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
+                                                <asp:Label ID="lblItem" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
                                         </ItemTemplate>
                                         <FooterTemplate>
                                             <asp:Label ID="lblFT" runat="server" Text="Total"></asp:Label>

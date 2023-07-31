@@ -1028,7 +1028,7 @@ namespace IMS.Audit
                     _lstCashPayoutInvoice = new List<EODFileModel>();
                     _lstInternalCashPayoutInvoice = new List<EODFileModel>();
                     lstEmp = new List<CashPayoutDetailModel>();
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "EOD/NewCashPayOut.aspx';", true);
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "Audit/NewAuditCashPayout.aspx';", true);
                 }
                 else
                 {

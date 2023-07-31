@@ -35,7 +35,7 @@ namespace IMS.EOD
                 PayrollQuery.FillDDNon(ddlEmp, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                 ddlEmp.Items.Insert(0, new ListItem("---Select---", "0"));
                 ddlSite.Enabled = false;
-                DisableEnable();
+                //DisableEnable();
                 //gvbind();
             }
 
@@ -247,7 +247,7 @@ namespace IMS.EOD
                         {
                             PayrollComp = Convert.ToInt32(dt.Rows[0][0]);
                         }
-                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'");
+                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "' and ShiftId='" + hfShiftId.Value + "'");
                         if (dtAtten != null)
                         {
                             if (dtAtten.Rows.Count > 0)
@@ -306,7 +306,7 @@ namespace IMS.EOD
                         {
                             PayrollComp = Convert.ToInt32(dt.Rows[0][0]);
                         }
-                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'");
+                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'AND ShiftId='" + hfShiftId.Value + "'");
                         if (dtAtten != null)
                         {
                             if (dtAtten.Rows.Count > 0)
