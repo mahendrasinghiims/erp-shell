@@ -116,7 +116,10 @@ namespace IMS.Audit
                         //btnSubmit.Style["display"] = "inline-block";
                         //btnUpdate.Style["display"] = "none";
                     }
-
+                    if (!_flag)
+                    {
+                        gvbind();
+                    }
                     //DataTable srch = Query.ShowResult.FetchDataTable("SELECT * from [tbl_EODFile] WHERE [SaleType]='Fuel' AND [SaleDocId] IS NULL AND [InitDate]='" + txtDate.Text + "'");//='" + Request.QueryString["VId"].ToString() + "'");
                     //if (srch != null)
                     //{

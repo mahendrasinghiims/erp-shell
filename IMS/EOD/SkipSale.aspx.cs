@@ -29,7 +29,7 @@ namespace IMS.EOD
         private void FillSkipSaleList()
         {
             sql = "";
-            sql = "EXEC [dbo].[usp_getSkipSaleList] '" + Session["SId"].ToString() + "'";
+            sql = "EXEC [dbo].[usp_getSkipSaleList] '" + Session["SId"].ToString() + "','" + Session["DEODt"].ToString() + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {

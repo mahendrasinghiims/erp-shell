@@ -844,6 +844,7 @@
     <Content Include="Audit\AuditReturnInventoryList.aspx" />
     <Content Include="Audit\AuditSettlement.aspx" />
     <Content Include="Audit\AuditShortageInvoice.aspx" />
+    <Content Include="Audit\AuditSkipSale.aspx" />
     <Content Include="Audit\AuditTender.aspx" />
     <Content Include="Audit\AuditTenderDetails.aspx" />
     <Content Include="Audit\AuditTobacco.aspx" />
@@ -2163,6 +2164,13 @@
     </Compile>
     <Compile Include="Audit\AuditShortageInvoice.aspx.designer.cs">
       <DependentUpon>AuditShortageInvoice.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\AuditSkipSale.aspx.cs">
+      <DependentUpon>AuditSkipSale.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditSkipSale.aspx.designer.cs">
+      <DependentUpon>AuditSkipSale.aspx</DependentUpon>
     </Compile>
     <Compile Include="Audit\AuditTender.aspx.cs">
       <DependentUpon>AuditTender.aspx</DependentUpon>
