@@ -139,5 +139,42 @@ namespace IMSDataProvider
             { string errorMsg = ex.Message; return new List<CStoreReportModel>(); }
         }
         #endregion
+        public List<SkipUberDoordashReportModel> GetSkipUberDoordashSalesReport(int reportType,bool isMonthly, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<SkipUberDoordashReportModel> lst = new List<SkipUberDoordashReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Skip Sales Mothly Report
+                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.SkipSalesMonthlyReport)
+                        return lst;
+
+                    // This code will send Skip Sales Daily Report
+                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.SkipSalesDailyReport)
+                        return lst;
+
+                    // This code will send Uber Sales Mothly Report
+                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.UberSalesMonthlyReport)
+                        return lst;
+
+                    // This code will send Uber Sales Daily Report
+                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.UberSalesDailyReport)
+                        return lst;
+
+                    // This code will send Doordash Sales Mothly Report
+                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.DoordashMonthlyReport)
+                        return lst;
+
+                    // This code will send Doordash Sales Daily Report
+                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.DoordashDailyReport)
+                        return lst;
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<SkipUberDoordashReportModel>(); }
+        }
+
     }
 }
