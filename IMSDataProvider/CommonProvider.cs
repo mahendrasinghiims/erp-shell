@@ -539,5 +539,45 @@ namespace IMSDataProvider
                 return result;
             }
         }
+
+        public List<CommonModel> GetSite()
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<CommonModel> result = db.tbl_Site.Select(cc => new CommonModel
+                    {
+                        SiteId = cc.SiteCode,
+                        SiteName = cc.SiteName
+                    }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
+            }
+        }
+
+        public List<CommonModel> GetSiteByCompanyName(string name = "")
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<CommonModel> result = db.tbl_Site.Where(cc => cc.CompanyName == name || name == "").Select(cc => new CommonModel
+                    {
+                        SiteId = cc.SiteCode,
+                        SiteName = cc.SiteName
+                    }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
+            }
+        }
     }
 }
