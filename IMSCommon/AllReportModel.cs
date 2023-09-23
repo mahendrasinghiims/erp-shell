@@ -149,4 +149,14 @@ namespace IMSCommon
         public decimal FoodOtherCredits { get; set; }
         public decimal RunningDiff { get; set; }
     }
+    public class SkipUberDoordashReportModel
+    {
+        public int MonthNumber { get; set; }
+        public string SiteName { get; set; }
+        public decimal SalefromReconcillation { get; set; }
+        public decimal SaleFromPortal { get; set; }
+        public decimal SaleDiff { get; set; }
+        public decimal Settlement { get; set; }
+        public decimal DiffSettlement { get; set; }
+    }
 }
