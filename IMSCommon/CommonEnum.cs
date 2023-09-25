@@ -20,14 +20,14 @@ namespace IMSCommon
     }
     public enum SkipUberDoordashReportTypeEnum
     {
-        SkipSalesMonthlyReport = 1,
-        SkipSalesDailyReport = 2,
-        UberSalesMonthlyReport = 3,
-        UberSalesDailyReport = 4,
-        DoordashMonthlyReport = 5,
-        DoordashDailyReport = 6,
-        CombineMonthlyReport = 7,
-        CombineDailyReport = 8
+        SkipSalesMonthlyReport = 2,
+        SkipSalesDailyReport = 1,
+        UberSalesMonthlyReport = 4,
+        UberSalesDailyReport = 3,
+        DoordashMonthlyReport = 6,
+        DoordashDailyReport = 5,
+        CombineMonthlyReport = 8,
+        CombineDailyReport = 7
     }
 
 

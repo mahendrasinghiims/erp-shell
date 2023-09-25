@@ -232,12 +232,19 @@
         const tblSUDDailyReport = $('#tblSUDDailyReport');
         const tblSUDMonthlyReportBody = $('#tblSUDMonthlyReport tbody');
         const tblSUDMonthlyReport = $('#tblSUDMonthlyReport');
+        
         var GlbReport = {
             SalefromReconcillation:0,
             SaleFromPortal:0,
             SaleDiff:0,
             Settlement:0,
-            DiffSettlement:0
+            DiffSettlement: 0,
+
+            SumOfTotalSaleFormEODReconcillation: 0,
+            SumOfTotalSaleFromPortal: 0,
+            SumOfTotalDifference: 0,
+            SumOfTotalSettlement: 0,
+            SumOfTotalDifferenceInSettlement:0
         };
 
         $(document).ready(function () {
@@ -254,33 +261,8 @@
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
             reset();
-            /*reportTypeVal=1 for Skip Sale Monthly Report,
-             * 2 For Skip Sale Daily Report, 
-             * 3 Uber SaleMonthly Report,
-             * 4 Uber Sale Daily Report,
-             * 5 Doordash Monthly Report,
-             * 6 Doordash Daily Report,
-             * 7 Combined Monthly Report
-             * 8 Combined Daily Report
-             */
             var siteId = $("#ddlSite").val() || "";
-            let reportTypeVal = 0;
-            if ($("#ddl_SkipUberDoordash").val() == 1 && isChecked)
-                reportTypeVal = 1;
-            if ($("#ddl_SkipUberDoordash").val() == 1 && !isChecked)
-                reportTypeVal = 2;
-            if ($("#ddl_SkipUberDoordash").val() == 2 && isChecked)
-                reportTypeVal = 3;
-            if ($("#ddl_SkipUberDoordash").val() == 2 && !isChecked)
-                reportTypeVal = 4;
-            if ($("#ddl_SkipUberDoordash").val() == 3 && isChecked)
-                reportTypeVal = 5;
-            if ($("#ddl_SkipUberDoordash").val() == 3 && !isChecked)
-                reportTypeVal = 6;
-            if ($("#ddl_SkipUberDoordash").val() == 4 && isChecked)
-                reportTypeVal = 7;
-            if ($("#ddl_SkipUberDoordash").val() == 4 && !isChecked)
-                reportTypeVal = 8;
+            let reportTypeVal = $("#ddl_SkipUberDoordash").val();
             var fromDate = $("#fm_Datepicker").val();
             var toDate = $("#to_Datepicker").val();
             var dataToSend = {
@@ -307,30 +289,30 @@
                                 if (data.length > 0) {
                                     $.each(data, function (index, item) {
 
-                                        GlbReport.SalefromReconcillation = parseFloat(GlbReport.SalefromReconcillation || 0) + parseFloat(item.SalefromReconcillation);
-                                        GlbReport.SaleFromPortal = parseFloat(GlbReport.SaleFromPortal || 0) + parseFloat(item.SaleFromPortal);
-                                        GlbReport.SaleDiff = parseFloat(GlbReport.SaleDiff || 0) + parseFloat(item.SaleDiff);
-                                        GlbReport.Settlement = parseFloat(GlbReport.Settlement || 0) + parseFloat(item.Settlement);
-                                        GlbReport.DiffSettlement = parseFloat(GlbReport.DiffSettlement || 0) + parseFloat(item.DiffSettlement);
+                                        GlbReport.SumOfTotalSaleFormEODReconcillation = parseFloat(GlbReport.SumOfTotalSaleFormEODReconcillation || 0) + parseFloat(item.SumOfTotalSaleFormEODReconcillation);
+                                        GlbReport.SumOfTotalSaleFromPortal = parseFloat(GlbReport.SumOfTotalSaleFromPortal || 0) + parseFloat(item.SumOfTotalSaleFromPortal);
+                                        GlbReport.SumOfTotalDifference = parseFloat(GlbReport.SumOfTotalDifference || 0) + parseFloat(item.SumOfTotalDifference);
+                                        GlbReport.SumOfTotalSettlement = parseFloat(GlbReport.SumOfTotalSettlement || 0) + parseFloat(item.SumOfTotalSettlement);
+                                        GlbReport.SumOfTotalDifferenceInSettlement = parseFloat(GlbReport.SumOfTotalDifferenceInSettlement || 0) + parseFloat(item.SumOfTotalDifferenceInSettlement);
 
                                         var row = '<tr>' +
                                             '<td>' + (index + 1) + '</td>' +
                                             '<td>' + item.SiteName + '</td>' +
                                             '<td>' + item.YearNumber + '</td>' +
                                             '<td>' + item.MonthName + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SalefromReconcillation).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SaleFromPortal).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SaleDiff).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.Settlement).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.DiffSettlement).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSaleFormEODReconcillation).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSaleFromPortal).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalDifference).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSettlement).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalDifferenceInSettlement).toFixed(2) + '</td>' +
                                             '</tr>';
                                         tblSUDMonthlyReportBody.append(row);
                                     });
-                                    $("#lbl_MSalesfromReconcilation").text(GlbReport.SalefromReconcillation.toFixed(2));
-                                    $("#lbl_MSalesfromPortal").text(GlbReport.SaleFromPortal.toFixed(2));
-                                    $("#lbl_MDifference").text(GlbReport.SaleDiff.toFixed(2));
-                                    $("#lbl_MSettlement").text(GlbReport.Settlement.toFixed(2));
-                                    $("#lbl_MDifferenceInSettlement").text(GlbReport.DiffSettlement.toFixed(2));
+                                    $("#lbl_MSalesfromReconcilation").text(GlbReport.SumOfTotalSaleFormEODReconcillation.toFixed(2));
+                                    $("#lbl_MSalesfromPortal").text(GlbReport.SumOfTotalSaleFromPortal.toFixed(2));
+                                    $("#lbl_MDifference").text(GlbReport.SumOfTotalDifference.toFixed(2));
+                                    $("#lbl_MSettlement").text(GlbReport.SumOfTotalSettlement.toFixed(2));
+                                    $("#lbl_MDifferenceInSettlement").text(GlbReport.SumOfTotalDifferenceInSettlement.toFixed(2));
                                    }
                                 else {
                                     reset();
@@ -372,7 +354,7 @@
                                         var row = '<tr>' +
                                             '<td>' + (index + 1) + '</td>' +
                                             '<td>' + item.SiteName + '</td>' +
-                                            '<td>' + item.SaleDocDate + '</td>' +
+                                            '<td>' + item.StrSaleDocDate + '</td>' +
 
                                             '<td class="tableAmount ">' + parseFloat(item.SalefromReconcillation).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.SaleFromPortal).toFixed(2) + '</td>' +
@@ -421,7 +403,13 @@
                 SaleFromPortal: 0,
                 SaleDiff: 0,
                 Settlement: 0,
-                DiffSettlement: 0
+                DiffSettlement: 0,
+
+                SumOfTotalSaleFormEODReconcillation: 0,
+                SumOfTotalSaleFromPortal: 0,
+                SumOfTotalDifference: 0,
+                SumOfTotalSettlement: 0,
+                SumOfTotalDifferenceInSettlement: 0
             };
         }
 

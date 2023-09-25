@@ -98,6 +98,8 @@ namespace IMSCommon
         public decimal SumOfCigaretteSales { get; set; }
         public decimal SumOfTotalOfCategoriesSale { get; set; }
         public decimal SumOfDifferenceOfCategory { get; set; }
+        public decimal SumOfTax { get; set; }
+        public decimal Tax { get; set; }
     }
     public class ElectronicSalesReportModel
     {
@@ -151,12 +153,21 @@ namespace IMSCommon
     }
     public class SkipUberDoordashReportModel
     {
+        public int YearNumber { get; set; }
+        public string MonthName { get; set; }
         public int MonthNumber { get; set; }
+        public string StrSaleDocDate { get; set; }
         public string SiteName { get; set; }
         public decimal SalefromReconcillation { get; set; }
         public decimal SaleFromPortal { get; set; }
         public decimal SaleDiff { get; set; }
         public decimal Settlement { get; set; }
         public decimal DiffSettlement { get; set; }
+
+        public decimal SumOfTotalSaleFormEODReconcillation { get; set; }
+        public decimal SumOfTotalSaleFromPortal { get; set; }
+        public decimal SumOfTotalDifference { get; set; }
+        public decimal SumOfTotalSettlement { get; set; }
+        public decimal SumOfTotalDifferenceInSettlement { get; set; }
     }
 }
