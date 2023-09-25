@@ -327,7 +327,6 @@
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
             reset();
-            debugger;
             var siteId = $("#ddlSite").val() || "";
             var fromDate = $("#fm_Datepicker").val();
             var toDate = $("#to_Datepicker").val();

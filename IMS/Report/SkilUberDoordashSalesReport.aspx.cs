@@ -21,7 +21,7 @@ namespace IMS.Report
         }
 
         [WebMethod]
-        public static string GetDepartmentSalesReport(int reportType, bool isMonthly, string siteCode, DateTime? fromDate = null, DateTime? toDate = null)
+        public static string GetSkipUberDoordashSalesReport(int reportType, bool isMonthly, string siteCode, DateTime? fromDate = null, DateTime? toDate = null)
         {
             List<SkipUberDoordashReportModel> result = report.GetSkipUberDoordashSalesReport(reportType, isMonthly, siteCode, fromDate, toDate);
             JavaScriptSerializer serializer = new JavaScriptSerializer();

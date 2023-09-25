@@ -1,15 +1,16 @@
 ﻿
+#region [ Namespaces ]
 
 using IMSCommon;
 using IMSCommon.Interfaces;
 using IMSEntityModel;
-using PayrollDataAccess;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Objects;
 using System.Data.SqlClient;
 using System.Linq;
+
+#endregion
 
 namespace IMSDataProvider
 {
@@ -87,11 +88,11 @@ namespace IMSDataProvider
                 {
                     // This code will send Electronic Settlement Mothly Report
                     if (reportType == ReportTypeEnum.ElectronicSettlementMonthlyReport)
-                        lst= ExecuteCommonReportProcedure<ElectronicSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
+                        lst = ExecuteCommonReportProcedure<ElectronicSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
 
                     // This code will send Electronic Settlement Daily Report
                     if (reportType == ReportTypeEnum.ElectronicSettlementDailyReport)
-                        lst= ExecuteCommonReportProcedure<ElectronicSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
+                        lst = ExecuteCommonReportProcedure<ElectronicSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
                     return lst;
                 }
             }
@@ -139,42 +140,57 @@ namespace IMSDataProvider
             { string errorMsg = ex.Message; return new List<CStoreReportModel>(); }
         }
         #endregion
-        public List<SkipUberDoordashReportModel> GetSkipUberDoordashSalesReport(int reportType,bool isMonthly, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+
+
+        #region [Get Skip Uber Doordash Sales Report]
+        /// <summary>
+        /// Data Provider - Get Skip Uber Doordash Sales Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="isMonthly"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<SkipUberDoordashReportModel> GetSkipUberDoordashSalesReport(int reportType, bool isMonthly, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {
-                List<SkipUberDoordashReportModel> lst = new List<SkipUberDoordashReportModel>();
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    // This code will send Skip Sales Mothly Report
-                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.SkipSalesMonthlyReport)
-                        return lst;
+                    SkipUberDoordashReportTypeEnum spReportType = SkipUberDoordashReportTypeEnum.CombineDailyReport;
 
-                    // This code will send Skip Sales Daily Report
-                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.SkipSalesDailyReport)
-                        return lst;
+                    if (reportType == (int)SkipUberDoordashEnum.SkipSalesReport)
+                        spReportType = isMonthly ? SkipUberDoordashReportTypeEnum.SkipSalesMonthlyReport :
+                                SkipUberDoordashReportTypeEnum.SkipSalesDailyReport;
 
-                    // This code will send Uber Sales Mothly Report
-                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.UberSalesMonthlyReport)
-                        return lst;
+                    if (reportType == (int)SkipUberDoordashEnum.DoordashReport)
+                        spReportType = isMonthly ? SkipUberDoordashReportTypeEnum.DoordashMonthlyReport :
+                                SkipUberDoordashReportTypeEnum.DoordashDailyReport;
 
-                    // This code will send Uber Sales Daily Report
-                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.UberSalesDailyReport)
-                        return lst;
+                    if (reportType == (int)SkipUberDoordashEnum.UberSalesReport)
+                        spReportType = isMonthly ? SkipUberDoordashReportTypeEnum.UberSalesMonthlyReport :
+                                SkipUberDoordashReportTypeEnum.UberSalesDailyReport;
 
-                    // This code will send Doordash Sales Mothly Report
-                    if (isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.DoordashMonthlyReport)
-                        return lst;
+                    if (reportType == (int)SkipUberDoordashEnum.CombineReport)
+                        spReportType = isMonthly ? SkipUberDoordashReportTypeEnum.CombineMonthlyReport :
+                                SkipUberDoordashReportTypeEnum.CombineDailyReport;
 
-                    // This code will send Doordash Sales Daily Report
-                    if (!isMonthly && reportType == (int)SkipUberDoordashReportTypeEnum.DoordashDailyReport)
-                        return lst;
-                    return lst;
+                    var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@ReportType",Value=(int)spReportType},
+                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode},
+                          new SqlParameter {ParameterName="@FromDate",Value=fromDate},
+                          new SqlParameter {ParameterName="@ToDate",Value=toDate}
+                    };
+
+                    string _proc = @"sp_DoordashSkipUberReport @ReportType,@SiteCode,@FromDate,@ToDate";
+                    return ExecuteSQLQueryToList<SkipUberDoordashReportModel>(_proc, sqlparams);
                 }
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<SkipUberDoordashReportModel>(); }
-        }
+        } 
+        #endregion
 
     }
 }

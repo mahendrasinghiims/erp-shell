@@ -98,42 +98,43 @@
 
                                 <div class="row mb-3">
                                     <br />
-                                    <div class="row mb-3 col-sm-3">
+                                    <div class="row mb-3 col-sm-4">
                                         <label for="Site" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
                                             <select class="form-control" id="ddlSite" onchange="bindTable()"></select>
                                         </div>
                                     </div>
-                                    <div class="row mb-3 col-sm-3">
+                                    <div class="row mb-3 col-sm-4">
                                         <label for="Month" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Month</label>
                                         <div class="col-sm-10">
                                             <select class="form-control" id="ddlMonth"></select>
                                         </div>
                                     </div>
-                                    <div class="row mb-3 col-sm-3">
-                                        <label for="Skip/Uber/Doordash" title="Skip/Uber/Doordash" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Skip/Uber/Doordash</label>
-                                        <div class="col-sm-10">
-                                            <select class="form-control" id="ddl_SkipUberDoordash">
+                                    <div class="row mb-3 col-sm-4">
+                                        <label for="Skip/Uber/Doordash" title="Skip/Uber/Doordash" style="padding: 5px" class="col-sm-4 col-form-label col-form-label-sm">Skip/Uber/Doordash</label>
+                                        <div class="col-sm-8">
+                                            <select class="form-control" id="ddl_SkipUberDoordash" onchange="bindTable()">
                                                 <option value="1">Skip Sales</option>
                                                 <option value="2">Uber Sales</option>
                                                 <option value="3">Doordash Sales</option>
+                                                <option value="4">Combine</option>
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="row mb-3 col-sm-3">
+                                    <div class="row mb-3 col-sm-4">
                                         <label for="From" title="From" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">From</label>
                                         <div class="col-sm-10">
                                             <input type="text" autocomplete="off" class="form-control form-control-sm" id="fm_Datepicker" />
                                         </div>
                                     </div>
-                                    <div class="row mb-3 col-sm-3">
+                                    <div class="row mb-3 col-sm-4">
                                         <label for="To" title="To" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">To</label>
                                         <div class="col-sm-10">
                                             <input type="text" autocomplete="off" class="form-control form-control-sm" id="to_Datepicker" />
                                         </div>
                                     </div>
-                                    <div class="row mb-3 col-sm-1">
-                                        <div class="col-sm-10">
+                                    <div class="row mb-3 col-sm-4">
+                                        <div class="col-sm-3">
                                             <input type="button" title="Search" id="btnSearch" onclick=" bindTable()" class="btn btn-primary" value="Search" />
                                         </div>
                                     </div>
@@ -196,7 +197,7 @@
                                         </tbody>
                                         <tfoot>
                                             <tr>
-                                                <td colspan="4"><strong style="font-size: 18px; font-weight: 700">Total:</strong>  </td>
+                                                <td colspan="3"><strong style="font-size: 18px; font-weight: 700">Total:</strong>  </td>
                                                 <td class="tableAmount">
                                                     <label id="lbl_SalesfromReconcilation"></label>
                                                 </td>
@@ -231,12 +232,19 @@
         const tblSUDDailyReport = $('#tblSUDDailyReport');
         const tblSUDMonthlyReportBody = $('#tblSUDMonthlyReport tbody');
         const tblSUDMonthlyReport = $('#tblSUDMonthlyReport');
+        
         var GlbReport = {
             SalefromReconcillation:0,
             SaleFromPortal:0,
             SaleDiff:0,
             Settlement:0,
-            DiffSettlement:0
+            DiffSettlement: 0,
+
+            SumOfTotalSaleFormEODReconcillation: 0,
+            SumOfTotalSaleFromPortal: 0,
+            SumOfTotalDifference: 0,
+            SumOfTotalSettlement: 0,
+            SumOfTotalDifferenceInSettlement:0
         };
 
         $(document).ready(function () {
@@ -254,19 +262,21 @@
             let isChecked = $("#chkToggle").is(':checked');
             reset();
             var siteId = $("#ddlSite").val() || "";
+            let reportTypeVal = $("#ddl_SkipUberDoordash").val();
             var fromDate = $("#fm_Datepicker").val();
             var toDate = $("#to_Datepicker").val();
             var dataToSend = {
+                reportType: reportTypeVal,
                 isMonthly: isChecked,
                 siteCode: siteId,
                 fromDate: fromDate,
                 toDate: toDate
             };
-            if (fromDate !== "" && toDate !== "") {
+            if (fromDate !== "" && toDate !== "" && reportTypeVal>0) {
                 if (isChecked) {
                     $.ajax({
                         type: 'POST',
-                        url: 'DepartmentSalesReport.aspx/GetDepartmentSalesReport',
+                        url: 'SkilUberDoordashSalesReport.aspx/GetSkipUberDoordashSalesReport',
                         data: JSON.stringify(dataToSend),
                         contentType: 'application/json; charset=utf-8',
                         dataType: 'json',
@@ -279,35 +289,35 @@
                                 if (data.length > 0) {
                                     $.each(data, function (index, item) {
 
-                                        GlbReport.SalefromReconcillation = parseFloat(GlbReport.SalefromReconcillation || 0) + parseFloat(item.SalefromReconcillation);
-                                        GlbReport.SaleFromPortal = parseFloat(GlbReport.SaleFromPortal || 0) + parseFloat(item.SaleFromPortal);
-                                        GlbReport.SaleDiff = parseFloat(GlbReport.SaleDiff || 0) + parseFloat(item.SaleDiff);
-                                        GlbReport.Settlement = parseFloat(GlbReport.Settlement || 0) + parseFloat(item.Settlement);
-                                        GlbReport.DiffSettlement = parseFloat(GlbReport.DiffSettlement || 0) + parseFloat(item.DiffSettlement);
+                                        GlbReport.SumOfTotalSaleFormEODReconcillation = parseFloat(GlbReport.SumOfTotalSaleFormEODReconcillation || 0) + parseFloat(item.SumOfTotalSaleFormEODReconcillation);
+                                        GlbReport.SumOfTotalSaleFromPortal = parseFloat(GlbReport.SumOfTotalSaleFromPortal || 0) + parseFloat(item.SumOfTotalSaleFromPortal);
+                                        GlbReport.SumOfTotalDifference = parseFloat(GlbReport.SumOfTotalDifference || 0) + parseFloat(item.SumOfTotalDifference);
+                                        GlbReport.SumOfTotalSettlement = parseFloat(GlbReport.SumOfTotalSettlement || 0) + parseFloat(item.SumOfTotalSettlement);
+                                        GlbReport.SumOfTotalDifferenceInSettlement = parseFloat(GlbReport.SumOfTotalDifferenceInSettlement || 0) + parseFloat(item.SumOfTotalDifferenceInSettlement);
 
                                         var row = '<tr>' +
                                             '<td>' + (index + 1) + '</td>' +
                                             '<td>' + item.SiteName + '</td>' +
                                             '<td>' + item.YearNumber + '</td>' +
                                             '<td>' + item.MonthName + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SalefromReconcillation).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SaleFromPortal).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.SaleDiff).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.Settlement).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.DiffSettlement).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSaleFormEODReconcillation).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSaleFromPortal).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalDifference).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalSettlement).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount ">' + parseFloat(item.SumOfTotalDifferenceInSettlement).toFixed(2) + '</td>' +
                                             '</tr>';
                                         tblSUDMonthlyReportBody.append(row);
                                     });
-                                    $("#lbl_MSalesfromReconcilation").text(GlbReport.SalefromReconcillation.toFixed(2));
-                                    $("#lbl_MSalesfromPortal").text(GlbReport.SaleFromPortal.toFixed(2));
-                                    $("#lbl_MDifference").text(GlbReport.SaleDiff.toFixed(2));
-                                    $("#lbl_MSettlement").text(GlbReport.Settlement.toFixed(2));
-                                    $("#lbl_MDifferenceInSettlement").text(GlbReport.DiffSettlement.toFixed(2));
+                                    $("#lbl_MSalesfromReconcilation").text(GlbReport.SumOfTotalSaleFormEODReconcillation.toFixed(2));
+                                    $("#lbl_MSalesfromPortal").text(GlbReport.SumOfTotalSaleFromPortal.toFixed(2));
+                                    $("#lbl_MDifference").text(GlbReport.SumOfTotalDifference.toFixed(2));
+                                    $("#lbl_MSettlement").text(GlbReport.SumOfTotalSettlement.toFixed(2));
+                                    $("#lbl_MDifferenceInSettlement").text(GlbReport.SumOfTotalDifferenceInSettlement.toFixed(2));
                                    }
                                 else {
                                     reset();
                                     var row = '<tr>' +
-                                        '<td colspan="9"> NO RECORDS FOUND </td>' +
+                                        '<td colspan="9" style="text-align: center;"> NO RECORDS FOUND </td>' +
                                         '</tr>';
                                     tblSUDMonthlyReportBody.append(row);
                                 }
@@ -321,7 +331,7 @@
                 else {
                     $.ajax({
                         type: 'POST',
-                        url: 'DepartmentSalesReport.aspx/GetDepartmentSalesReport',
+                        url: 'SkilUberDoordashSalesReport.aspx/GetSkipUberDoordashSalesReport',
                         data: JSON.stringify(dataToSend),
                         contentType: 'application/json; charset=utf-8',
                         dataType: 'json',
@@ -344,7 +354,7 @@
                                         var row = '<tr>' +
                                             '<td>' + (index + 1) + '</td>' +
                                             '<td>' + item.SiteName + '</td>' +
-                                            '<td>' + item.SaleDocDate + '</td>' +
+                                            '<td>' + item.StrSaleDocDate + '</td>' +
 
                                             '<td class="tableAmount ">' + parseFloat(item.SalefromReconcillation).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.SaleFromPortal).toFixed(2) + '</td>' +
@@ -363,7 +373,7 @@
                                 else {
                                     reset();
                                     var row = '<tr>' +
-                                        '<td colspan="39"> NO RECORDS FOUND </td>' +
+                                        '<td colspan="8"  style="text-align: center;"> NO RECORDS FOUND </td>' +
                                         '</tr>';
                                     tblSUDDailyReportBody.append(row);
                                 }
@@ -393,13 +403,19 @@
                 SaleFromPortal: 0,
                 SaleDiff: 0,
                 Settlement: 0,
-                DiffSettlement: 0
+                DiffSettlement: 0,
+
+                SumOfTotalSaleFormEODReconcillation: 0,
+                SumOfTotalSaleFromPortal: 0,
+                SumOfTotalDifference: 0,
+                SumOfTotalSettlement: 0,
+                SumOfTotalDifferenceInSettlement: 0
             };
         }
 
         function toggle_Report() {
-            tblElectronicSettlementDailyReportBody.empty();
-            tblElectronicSettlementMonthlyReportBody.empty();
+            tblSUDDailyReportBody.empty();
+            tblSUDMonthlyReportBody.empty();
             reset();
             showHideTables()
             if ($("#fm_Datepicker").val() !== "" && $("#fm_Datepicker").val() !== "") {
