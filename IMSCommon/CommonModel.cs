@@ -40,5 +40,7 @@ namespace IMSCommon
         public string StrInitDate { get; set; }
 
         public string CompletedStatus { get; set; }
+        public string App1 { get; set; }
+        public string App2 { get; set; }
     }
 }

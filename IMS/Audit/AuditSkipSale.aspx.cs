@@ -46,8 +46,8 @@ namespace IMS.Audit
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
-                grdSkipSalelist.DataSource = dt;
-                grdSkipSalelist.DataBind();
+                //grdSkipSalelist.DataSource = dt;
+                //grdSkipSalelist.DataBind();
                 txtSkipSaleReco.Text = dt.Rows[0]["SkipSalefromReconcillation"].ToString();
                 txtSkipSaleportal.Text = dt.Rows[0]["SkipSaleFromPortal"].ToString();
                 txtDifference.Text = dt.Rows[0]["SkipSaleDiff"].ToString();
@@ -70,7 +70,7 @@ namespace IMS.Audit
                 {
 
                     sql = "";
-                    sql = "EXEC [dbo].[usp_InsertSkipSale] '" + Session["SId"].ToString() + "'," + txtSkipSaleReco.Text + "," + txtSkipSaleportal.Text + "," + txtDifference.Text + "," + txtSkipSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + txtDate.Text + "'";
+                    sql = "EXEC [dbo].[usp_InsertSkipSale] '" + Session["SId"].ToString() + "'," + txtSkipSaleReco.Text + "," + txtSkipSaleportal.Text + "," + txtDifference.Text + "," + txtSkipSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + txtDate.Text + "','" + Session["EId"].ToString() + "'";
                     DataTable dt = Query.ShowResult.FetchDataTable(sql);
                     FillSkipSaleList();
                     UpdateSalesStatus();
@@ -120,21 +120,21 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_SkipSale set IsReturned=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
+                    sql = "update tbl_SkipSale set IsReturned=0, Status=3,IsApproved=1,ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_SkipSale set IsReturned=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
+                    sql = "update tbl_SkipSale set IsReturned=0, Status=3,IsApproved=1, ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
                 cmd.ExecuteNonQuery();
                 InsertConversation(77, "SKS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is approved.');", true);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skips sales is approved.');", true);
                 btnApproved.Visible = false;
                 btnReturn.Visible = false;
-
+                btnForwardToManagement.Visible = false;
             }
             catch (Exception ex)
             {
@@ -166,7 +166,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 InsertConversation(0, "SKS", Session["EId"].ToString());
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is returned back to initiator.');", true);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is returned back to initiator.');", true);
                 btnApproved.Visible = false;
                 btnReturn.Visible = false;
 
@@ -193,7 +193,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 InsertConversation(1, "SKS", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is forward back to auditor.');", true);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is forward back to auditor.');", true);
                 btnApproved.Visible = false;
                 btnReturn.Visible = false;
 
@@ -301,7 +301,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 InsertConversation(2, "SKS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is forward to management.');", true);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skips sales is forward to management.');", true);
                 btnApproved.Visible = false;
                 btnReturn.Visible = false;
 
