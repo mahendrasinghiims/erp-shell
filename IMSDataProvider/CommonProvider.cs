@@ -539,24 +539,44 @@ namespace IMSDataProvider
                 return result;
             }
         }
-        public CommonModel GetApproversId(string formName, string siteId)
+
+        public List<CommonModel> GetSite()
         {
-            using (RetailERPEntities db = new RetailERPEntities())
+            try
             {
-                try
+                using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    CommonModel lstApp = db.tbl_EmployeeApproval.Where(cc => cc.RequestedID == "1" &&
-                    cc.FORM_NAME == formName && cc.SiteId == siteId).Select(cc => new CommonModel
+                    List<CommonModel> result = db.tbl_Site.Select(cc => new CommonModel
                     {
-                        App1 = cc.APP1,
-                        App2 = cc.APP2
-                    }).FirstOrDefault();
-                    return lstApp;
+                        SiteId = cc.SiteCode,
+                        SiteName = cc.SiteName
+                    }).ToList();
+                    return result;
                 }
-                catch (Exception ex)
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
+            }
+        }
+
+        public List<CommonModel> GetSiteByCompanyName(string name = "")
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    return new CommonModel();
+                    List<CommonModel> result = db.tbl_Site.Where(cc => cc.CompanyName == name || name == "").Select(cc => new CommonModel
+                    {
+                        SiteId = cc.SiteCode,
+                        SiteName = cc.SiteName
+                    }).ToList();
+                    return result;
                 }
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
             }
         }
     }
