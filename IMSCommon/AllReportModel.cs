@@ -170,4 +170,91 @@ namespace IMSCommon
         public decimal SumOfTotalSettlement { get; set; }
         public decimal SumOfTotalDifferenceInSettlement { get; set; }
     }
+    public class CarWashSalesReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public decimal SumOfCarWash { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SaleDocDate { get; set; }
+        public decimal CarWash { get; set; }
+    }
+    public class RentReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public decimal SumOfNetRent { get; set; }
+        public decimal SumOfGSTPaidOnRent { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string VoucherDate { get; set; }
+        public decimal GSTPaidOnRent { get; set; }
+        public decimal NetRent { get; set; }
+    }
+    public class FuelSaleReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public decimal SUMOfTotalFuelSale { get; set; }
+        public decimal SUMOfTotalFuelVolume { get; set; }
+        public decimal SUMOfFuelComExcludingGST { get; set; }
+        public decimal SumOfGSTOnFuel { get; set; }
+        public decimal SUMOfTotalFuelCommission { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SaleDocDate { get; set; }
+        public decimal TotalFuelSale { get; set; }
+        public decimal TotalFuelVolume { get; set; }
+        public decimal FuelComExcludingGST { get; set; }
+        public decimal GSTOnFuel { get; set; }
+        public decimal TotalFuelCommission { get; set; }
+    }
+
+    public class CashSettlementReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SaleDocDate { get; set; }
+        public string PaymentBy { get; set; }
+        public decimal SumOfCashRecieved { get; set; }
+        public decimal SumOfAvailableCashToDepositInBank { get; set; }
+        public decimal SumOfActualBankDeposit { get; set; }
+        public decimal SumOfCashPayOutFromTill { get; set; }
+        public decimal SumOfCashPayoutFromDrawer { get; set; }
+        public decimal SumOfCashLottoPayOutFromTill { get; set; }
+        public decimal SumOfTotalPayout { get; set; }
+        public decimal SumOfCashPaidToStorePurchase { get; set; }
+        public decimal SumOfCashPaidToEmployee { get; set; }
+        public decimal SumOfCashPaidToManagement { get; set; }
+        public decimal SumOfCashShortAddedChange { get; set; }
+        public decimal SumOfTotalInternalCashPaid { get; set; }
+        public string CashPaidToEmmployeeName { get; set; }
+        public string CashPaidToManagementName { get; set; }
+        public decimal SumOfGiftCertificateUSDollar { get; set; }
+        public decimal SumOfGrandTotalCashPaid { get; set; }
+        public decimal SumOfToSafeDrop { get; set; }
+        public decimal SumOfCashInHand { get; set; }
+        public decimal SumOfDifference { get; set; }
+        public decimal SumOfCashOnHand { get; set; }
+        public decimal SumOfCashReceivedRentOther { get; set; }
+    }
+    public class EmployeePaymentReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SaleDocDate { get; set; }
+        public string PaymentBy { get; set; }
+        public decimal SumOfCashPaidToEmployee { get; set; }
+        public string CashPaidToEmmployeeName { get; set; }
+    }
+    public class EmployeeCommonModel
+    {
+        public string EmpId { get; set; }
+        public string EmpName { get; set; }
+    }
 }

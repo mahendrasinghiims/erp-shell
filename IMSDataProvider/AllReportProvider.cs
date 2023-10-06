@@ -189,8 +189,160 @@ namespace IMSDataProvider
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<SkipUberDoordashReportModel>(); }
-        } 
+        }
+        #endregion
+        #region [Get CarWash Sales Report]
+        /// <summary>
+        /// Data Provider - Get CarWash Sales Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<CarWashSalesReportModel> GetCarWashSalesReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<CarWashSalesReportModel> lst = new List<CarWashSalesReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Car Wash Mothly Report
+                    if (reportType == ReportTypeEnum.CarWashMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<CarWashSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Car Wash Daily Report
+                    if (reportType == ReportTypeEnum.CarWashDailyReport)
+                        lst = ExecuteCommonReportProcedure<CarWashSalesReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CarWashSalesReportModel>(); }
+        }
         #endregion
 
+        #region [Get Rent Report]
+        /// <summary>
+        /// Data Provider - Get Rent Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<RentReportModel> GetRentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<RentReportModel> lst = new List<RentReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Rent Mothly Report
+                    if (reportType == ReportTypeEnum.RentMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<RentReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Rent Daily Report
+                    if (reportType == ReportTypeEnum.RentDailyReport)
+                        lst = ExecuteCommonReportProcedure<RentReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<RentReportModel>(); }
+        }
+        #endregion
+
+        #region [Get Fuel Sale Report]
+        /// <summary>
+        /// Data Provider - Get Fuel Sale Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<FuelSaleReportModel> GetFuelSaleReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<FuelSaleReportModel> lst = new List<FuelSaleReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Fuel Sale Mothly Report
+                    if (reportType == ReportTypeEnum.FuelSaleMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<FuelSaleReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Fuel Sale Daily Report
+                    if (reportType == ReportTypeEnum.FuelSaleDailyReport)
+                        lst = ExecuteCommonReportProcedure<FuelSaleReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<FuelSaleReportModel>(); }
+        }
+        #endregion
+        public List<CashSettlementReportModel> GetCashSettlementReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<CashSettlementReportModel> lst = new List<CashSettlementReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Cash Settlement Mothly Report
+                    if (reportType == ReportTypeEnum.CashSettlementMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<CashSettlementReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Cash Settlement Daily Report
+                    if (reportType == ReportTypeEnum.CashSettlementDailyReport)
+                        lst = ExecuteCommonReportProcedure<CashSettlementReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CashSettlementReportModel>(); }
+        }
+        public List<EmployeePaymentReportModel> GetEmployeePaymentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<EmployeePaymentReportModel> lst = new List<EmployeePaymentReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Cash Settlement Mothly Report
+                    if (reportType == ReportTypeEnum.EmployeePaymentMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<EmployeePaymentReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Cash Settlement Daily Report
+                    if (reportType == ReportTypeEnum.EmployeePaymentDailyReport)
+                        lst = ExecuteCommonReportProcedure<EmployeePaymentReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<EmployeePaymentReportModel>(); }
+        }
+
+        public List<EmployeeCommonModel> GetEmployeesClockIn()
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                try
+                {
+                    List<EmployeeCommonModel> lstEmployee = db.tbl_Employee
+                                .Select(cc => new EmployeeCommonModel
+                                {
+                                    EmpId = cc.EmpId,
+                                    EmpName = cc.EmpName
+                                }).ToList();
+                    return lstEmployee;
+                }
+                catch (Exception ex)
+                {
+                    return new List<EmployeeCommonModel>();
+                }
+            }
+        }
     }
 }

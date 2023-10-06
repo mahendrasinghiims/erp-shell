@@ -17,6 +17,16 @@ namespace IMSCommon
         ElectronicSettlementDailyReport = 4,
         CStoreMonthlyReport = 5,
         CStoreDailyReport = 6,
+        CarWashMonthlyReport = 7,
+        CarWashDailyReport = 8,
+        RentMonthlyReport = 9,
+        RentDailyReport = 10,
+        FuelSaleMonthlyReport = 11,
+        FuelSaleDailyReport = 12,
+        CashSettlementMonthlyReport=13,
+        CashSettlementDailyReport = 14,
+        EmployeePaymentMonthlyReport = 15,
+        EmployeePaymentDailyReport = 16,
     }
     public enum SkipUberDoordashReportTypeEnum
     {

@@ -130,58 +130,60 @@
                                     </div>
                                 </div>
                                 <br />
-                                <table id="tblCStoreMonthlyReport" class="table table-striped table-hover table-bordered table-bordered1 border-1 ">
-                                    <thead>
-                                        <tr>
-                                            <th style="text-align: center" class="thead1">#</th>
-                                            <th style="text-align: center" class="thead1">Year</th>
-                                            <th style="text-align: center" class="thead1">Month</th>
-                                            <th style="text-align: center" class="thead1">Site</th>
+                                <div class="div1">
+                                    <table id="tblCStoreMonthlyReport" class="table table-striped table-hover table-bordered table-bordered1 border-1 ">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align: center" class="thead1">#</th>
+                                                <th style="text-align: center" class="thead1">Year</th>
+                                                <th style="text-align: center" class="thead1">Month</th>
+                                                <th style="text-align: center" class="thead1">Site</th>
 
-                                            <th style="text-align: center" class="thead1">Sum Of C-Store Sale</th>
-                                            <th style="text-align: center" class="thead1">Sum Of GST Tax</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="4" style="text-align: center"><strong style="font-size: 18px; font-weight: 700;">Total:</strong>  </td>
-                                            <td class="tableAmount">
-                                                <label id="lblM_TotalCStoreSale"></label>
-                                            </td>
-                                            <td class="tableAmount">
-                                                <label id="lblM_GSTCollected"></label>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                                <th style="text-align: center" class="thead1">Sum Of C-Store Sale</th>
+                                                <th style="text-align: center" class="thead1">Sum Of GST Tax</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="4" style="text-align: center"><strong style="font-size: 18px; font-weight: 700;">Total:</strong>  </td>
+                                                <td class="tableAmount">
+                                                    <label id="lblM_TotalCStoreSale"></label>
+                                                </td>
+                                                <td class="tableAmount">
+                                                    <label id="lblM_GSTCollected"></label>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
 
-                                <table id="tblCStoreDayReport" class="table table-striped table-hover table-bordered table-bordered1 border-1 ">
-                                    <thead>
-                                        <tr>
-                                            <th style="text-align: center" class="thead1">#</th>
-                                            <th style="text-align: center" class="thead1">Date</th>
-                                            <th style="text-align: center" class="thead1">Site</th>
+                                    <table id="tblCStoreDayReport" class="table table-striped table-hover table-bordered table-bordered1 border-1 ">
+                                        <thead>
+                                            <tr>
+                                                <th style="text-align: center" class="thead1">#</th>
+                                                <th style="text-align: center" class="thead1">Date</th>
+                                                <th style="text-align: center" class="thead1">Site</th>
 
-                                            <th style="text-align: center" class="thead1">C-Store Sale</th>
-                                            <th style="text-align: center" class="thead1">GST Tax</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="3" style="text-align: center"><strong style="font-size: 18px; font-weight: 700;">Total:</strong>  </td>
-                                            <td class="tableAmount">
-                                                <label id="lbl_TotalCStoreSale"></label>
-                                            </td>
-                                            <td class="tableAmount">
-                                                <label id="lbl_GSTCollected"></label>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                                <th style="text-align: center" class="thead1">C-Store Sale</th>
+                                                <th style="text-align: center" class="thead1">GST Tax</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" style="text-align: center"><strong style="font-size: 18px; font-weight: 700;">Total:</strong>  </td>
+                                                <td class="tableAmount">
+                                                    <label id="lbl_TotalCStoreSale"></label>
+                                                </td>
+                                                <td class="tableAmount">
+                                                    <label id="lbl_GSTCollected"></label>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -189,7 +191,7 @@
             </div>
         </section>
     </div>
-    
+
     <script type="text/javascript">
         const tblCStoreMonthlyReportBody = $('#tblCStoreMonthlyReport tbody');
         const tblCStoreMonthlyReport = $("#tblCStoreMonthlyReport");
@@ -241,8 +243,8 @@
                                 data = $.parseJSON(data);
                                 if (data.length > 0) {
                                     $.each(data, function (index, item) {
-                                        GlbReport.SumOfCStoreSale = parseFloat(GlbReport.SumOfCStoreSale||0) + parseFloat(item.SumOfCStoreSale);
-                                        GlbReport.SumOfTax = parseFloat(GlbReport.SumOfTax||0) + parseFloat(item.SumOfTax);
+                                        GlbReport.SumOfCStoreSale = parseFloat(GlbReport.SumOfCStoreSale || 0) + parseFloat(item.SumOfCStoreSale);
+                                        GlbReport.SumOfTax = parseFloat(GlbReport.SumOfTax || 0) + parseFloat(item.SumOfTax);
                                         var row = '<tr>' +
                                             '<td style="text-align:center">' + (index + 1) + '</td>' +
                                             '<td style="text-align:center">' + item.YearNumber + '</td>' +
@@ -286,8 +288,8 @@
                                 data = $.parseJSON(data);
                                 if (data.length > 0) {
                                     $.each(data, function (index, item) {
-                                        GlbReport.CStoreSale = parseFloat(GlbReport.CStoreSale||0) + parseFloat(item.CStoreSale);
-                                        GlbReport.Tax = parseFloat(GlbReport.Tax||0) + parseFloat(item.Tax);
+                                        GlbReport.CStoreSale = parseFloat(GlbReport.CStoreSale || 0) + parseFloat(item.CStoreSale);
+                                        GlbReport.Tax = parseFloat(GlbReport.Tax || 0) + parseFloat(item.Tax);
                                         var row = '<tr>' +
                                             '<td style="text-align:center">' + (index + 1) + '</td>' +
                                             '<td style="text-align:center">' + item.SaleDocDate + '</td>' +
