@@ -267,4 +267,93 @@ namespace IMSCommon
         public decimal InvoiceTotalAmount { get; set; }
         public decimal InvoiceGSTAmount { get; set; }
     }
+
+    public class SalesComparisonReportModel
+    {
+        public int CurrentYear { get; set; }
+        public string SiteName { get; set; }
+
+        public decimal CurrentYearTotal_CStoreSale { get; set; }
+        public decimal PreviousYearTotal_CStoreSale { get; set; }
+        public decimal YearlyDifference_CStoreSale { get; set; }
+        public string YearlyCStoreSaleDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_FuelSale { get; set; }
+        public decimal PreviousYearTotal_FuelSale { get; set; }
+        public decimal YearlyDifference_FuelSale { get; set; }
+        public string YearlyFuelSaleDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_FuelCommission { get; set; }
+        public decimal PreviousYearTotal_FuelCommission { get; set; }
+        public decimal YearlyDifference_FuelCommission { get; set; }
+        public string YearlyFuelCommissionDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_TotalFuelVolumeLiters { get; set; }
+        public decimal PreviousYearTotal_TotalFuelVolumeLiters { get; set; }
+        public decimal YearlyDifference_TotalFuelVolumeLiters { get; set; }
+        public string YearlyTotalFuelVolumeLitersDifferenceInPercent { get; set; }
+    }
+    public class DepartmentWiseSalesComparisonReportModel
+    {
+        public int CurrentYear { get; set; }
+        public string SiteName { get; set; }
+
+        public decimal CurrentYearTotal_TobaccoSale { get; set; }
+        public decimal PreviousYearTotal_TobaccoSale { get; set; }
+        public decimal YearlyDifference_TobaccoSale { get; set; }
+        public string YearlyTobaccoSaleDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_OnlineLottoSale { get; set; }
+        public decimal PreviousYearTotal_OnlineLottoSale { get; set; }
+        public decimal YearlyDifference_OnlineLottoSale { get; set; }
+        public string YearlyOnlineLottoSaleDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_ScratchandWin { get; set; }
+        public decimal PreviousYearTotal_ScratchandWin { get; set; }
+        public decimal YearlyDifference_ScratchandWin { get; set; }
+        public string YearlyScratchandWinDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_CigaretteSales { get; set; }
+        public decimal PreviousYearTotal_CigaretteSales { get; set; }
+        public decimal YearlyDifference_CigaretteSales { get; set; }
+        public string YearlyCigaretteSalesDifferenceInPercent { get; set; }
+
+        public decimal CurrentYearTotal_OtherSale { get; set; }
+        public decimal PreviousYearTotal_OtherSale { get; set; }
+        public decimal YearlyDifference_OtherSale { get; set; }
+        public string YearlyOtherSaleDifferenceInPercent { get; set; }
+    }
+    public class GSTReportModel
+    {
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public DateTime TransactionDate { get; set; }
+        public string StrTransactionDate { get; set; }
+
+        // Daily Report Properties
+        public decimal TotalSaleExcludeGST { get; set; }
+        public decimal TotalCarWashSale { get; set; }
+        public decimal TotalFuelCommission { get; set; }
+        public decimal TotalGSTReceivedOnSale { get; set; }
+        public decimal TotalGSTReceivedOnFuelCommission { get; set; }
+        public decimal TotalGSTPaidOnInvoice { get; set; }
+        public decimal TotalGSTPaidOnRent { get; set; }
+
+
+        // Monthly Report Properties
+        public decimal SumOfTotalSaleExcludeGST { get; set; }
+        public decimal SumOfTotalCarWashSale { get; set; }
+        public decimal SumOfTotalFuelCommission { get; set; }
+        public decimal SumOfTotalGSTReceivedOnSale { get; set; }
+        public decimal SumOfTotalGSTReceivedOnFuelCommission { get; set; }
+        public decimal SumOfTotalGSTPaidOnInvoice { get; set; }
+        public decimal SumOfTotalGSTPaidOnRent { get; set; }
+
+
+        public decimal TotalGSTPaid { get; set; }
+        public decimal TotalGSTReceived { get; set; }
+        public decimal TotalGSTBalance { get; set; }
+        public string SiteName { get; set; }
+        public string StrDate { get; set; }
+    }
 }
