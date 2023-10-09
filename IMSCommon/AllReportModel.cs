@@ -257,4 +257,14 @@ namespace IMSCommon
         public string EmpId { get; set; }
         public string EmpName { get; set; }
     }
+    public class CashInvoiceReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string InvoiceDate { get; set; }
+        public decimal InvoiceTotalAmount { get; set; }
+        public decimal InvoiceGSTAmount { get; set; }
+    }
 }
