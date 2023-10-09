@@ -344,5 +344,35 @@ namespace IMSDataProvider
                 }
             }
         }
+        #region [Get Cash Invoice Report]
+        /// <summary>
+        /// Data Provider - Get Cash Invoice Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<CashInvoiceReportModel> GetCashInvoiceReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<CashInvoiceReportModel> lst = new List<CashInvoiceReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Cash Invoice Mothly Report
+                    if (reportType == ReportTypeEnum.CashInvoiceMonthlyReport)
+                        lst = ExecuteCommonReportProcedure<CashInvoiceReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                    // This code will send Cash Invoice Daily Report
+                    if (reportType == ReportTypeEnum.CashInvoiceDailyReport)
+                        lst = ExecuteCommonReportProcedure<CashInvoiceReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CashInvoiceReportModel>(); }
+        }
+        #endregion
     }
 }

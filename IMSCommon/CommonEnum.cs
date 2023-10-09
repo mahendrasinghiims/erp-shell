@@ -27,6 +27,8 @@ namespace IMSCommon
         CashSettlementDailyReport = 14,
         EmployeePaymentMonthlyReport = 15,
         EmployeePaymentDailyReport = 16,
+        CashInvoiceMonthlyReport = 17,
+        CashInvoiceDailyReport = 18,
     }
     public enum SkipUberDoordashReportTypeEnum
     {
