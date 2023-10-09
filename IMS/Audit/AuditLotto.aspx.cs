@@ -34,12 +34,12 @@ namespace IMS.Audit
             get
             {
                 decimal id = 0;
-                decimal.TryParse(pk_SalesDocId.Value, out id);
+                decimal.TryParse(pk_SaleId.Value, out id);
                 return id;
             }
             set
             {
-                pk_SalesDocId.Value = value.ToString();
+                pk_SaleId.Value = value.ToString();
             }
         }
         #endregion

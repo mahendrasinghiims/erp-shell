@@ -47,6 +47,7 @@ namespace IMS.EOD
                     BindFuelInvoices();
                     BindOtherInvoices();
                     DisableEnable();
+                    BindDeoEntryData();
                 }
                 else { Response.Redirect("../default.aspx"); }
             }
@@ -71,6 +72,18 @@ namespace IMS.EOD
             {
                 gvOtherinvoice.DataSource = dt;
                 gvOtherinvoice.DataBind();
+
+            }
+        }
+        void BindDeoEntryData()
+        {
+            sql = "";
+            sql = "EXEC [dbo].[usp_GetDeoEntryStatus] '" + Session["SId"].ToString() + "','" + txtDate.Text + "'";
+            DataTable dt = ERPDAL.ShowResult.FetchDataTable(sql);
+            if (dt.Rows.Count > 0)
+            {
+                gvSaleEntry.DataSource = dt;
+                gvSaleEntry.DataBind();
 
             }
         }
@@ -225,6 +238,12 @@ namespace IMS.EOD
                         { invoiceStatus = true; }
                     }
                     foreach (GridViewRow row in gvFuelInvoice.Rows)
+                    {
+                        string status = row.Cells[3].Text;
+                        if (status.Contains("Pending"))
+                        { invoiceStatus = true; }
+                    }
+                    foreach (GridViewRow row in gvSaleEntry.Rows)
                     {
                         string status = row.Cells[3].Text;
                         if (status.Contains("Pending"))

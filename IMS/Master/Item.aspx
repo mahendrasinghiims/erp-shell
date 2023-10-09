@@ -112,6 +112,9 @@
                                     <div class="input-group">
                                         <span class="input-group-addon">Pack Size</span>
                                         <asp:TextBox ID="txtPackSize" runat="server" CssClass="form-control"></asp:TextBox>
+                                         <asp:FilteredTextBoxExtender ID="FilteredTextBoxExtender1" runat="server" TargetControlID="txtPackSize"
+                                            FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789">
+                                        </asp:FilteredTextBoxExtender>
                                     </div>
                                 </div>
                                 <div class="col-md-4">

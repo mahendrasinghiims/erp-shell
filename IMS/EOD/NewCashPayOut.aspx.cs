@@ -86,10 +86,10 @@ namespace IMS.EOD
                 {
                     btnSubmit.Visible = true;
                     db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
-                    PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [tbl_Employee] WHERE [DesignationId]!='4' ORDER BY [EmpName]", "EmpName", "EmpId");
+                    PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "' ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlThirdPartyEmp.Items.Insert(0, new ListItem("---Select---", "0"));
 
-                    PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
+                    PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlToManagement.Items.Insert(0, new ListItem("---Select---", "0"));
 
                     string str = "CP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/";

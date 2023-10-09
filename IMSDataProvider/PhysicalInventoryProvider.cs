@@ -434,29 +434,22 @@ namespace IMSDataProvider
                     tbl_PhysicalInventory tbl_physicalInventory = new tbl_PhysicalInventory();
                     Tbl_PhysicalInventoryDetail tbl_PhysicalInventoryDetail = new Tbl_PhysicalInventoryDetail();
                     Tbl_ItemInventory tblItemInventory = new Tbl_ItemInventory();
+                    tbl_PhysicalInventory tbl_physicalInventoryNew = new tbl_PhysicalInventory();
+                    tbl_physicalInventoryNew = db.tbl_PhysicalInventory.Where(cc => cc.SiteId== physicalInventoryModel.SiteId && cc.PhysicalInventoryDocDate == physicalInventoryModel.PhysicalInventoryDocDate && cc.ItemCategoryID == itemCategoryId && cc.StockPointID == physicalInventoryModel.StockPointId).FirstOrDefault();
+                    if (tbl_physicalInventoryNew != null)
+                    {
+                        physicalInventoryModel.PhysicalInventoryId = tbl_physicalInventoryNew.PhysicalInventoryID;
+                    }
                     if (physicalInventoryModel.PhysicalInventoryId > 0)
                         tbl_physicalInventory = db.tbl_PhysicalInventory.Where(cc => cc.PhysicalInventoryID == physicalInventoryModel.PhysicalInventoryId).FirstOrDefault();
-
-
-                    //decimal itemInventoryId = 0M;
-                    //itemInventoryId = tblItemInventory.ItemInventoryID;
+                                        
                     foreach (var itemDetailModel in physicalInventoryModel.PhysicalInventoryVoucherDetailModelList)
                     {
                         tblItemInventory = db.Tbl_ItemInventory.Where(cc => cc.IsSetteled && cc.Pk_ItemId == itemDetailModel.Pk_ItemId
                         && cc.StockPointID == physicalInventoryModel.StockPointId
                         && cc.ReferenceDate == physicalInventoryModel.PhysicalInventoryDocDate).FirstOrDefault();
                         if (tblItemInventory == null)
-                            tblItemInventory = new Tbl_ItemInventory();
-                        //else
-                        //{
-                        //    //var salesDocDtlList = db.Tbl_PhysicalInventoryDetail.Where(cc => cc.PhysicalInventoryID == physicalInventoryModel.PhysicalInventoryId).ToList();
-                        //    var salesDocDtlList = db.Tbl_ItemInventory.Where(cc => cc.IsSetteled && cc.Pk_ItemId == itemDetailModel.Pk_ItemId && cc.StockPointID == physicalInventoryModel.StockPointId && cc.ReferenceDate == physicalInventoryModel.PhysicalInventoryDocDate).ToList();
-                        //    foreach (var salesDocDtl in salesDocDtlList)
-                        //    {
-                        //        db.Tbl_ItemInventory.DeleteObject(salesDocDtl);
-                        //        db.SaveChanges();
-                        //    }
-                        //}
+                            tblItemInventory = new Tbl_ItemInventory();                        
                         tblItemInventory.IsSetteled = true;
                         tblItemInventory.StockPointID = physicalInventoryModel.StockPointId;
                         tblItemInventory.SiteId = physicalInventoryModel.SiteId;

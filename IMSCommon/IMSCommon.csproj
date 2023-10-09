@@ -60,6 +60,7 @@
     <Compile Include="AccountGroupTypeModel.cs" />
     <Compile Include="BankDropDetailModel.cs" />
     <Compile Include="BankDropModel.cs" />
+    <Compile Include="CarsWashModel.cs" />
     <Compile Include="CashBookReportModel.cs" />
     <Compile Include="CashPayoutDetailModel.cs" />
     <Compile Include="CashPayoutModel.cs" />

@@ -314,7 +314,7 @@ namespace IMSDataProvider
                           Volume = cc.Volume ?? 0,
                           DisplayOrder = cc.DisplayOrder ?? 0,
                           PriceMasterId = cc.PriceMasters.Select(pp => pp.PriceMasterID).FirstOrDefault()
-                      }).OrderByDescending(cc => cc.DisplayOrder).ToList();
+                      }).OrderByDescending(cc => cc.Brand).ToList();
                 return result;
             }
         }

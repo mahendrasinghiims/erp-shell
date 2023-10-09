@@ -58,7 +58,6 @@ namespace IMS.PhysInventory
                     {
                         txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
                     }
-
                     if (Session["SId"].ToString() != string.Empty)
                         siteId = Session["SId"].ToString();
 
