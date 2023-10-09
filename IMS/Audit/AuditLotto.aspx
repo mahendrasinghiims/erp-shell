@@ -54,8 +54,7 @@
     </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
-    <%--<asp:ScriptManager ID="ScriptManager1" runat="server">
-    </asp:ScriptManager>--%>
+    
     <div class="content-wrapper" style="min-height: 560px;">
         <section class="content-header">
             <h1>
@@ -104,7 +103,7 @@
                                         <asp:TextBox ID="txtDate" runat="server" class="form-control pull-right"
                                             ClientIDMode="Static" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
 
-                                        <asp:HiddenField ID="pk_SalesDocId" runat="server"></asp:HiddenField>
+                                        <asp:HiddenField ID="pk_SaleId" runat="server"></asp:HiddenField>
                                     </div>
                                 </div>
                                 <div class="col-md-4" style="pointer-events: none">
@@ -114,8 +113,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <%--<asp:Label ID="lblCat" runat="server" Text="Category : "></asp:Label>
-            <asp:DropDownList ID="ddlCat" runat="server" class="select2 form-control custom-select"></asp:DropDownList>--%>
+                               
                                 <asp:Label ID="lblSubCat" runat="server" Text="Sub Category : "></asp:Label>
                                 <asp:DropDownList ID="ddlSubCat" runat="server" class="select2 form-control custom-select"
                                     AutoPostBack="true" OnSelectedIndexChanged="ddlSubCat_SelectedIndexChanged">

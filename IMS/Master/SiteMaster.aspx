@@ -26,8 +26,7 @@
                                 <div class="col-sm-4">
                                     <div class="input-group">
                                         <span class="input-group-addon">Brand Name</span>
-                                        <asp:DropDownList ID="ddlBrand" runat="server" class="select2 form-control custom-select"
-                                            AutoPostBack="true">
+                                        <asp:DropDownList ID="ddlBrand" runat="server" class="select2 form-control custom-select">
                                         </asp:DropDownList>
                                     </div>
                                 </div>

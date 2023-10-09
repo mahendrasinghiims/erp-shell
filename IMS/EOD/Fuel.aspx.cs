@@ -451,21 +451,21 @@ namespace IMS.EOD
                     if (!string.IsNullOrEmpty(txtApp3.Text))
                         salesDocVoucherModel.App3Comment = txtApp3.Text.Trim();
                     salesDocVoucherModel.TotalAmount = salesDocVoucherModel.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount);
-                    if (salesDocVoucherModel.TotalAmount > 0M)
-                    {
+                   // if (salesDocVoucherModel.TotalAmount > 0M)
+                   // {
                         int screenMsgCode = new SalesDocProvider().SaveDocVoucher(salesDocVoucherModel, ItemCategoryEnum.Fuel);
                         lblMsg.Text = ScreenMessage.GetScreenMessage(screenMsgCode);
                         tran.Commit(); contran.Close();
                         //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Record saved successfully');", true);
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "EOD/Fuel.aspx';", true);
                         return;
-                    }
-                    else
-                    {
-                        lblMsg.Text = "Oops! something went wrong.";
-                        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Oops! something went wrong.');", true);
-                        return;
-                    }
+                   // }
+                   // else
+                   // {
+                       // lblMsg.Text = "Oops! something went wrong.";
+                       // ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Oops! something went wrong.');", true);
+                       // return;
+                   // }
 
                 }
                 catch

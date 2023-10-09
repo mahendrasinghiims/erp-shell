@@ -126,7 +126,7 @@ namespace IMS.EOD
                 }
                 txtDate.Text = txtDate.Text.Trim().Length == 10 ? "0" + txtDate.Text.Trim() : txtDate.Text.Trim();
                 //Session["EODDt"] = txtDate.Text.Trim();
-                if (Session["mRoleID"].ToString() == "2")
+                if (Session["mRoleID"].ToString() == "2" || Session["mRoleID"].ToString() == "8")
                 {
                     ddlSite.Enabled = true;
                     dtAtten = PayrollQuery.ShowResult.FetchDataTable("EXEC usp_GetEmployeeListForAttendance'" + ddlSite.SelectedValue + "','" + datestr[2].ToString() + "','" + datestr[1].ToString() + "','" + datestr[0].ToString() + "','" + txtDate.Text + "'");
@@ -247,7 +247,7 @@ namespace IMS.EOD
                         {
                             PayrollComp = Convert.ToInt32(dt.Rows[0][0]);
                         }
-                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'");
+                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "' and ShiftId='" + hfShiftId.Value + "'");
                         if (dtAtten != null)
                         {
                             if (dtAtten.Rows.Count > 0)
@@ -306,7 +306,7 @@ namespace IMS.EOD
                         {
                             PayrollComp = Convert.ToInt32(dt.Rows[0][0]);
                         }
-                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'");
+                        dtAtten = PayrollQuery.ShowResult.FetchDataTable("SELECT [EmpId],[InTime],[OutTime],[TotHrs],Remark FROM [tbl_Attendance] WHERE [CmpId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + ddlSite.SelectedValue + "' AND [AttendanceDate]='" + txtDate.Text + "' AND [EmpId]='" + hfEmp.Value + "'AND ShiftId='" + hfShiftId.Value + "'");
                         if (dtAtten != null)
                         {
                             if (dtAtten.Rows.Count > 0)

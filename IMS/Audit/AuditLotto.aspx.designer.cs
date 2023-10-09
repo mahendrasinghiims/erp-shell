@@ -69,13 +69,13 @@ namespace IMS.Audit
         protected global::System.Web.UI.WebControls.TextBox txtDate;
 
         /// <summary>
-        /// pk_SalesDocId control.
+        /// pk_SaleId control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.HiddenField pk_SalesDocId;
+        protected global::System.Web.UI.WebControls.HiddenField pk_SaleId;
 
         /// <summary>
         /// Label2 control.

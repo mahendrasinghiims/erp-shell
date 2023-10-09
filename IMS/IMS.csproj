@@ -844,6 +844,7 @@
     <Content Include="Audit\AuditReturnInventoryList.aspx" />
     <Content Include="Audit\AuditSettlement.aspx" />
     <Content Include="Audit\AuditShortageInvoice.aspx" />
+    <Content Include="Audit\AuditSkipSale.aspx" />
     <Content Include="Audit\AuditTender.aspx" />
     <Content Include="Audit\AuditTenderDetails.aspx" />
     <Content Include="Audit\AuditTobacco.aspx" />
@@ -953,6 +954,7 @@
     <Content Include="EOD\C-Store_Park.aspx" />
     <Content Include="EOD\CardActivation.aspx" />
     <Content Include="EOD\CardSale.aspx" />
+    <Content Include="EOD\CarWash.aspx" />
     <Content Include="EOD\CashPayout.aspx" />
     <Content Include="EOD\CashPayoutStatus.aspx" />
     <Content Include="EOD\Cigar.aspx" />
@@ -1017,6 +1019,7 @@
     <Content Include="EOD\Tobacco.aspx" />
     <Content Include="EOD\TobaccoStatus.aspx" />
     <Content Include="EOD\UberSale.aspx" />
+    <Content Include="EOD\UnwantedFunctions.aspx" />
     <Content Include="EOD\UploadBankDetails.aspx" />
     <Content Include="EOD\UploadCreditCard.aspx" />
     <Content Include="EOD\VendorPayment.aspx" />
@@ -1924,6 +1927,7 @@
     <Content Include="Report\Sales_Report.aspx" />
     <Content Include="Report\TenderReport.aspx" />
     <Content Include="SalaryDetails.aspx" />
+    <Content Include="Scripts\CarWas.js" />
     <Content Include="Scripts\jquery-ui.min-v1.11.4.js" />
     <Content Include="Scripts\jquery.min2.1.1.js" />
     <Content Include="Site.aspx" />
@@ -2164,6 +2168,13 @@
     <Compile Include="Audit\AuditShortageInvoice.aspx.designer.cs">
       <DependentUpon>AuditShortageInvoice.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Audit\AuditSkipSale.aspx.cs">
+      <DependentUpon>AuditSkipSale.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditSkipSale.aspx.designer.cs">
+      <DependentUpon>AuditSkipSale.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Audit\AuditTender.aspx.cs">
       <DependentUpon>AuditTender.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2331,6 +2342,13 @@
     </Compile>
     <Compile Include="EOD\CardSale.aspx.designer.cs">
       <DependentUpon>CardSale.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\CarWash.aspx.cs">
+      <DependentUpon>CarWash.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\CarWash.aspx.designer.cs">
+      <DependentUpon>CarWash.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\CashPayout.aspx.cs">
       <DependentUpon>CashPayout.aspx</DependentUpon>
@@ -2779,6 +2797,13 @@
     </Compile>
     <Compile Include="EOD\UberSale.aspx.designer.cs">
       <DependentUpon>UberSale.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\UnwantedFunctions.aspx.cs">
+      <DependentUpon>UnwantedFunctions.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\UnwantedFunctions.aspx.designer.cs">
+      <DependentUpon>UnwantedFunctions.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\UploadBankDetails.aspx.cs">
       <DependentUpon>UploadBankDetails.aspx</DependentUpon>
