@@ -202,13 +202,6 @@
         $(document).ready(function () {
             reset();
         });
-        function formatDate(date) {
-            var year = date.getFullYear();
-            var month = String(date.getMonth() + 1).padStart(2, '0');
-            var monthAbbreviation = new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
-            var day = String(date.getDate()).padStart(2, '0');
-            return `${day}-${monthAbbreviation}-${year}`;
-        }
         function bindTable() {
             reset();
             var siteId = $("#ddlSite").val() || "";
