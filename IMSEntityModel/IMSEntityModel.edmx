@@ -1236,6 +1236,8 @@ warning 6002: The table/view 'RetailERPDb.dbo.tbl_EODBankDropDetailC' does not h
           <Property Name="SessionEntryDate" Type="datetime" Nullable="false" />
           <Property Name="EntryDate" Type="datetime" Nullable="false" />
           <Property Name="CreatedBy" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="PaymentTypeId" Type="int" />
+          <Property Name="PaymentType" Type="varchar" MaxLength="100" />
         </EntityType>
         <EntityType Name="Tbl_EODCashPayoutManagement">
           <Key>
@@ -6251,7 +6253,7 @@ FROM [dbo].[vConsoFuel] AS [vConsoFuel]</DefiningQuery>
           <Parameter Name="SiteId" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="usp_GetSiteMasterList" ReturnType="Collection(RetailERPModel.usp_GetSiteMasterList_Result)" >
-            <Parameter Name="VendorId" Mode="In" Type="String" />
+          <Parameter Name="VendorId" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="usp_GetWetStockList" ReturnType="Collection(RetailERPModel.usp_GetWetStockList_Result)">
             <Parameter Name="Month" Mode="In" Type="Int32" />
@@ -6322,12 +6324,12 @@ FROM [dbo].[vConsoFuel] AS [vConsoFuel]</DefiningQuery>
           <Parameter Name="InvoiceID" Mode="In" Type="Int32" />
           </FunctionImport>
           <FunctionImport Name="usp_GetAuditPaperStatus" >
-          <Parameter Name="SiteCode" Mode="In" Type="String" />
+            <Parameter Name="SiteCode" Mode="In" Type="String" />
             <Parameter Name="DateFrom" Mode="In" Type="DateTime" />
             <Parameter Name="DateTo" Mode="In" Type="DateTime" />
           </FunctionImport>
           <FunctionImport Name="usp_GetAuditPaperStatusList" >
-          <Parameter Name="SiteCode" Mode="In" Type="String" />
+            <Parameter Name="SiteCode" Mode="In" Type="String" />
             <Parameter Name="DateFrom" Mode="In" Type="DateTime" />
             <Parameter Name="DateTo" Mode="In" Type="DateTime" />
           </FunctionImport>
@@ -8312,6 +8314,8 @@ FROM [dbo].[vConsoFuel] AS [vConsoFuel]</DefiningQuery>
           <Property Name="EntryDate" Type="DateTime" Nullable="false" Precision="3" />
           <Property Name="CreatedBy" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="tbl_EODCashOut" Relationship="RetailERPModel.FK_Tbl_EODCashPayoutEmployee_tbl_EODCashOut" FromRole="Tbl_EODCashPayoutEmployee" ToRole="tbl_EODCashOut" />
+          <Property Name="PaymentTypeId" Type="Int32" />
+          <Property Name="PaymentType" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
         </EntityType>
         <EntityType Name="Tbl_EODCashPayoutManagement">
           <Key>
@@ -13283,6 +13287,8 @@ FROM [dbo].[vConsoFuel] AS [vConsoFuel]</DefiningQuery>
           <EntitySetMapping Name="Tbl_EODCashPayoutEmployee">
             <EntityTypeMapping TypeName="RetailERPModel.Tbl_EODCashPayoutEmployee">
               <MappingFragment StoreEntitySet="Tbl_EODCashPayoutEmployee">
+                <ScalarProperty Name="PaymentType" ColumnName="PaymentType" />
+                <ScalarProperty Name="PaymentTypeId" ColumnName="PaymentTypeId" />
                 <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
                 <ScalarProperty Name="EntryDate" ColumnName="EntryDate" />
                 <ScalarProperty Name="SessionEntryDate" ColumnName="SessionEntryDate" />

@@ -31672,6 +31672,54 @@ namespace IMSEntityModel
         private global::System.String _CreatedBy;
         partial void OnCreatedByChanging(global::System.String value);
         partial void OnCreatedByChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public Nullable<global::System.Int32> PaymentTypeId
+        {
+            get
+            {
+                return _PaymentTypeId;
+            }
+            set
+            {
+                OnPaymentTypeIdChanging(value);
+                ReportPropertyChanging("PaymentTypeId");
+                _PaymentTypeId = StructuralObject.SetValidValue(value, "PaymentTypeId");
+                ReportPropertyChanged("PaymentTypeId");
+                OnPaymentTypeIdChanged();
+            }
+        }
+        private Nullable<global::System.Int32> _PaymentTypeId;
+        partial void OnPaymentTypeIdChanging(Nullable<global::System.Int32> value);
+        partial void OnPaymentTypeIdChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public global::System.String PaymentType
+        {
+            get
+            {
+                return _PaymentType;
+            }
+            set
+            {
+                OnPaymentTypeChanging(value);
+                ReportPropertyChanging("PaymentType");
+                _PaymentType = StructuralObject.SetValidValue(value, true, "PaymentType");
+                ReportPropertyChanged("PaymentType");
+                OnPaymentTypeChanged();
+            }
+        }
+        private global::System.String _PaymentType;
+        partial void OnPaymentTypeChanging(global::System.String value);
+        partial void OnPaymentTypeChanged();
 
         #endregion
 

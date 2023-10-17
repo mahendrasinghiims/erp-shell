@@ -287,6 +287,8 @@ namespace IMSDataProvider
                             tblEODCashPayoutEmployee.EmployeeName = itemEmployeeCashPayout.EmployeeName;
                             tblEODCashPayoutEmployee.EmployeeAmount = itemEmployeeCashPayout.CashPaidAmount;
                             tblEODCashPayoutEmployee.EntryDate = DateTime.Now;
+                            tblEODCashPayoutEmployee.PaymentTypeId = itemEmployeeCashPayout.PaymentTypeId;
+                            tblEODCashPayoutEmployee.PaymentType = itemEmployeeCashPayout.PaymentType;
                             if (itemEmployeeCashPayout.EODCashPayoutEmployeeId == 0)
                                 db.Tbl_EODCashPayoutEmployee.AddObject(tblEODCashPayoutEmployee);
                         }
@@ -444,6 +446,8 @@ namespace IMSDataProvider
                                 EmployeeCode = ee.EmployeeCode,
                                 CashPaidAmount = ee.EmployeeAmount,
                                 CreatedBy = ee.CreatedBy,
+                                PaymentTypeId=ee.PaymentTypeId??0,
+                                PaymentType=ee.PaymentType
                             }).ToList(),
                             CashPayoutManagementEmployeeList = cc.Tbl_EODCashPayoutManagement.Select(mm => new CashPayoutDetailModel
                             {
@@ -713,6 +717,8 @@ namespace IMSDataProvider
                                 EmployeeCode = ee.EmployeeCode,
                                 CashPaidAmount = ee.EmployeeAmount,
                                 CreatedBy = ee.CreatedBy,
+                                PaymentTypeId=ee.PaymentTypeId??0,
+                                PaymentType=ee.PaymentType
                             }).ToList(),
                             CashPayoutManagementEmployeeList = cc.Tbl_EODCashPayoutManagement.Select(mm => new CashPayoutDetailModel
                             {

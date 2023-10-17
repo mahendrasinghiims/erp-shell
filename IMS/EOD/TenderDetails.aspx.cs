@@ -108,7 +108,10 @@ namespace IMS.EOD
         {
             string saleType = "Sale";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift("CarWash", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+            var list = result.Concat(result1);
+            dlImg.DataSource = list;
             dlImg.DataBind();
         }
         public void BindMerchandisandFuelSaleAmount()

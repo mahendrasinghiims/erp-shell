@@ -90,6 +90,11 @@ namespace IMS.Audit
                     ddlThirdPartyEmp.Items.Insert(0, new ListItem("---Select---", "0"));
                     //Query.FillDDNon(ddlEmployee, "SELECT [EmpId],[EmpName] FROM [tbl_Employee] ORDER BY [EmpName]", "EmpName", "EmpId");
                     //ddlEmployee.Items.Insert(0, new ListItem("---Select---", "0"));
+                    DataTable dt = ERPDAL.ShowResult.FetchDataTable("SELECT ID,PaymentType FROM tbl_PaymentType");
+                    ddlpaymenttype.DataSource = dt;
+                    ddlpaymenttype.DataValueField = "ID";
+                    ddlpaymenttype.DataTextField = "PaymentType";
+                    ddlpaymenttype.DataBind();
 
                     PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlToManagement.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -1216,6 +1221,8 @@ namespace IMS.Audit
                 EmployeeCode = ddlThirdPartyEmp.SelectedValue.ToString(),
                 CreatedBy = Session["EId"].ToString(),
                 SessionEntryDate = Convert.ToDateTime(txtDate.Text),
+                PaymentTypeId=Convert.ToInt32(ddlpaymenttype.SelectedValue),
+                PaymentType=ddlpaymenttype.SelectedItem.Text
             });
             lstEmp = lstEmployee;
             gvInternalPayment.DataSource = lstEmp;

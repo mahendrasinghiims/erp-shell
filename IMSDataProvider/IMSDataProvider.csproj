@@ -65,9 +65,10 @@
   <ItemGroup>
     <Compile Include="AccountGroupDataProvider.cs" />
     <Compile Include="AccountGroupProvider.cs" />
+    <Compile Include="AllReportProvider.cs" />
     <Compile Include="AuditProvider.cs" />
     <Compile Include="BankDropProvider.cs" />
-    <Compile Include="CarWashProvider.cs" />
+    <Compile Include="BaseDataProvider.cs" />
     <Compile Include="CashPayOutProvider.cs" />
     <Compile Include="CommonProvider.cs" />
     <Compile Include="ConsolidateProvider.cs" />

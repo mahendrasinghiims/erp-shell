@@ -71,7 +71,7 @@
                             <div class="box box-success">
                                 <div class="box-header with-border" style="color: #00A65A">
                                     <h3 class="box-title">
-                                        <b>EOD Reconciliation/Item level Sales/price Override Report</b></h3>
+                                        <b>EOD Reconciliation/Item level Sales/price Override Report/CarWash</b></h3>
                                     &nbsp;&nbsp;<asp:CheckBox ID="cbNoSaleEOD" runat="server" Text=" No Sale"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvSale" runat="server" AutoGenerateColumns="false" ShowFooter="true"
@@ -93,6 +93,7 @@
                                                     <asp:ListItem Text="Item level Sales" Value="Item level Sales"></asp:ListItem>
                                                     <asp:ListItem Text="price Override Report" Value="price Override Report"></asp:ListItem>
                                                     <asp:ListItem Text="Pay In Pay Out" Value="Pay In Pay Out"></asp:ListItem>
+                                                    <asp:ListItem Text="CarWash" Value="CarWash"></asp:ListItem>
                                                 </asp:DropDownList>
                                             </FooterTemplate>
                                         </asp:TemplateField>

@@ -58,12 +58,14 @@
     <Compile Include="AccountGroupMasterModel.cs" />
     <Compile Include="AccountGroupModel.cs" />
     <Compile Include="AccountGroupTypeModel.cs" />
+    <Compile Include="AllReportModel.cs" />
     <Compile Include="BankDropDetailModel.cs" />
     <Compile Include="BankDropModel.cs" />
     <Compile Include="CarsWashModel.cs" />
     <Compile Include="CashBookReportModel.cs" />
     <Compile Include="CashPayoutDetailModel.cs" />
     <Compile Include="CashPayoutModel.cs" />
+    <Compile Include="CommonEnum.cs" />
     <Compile Include="CommonModel.cs" />
     <Compile Include="ConsolidateModel.cs" />
     <Compile Include="CSStoreModel.cs" />
@@ -72,6 +74,7 @@
     <Compile Include="EODMilkModel.cs" />
     <Compile Include="FrontOfficePhysicalInventoryDetailModel.cs" />
     <Compile Include="FrontOfficePhysicalInventoryModel.cs" />
+    <Compile Include="Interfaces\IReport.cs" />
     <Compile Include="InternalStockTransferDetailModel.cs" />
     <Compile Include="InternalStockTransferModel.cs" />
     <Compile Include="InvoiceDetailModel.cs" />

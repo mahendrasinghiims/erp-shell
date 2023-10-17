@@ -161,6 +161,11 @@ namespace IMS.EOD
                                             file = txtDate.Text.Trim() + "_Pay_In_Pay_Out" + Path.GetExtension(fileName);
                                             _shift = "Pay In Pay Out";
                                         }
+                                        else if (ddlSale.SelectedValue == "CarWash")
+                                        {
+                                            file = txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
+                                            _shift = "CarWash";
+                                        }
                                     }
                                     else
                                     {
@@ -184,6 +189,11 @@ namespace IMS.EOD
                                         {
                                             file = txtDate.Text.Trim() + "_Pay_In_Pay_Out" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                             _shift = "Pay In Pay Out";
+                                        }
+                                        else if (ddlSale.SelectedValue == "CarWash")
+                                        {
+                                            file = txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
+                                            _shift = "CarWash";
                                         }
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
