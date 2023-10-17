@@ -357,6 +357,78 @@ namespace IMSCommon
         public string StrDate { get; set; }
     }
 
+    public class TimesheetReportModel
+    {
+        public string CompanyName { get; set; }
+        public string SiteCode { get; set; }
+        public string SiteName { get; set; }
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public DateTime Date { get; set; }
+        public string StrDate { get; set; }
+        public string Day { get; set; }
+        public string Timings { get; set; }
+        public int Hours { get; set; }
+        public int NumOfDaysInMonth { get; set; }
+        public Int64 RowRank { get; set; }
+
+        public string Remark { get; set; }
+        public TimeSpan OpeningTime { get; set; }
+        public TimeSpan ClosingTime { get; set; }
+        public int BusinessHours { get; set; }
+
+
+        public List<TimesheetEmployeeModel> EmployeeList { get; set; } = new List<TimesheetEmployeeModel>();
+        public List<TimesheetDetailReportModel> TimesheetDetail { get; set; } = new List<TimesheetDetailReportModel>();
+    }
+
+    public class TimesheetEmployeeModel
+    {
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public Int64 RowRank { get; set; }
+    }
+
+    public class TimesheetDetailReportModel
+    {
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public DateTime Date { get; set; }
+        public string Day { get; set; }
+        public string StrDate { get; set; }
+        public string Timings { get; set; }
+        public int Hours { get; set; }
+        public string StrHours { get; set; }
+        public long RowRank { get; set; }
+        public int RowDateRank { get; set; }
+        public int WorkingHours { get; set; }
+
+
+        public string Remark { get; set; }
+        public string SiteCode { get; set; }
+        public string CompanyName { get; set; }
+        public TimeSpan OpeningTime { get; set; }
+        public TimeSpan ClosingTime { get; set; }
+        public int BusinessHours { get; set; }
+        public int HoursDifference { get; set; }
+
+    }
+    public class PayrollCompanyModel
+    {
+        public string PayrollCompanyId { get; set; }
+        public string PayrollCompanyName { get; set; }
+    }
+    public class SiteCommonModel
+    {
+        public string SiteId { get; set; }
+        public string SiteName { get; set; }
+    }
+    public class EmployeeModelDropdown
+    {
+        public string EmpId { get; set; }
+        public string EmpName { get; set; }
+    }
+
     public class GiftPhoneCardReportModel
     {
         public int MonthNumber { get; set; }

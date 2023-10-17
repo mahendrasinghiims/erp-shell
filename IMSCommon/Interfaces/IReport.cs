@@ -32,5 +32,10 @@ namespace IMSCommon.Interfaces
         /// <param name="toDate"></param>
         /// <returns></returns>
         List<GiftPhoneCardReportModel> GetGiftAndPhoneCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        TimesheetReportModel GetTimesheetReport(string companyId, string siteCode,
+                                int year=0, int month=0, string empId = "");
+        List<PayrollCompanyModel> GetCompanyForDropdown();
+        List<SiteCommonModel> GetSiteByCompanyNameForDropdown(string companyName = "");
+        List<EmployeeModelDropdown> GetEmployeeFromClockin(int companyId, string siteCode);
     }
 }

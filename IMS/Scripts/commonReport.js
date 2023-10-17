@@ -3,7 +3,6 @@
     bindMonths();
     getCurrentMonthDateRange();
     $('#ddlMonth').change(function () {
-        debugger;
         var selectedMonth = parseInt($("#ddlMonth").val(), 10);
         var currentYear = (new Date()).getFullYear();
         var firstDate = new Date(currentYear, selectedMonth - 1, 1);
