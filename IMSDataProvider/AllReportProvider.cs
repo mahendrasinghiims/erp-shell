@@ -447,5 +447,33 @@ namespace IMSDataProvider
             { string errorMsg = ex.Message; return new List<GSTReportModel>(); }
         }
         #endregion
+
+
+        #region [Get Gift And Phone Card Report]
+        /// <summary>
+        /// Data Provider - Get Gift And Phone Card Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<GiftPhoneCardReportModel> GetGiftAndPhoneCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                // This code will get Gift And Phone Card Mothly Report
+                if (reportType == ReportTypeEnum.GiftPhoneCardMonthlyReport)
+                    return ExecuteCommonReportProcedure<GiftPhoneCardReportModel>(reportType, siteCode, "", fromDate, toDate);
+
+                // This code will get Gift And Phone Card Daily Report
+                var result = ExecuteCommonReportProcedure<GiftPhoneCardReportModel>(ReportTypeEnum.GiftPhoneCardDailyReport, siteCode, "", fromDate, toDate);
+                result.ForEach(cc => cc.StrTransactionDate = cc.TransactionDate.ToString("dd-MM-yyyy"));
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<GiftPhoneCardReportModel>(); }
+        }
+        #endregion
     }
 }

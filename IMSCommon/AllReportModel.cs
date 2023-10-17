@@ -356,4 +356,21 @@ namespace IMSCommon
         public string SiteName { get; set; }
         public string StrDate { get; set; }
     }
+
+    public class GiftPhoneCardReportModel
+    {
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public DateTime TransactionDate { get; set; }
+        public string StrTransactionDate { get; set; }
+        public string ItemId { get; set; }
+        public decimal SumOfTotalPrice { get; set; }
+        public decimal SumOfTotalActivationFee { get; set; }
+        public decimal SumOfTotalGST { get; set; }
+        public decimal SumOfTotalQuantity { get; set; }
+        public decimal SumOfTotalTotal { get; set; }
+        public string SiteName { get; set; }
+
+
+    }
 }

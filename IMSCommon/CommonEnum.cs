@@ -23,16 +23,18 @@ namespace IMSCommon
         RentDailyReport = 10,
         FuelSaleMonthlyReport = 11,
         FuelSaleDailyReport = 12,
-        CashSettlementMonthlyReport=13,
+        CashSettlementMonthlyReport = 13,
         CashSettlementDailyReport = 14,
         EmployeePaymentMonthlyReport = 15,
         EmployeePaymentDailyReport = 16,
         CashInvoiceMonthlyReport = 17,
         CashInvoiceDailyReport = 18,
-        SalesComparisonReport=19,
-        DepartmentWiseSalesComparisonReport=20,
-        GSTMonthlyReport=21,
-        GSTDailyReport=22,
+        SalesComparisonReport = 19,
+        DepartmentWiseSalesComparisonReport = 20,
+        GSTMonthlyReport = 21,
+        GSTDailyReport = 22,
+        GiftPhoneCardMonthlyReport = 23,
+        GiftPhoneCardDailyReport = 24,
     }
     public enum SkipUberDoordashReportTypeEnum
     {
