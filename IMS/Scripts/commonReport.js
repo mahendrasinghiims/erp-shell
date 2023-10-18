@@ -91,7 +91,6 @@ function getCurrentMonthDateRange() {
 }
 
 function formatDate(date) {
-    debugger;
     var year = date.getFullYear();
     var month = String(date.getMonth() + 1).padStart(2, '0');
     var monthAbbreviation = new Intl.DateTimeFormat('en', { month: 'short' }).format(date);
