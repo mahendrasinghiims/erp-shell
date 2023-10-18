@@ -215,7 +215,7 @@
             getCompantList();
             $('#ddlCompany').change(function () {
                 getSiteByCompany();
-                if ($('#ddlCompany').val() !== '' && $('#ddlSite').val() !== '') {
+                if ($('#ddlCompany').val() >0) {
                     getEmployee();
                 }
             });
@@ -319,13 +319,13 @@
         }
         function bindTable() {
             let siteId = $("#ddlSite").val() || "";
-            var compId = $('#ddlCompany option:selected').text();
+            var compId = $('#ddlCompany option:selected').val();
             var empId = $("#ddlEmployee").val() || "";
             var yearVal = $('#yearDropdown').val()||0;
             var monthVal = $("#ddlMonth").val();
             var dataToSend = {
                 siteCode: siteId,
-                companyName: compId,
+                companyName: compId||0,
                 empId: empId,
                 year: yearVal,
                 month: monthVal
@@ -344,11 +344,11 @@
                         tblTimesheetSiteReportThead.empty();
                         if (response != null && response.d != null) {
                             var data = response.d;
-                            data = $.parseJSON(data);
+                            data = JSON.parse(data);
                             if (data.EmployeeList.length > 0) {
-                                let rowHead = '<tr><th class="thead1" style="width: 16%;">NAMES:</th>';
+                                let rowHead = '<tr><th class="thead1" style="width: 162px; min-width: 162px;max-width: 162px;">NAMES:</th>';
                                 $.each(data.EmployeeList, function (index, item) {
-                                    let rowrow = '<th class="thead1" style="width: 16%;">' + item.EmployeeName + '</th>';
+                                    let rowrow = '<th class="thead1" style="width: 120px; min-width: 120px;max-width: 120px;">' + item.EmployeeName + '</th>';
                                     rowHead = rowHead + rowrow;
                                 });
                                 rowHead = rowHead + '<th colspan="4" class="thead1"></th></tr>';
@@ -362,14 +362,14 @@
                                 const noColumn = 2 + (data.EmployeeList.length * 2);
                                 for (let i = 1; i <= noColumn; i++) {
                                     if (i === 1)
-                                        someRow = someRow + '<th class="thead1" style="width: 2%;">Date</th>';
+                                        someRow = someRow + '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Date</th>';
                                     if (i === 2)
-                                        someRow = someRow + '<th class="thead1" style="width: 2%;">Day</th>';
+                                        someRow = someRow + '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Day</th>';
                                     if (i > 2) {
                                         if (i % 2 == 0)
-                                            someRow = someRow + '<th class="thead1">Hours</th>';
+                                            someRow = someRow + '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Hours</th>';
                                         else
-                                            someRow = someRow + '<th class="thead1">Timing</th>';
+                                            someRow = someRow + '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Timing</th>';
                                     }
                                 }
                                 someRow = someRow + '<th class="thead1" style="width: ;">Wroking Hours</th><th class="thead1" style="width: ">Business Hours</th><th class="thead1" style="width: ">Diff.</th><th class="thead1" style="width:">Extra Hr. Reasons</th></tr></thead>';
@@ -380,20 +380,20 @@
                                     someRow = someRow + '<tr>';
                                     let innerTableRow = '';
                                     let rowDate = data.TimesheetDetail.filter((item) => item.RowDateRank === d)
-                                    innerTableRow = '<td style="width: 2.5%;">' + rowDate[0].StrDate + '</td>' +
-                                        '<td style="width: 2.2%;"> ' + rowDate[0].Day + ' </td>';
+                                    innerTableRow = '<td style="width:80px; min-width: 80px;max-width: 80px;">' + rowDate[0].StrDate + '</td>' +
+                                        '<td style="width:80px; min-width: 80px;max-width: 80px;"> ' + rowDate[0].Day + ' </td>';
 
                                     for (let k = 1; k <= noOfEmp; k++) {
                                         let empData = rowDate.filter(c => c.RowRank === k);
-                                        innerTableRow = innerTableRow + '<td style="width: 3.5%;">' + empData[0].Timings + '</td>' +
-                                            '<td style="width: 2.2%;"> ' + empData[0].StrHours + ' </td>';
+                                        innerTableRow = innerTableRow + '<td style="width: 60px; min-width: 60px;max-width: 60px;">' + empData[0].Timings + '</td>' +
+                                            '<td style="width: 60px; min-width: 60px;max-width: 60px;"> ' + empData[0].StrHours + ' </td>';
                                     }
 
                                     innerTableRow = innerTableRow +
-                                        '<td style="width: 5%;"> ' + rowDate[rowDate.length - 1].WorkingHours + ' </td>'
-                                        + '<td style="width: 5%;"> ' + data.TimesheetDetail[0].BusinessHours + ' </td>'
-                                        + '<td style="width: 5%;"> ' + rowDate[rowDate.length - 1].HoursDifference + ' </td>'
-                                        + '<td style="width: 5%;"> ' + rowDate[rowDate.length - 1].Remark + ' </td>';
+                                        '<td > ' + rowDate[rowDate.length - 1].WorkingHours + ' </td>'
+                                        + '<td> ' + data.TimesheetDetail[0].BusinessHours + ' </td>'
+                                        + '<td > ' + rowDate[rowDate.length - 1].HoursDifference + ' </td>'
+                                        + '<td> ' + rowDate[rowDate.length - 1].Remark + ' </td>';
 
                                     someRow = someRow + innerTableRow;
                                     someRow = someRow + '</tr>';
@@ -424,7 +424,6 @@
         }
        
         function getEmployee() {
-            debugger;
             var dataToSend = {
                 companyName: $('#ddlCompany option:selected').val(),
                 siteCode: $("#ddlSite").val(),

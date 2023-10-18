@@ -29,9 +29,9 @@ namespace IMS.Report
         /// <param name="month"></param>
         /// <returns></returns>
         [WebMethod]
-        public static string GetTimesheetReport(string siteCode, string companyName, int year, int month)
+        public static string GetTimesheetReport(string siteCode, int companyName, int year, int month, string empId = "")
         {
-            TimesheetReportModel timesheetReport = report.GetTimesheetReport(companyName, siteCode, year, month, "");
+            TimesheetReportModel timesheetReport = report.GetTimesheetReport(companyName, siteCode, year, month, empId);
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             serializer.MaxJsonLength = 5000000; // Set to a larger value
             string jsonData = serializer.Serialize(timesheetReport);
@@ -77,14 +77,23 @@ namespace IMS.Report
             return jsonData;
         }
         #endregion
+
+        #region [Get Employee For Dropdown]
+        /// <summary>
+        /// Get Employee For Dropdown
+        /// </summary>
+        /// <param name="companyName"></param>
+        /// <param name="siteCode"></param>
+        /// <returns></returns>
         [WebMethod]
-        public static string GetEmployeeForDropdown(int companyName = 0, string siteCode="")
+        public static string GetEmployeeForDropdown(int companyName = 0, string siteCode = "")
         {
-            List<EmployeeModelDropdown> result = report.GetEmployeeFromClockin(companyName,siteCode);
+            List<EmployeeModelDropdown> result = report.GetEmployeeFromClockin(companyName, siteCode);
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             string jsonData = serializer.Serialize(result);
             HttpContext.Current.Response.ContentType = "application/json";
             return jsonData;
         }
+        #endregion
     }
 }

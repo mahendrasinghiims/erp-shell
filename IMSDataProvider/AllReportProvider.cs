@@ -486,7 +486,7 @@ namespace IMSDataProvider
         /// <param name="toDate"></param>
         /// <param name="empId"></param>
         /// <returns></returns>
-        public TimesheetReportModel GetTimesheetReport(string companyId, string siteCode,
+        public TimesheetReportModel GetTimesheetReport(int companyId, string siteCode,
                                 int year = 0, int month = 0, string empId = "")
         {
             try
@@ -644,5 +644,23 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<EmployeeModelDropdown>(); }
         }
+        public List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId="")
+        {
+            try
+            {
+                var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@PayrollCompanyId",Value=payrollCompanyId},
+                          new SqlParameter {ParameterName="@Year",Value=year},
+                          new SqlParameter {ParameterName="@Month",Value=month},
+                          new SqlParameter {ParameterName="@SiteCode",Value=CompId}
+                    };
+                var _proc = @"sp_PayrollReport @PayrollCompanyId,@Year, @Month,@SiteCode";
+                var queryResult = ExecuteSQLQueryToList<PayrollReportModel>(_proc, sqlparams);
+                return queryResult;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<PayrollReportModel>(); }
+        }
+
     }
 }
