@@ -7,40 +7,58 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $('.txtVolume').on('change', function (evt) {
-                debugger;
-                var balanceQty = 0.00;
-                var Ftotal = 0.00; var physicalQty = 0.00; var differenceQty = 0.00;
-                var FtotalDifferenceQty = 0.00;
-                $('.txtVolume').each(function () {
-                    Ftotal = Number($(this).val()) + Ftotal;
-                });
-                var currow = $(this).closest('tr');
-                balanceQty = Number(currow.find('td:eq(6)').text());
-                physicalQty = Number($(this).val());
-                differenceQty = physicalQty - balanceQty;
-                $('.txtFVolume').val(Ftotal.toFixed(3));
+   <script type="text/javascript">
+       $(document).ready(function () {
+           CalculateDiff();
+           $('.txtVolume').on('change', function (evt) {
+               debugger;
+               var balanceQty = 0.00;
+               var Ftotal = 0.00; var physicalQty = 0.00; var differenceQty = 0.00;
+               var FtotalDifferenceQty = 0.00;
+               $('.txtVolume').each(function () {
+                   Ftotal = Number($(this).val()) + Ftotal;
+               });
+               var currow = $(this).closest('tr');
+               balanceQty = Number(currow.find('td:eq(6)').text());
+               physicalQty = Number($(this).val());
+               differenceQty = physicalQty - balanceQty;
+               $('.txtFVolume').val(Ftotal.toFixed(3));
 
-                $('#lblTobaccoDifferenceQuantity').val(differenceQty.toFixed(3));
-                $(currow.find('td:eq(8) span').html(differenceQty));
-                $('.lblTobaccoDifferenceQuantity').each(function (index, element) {
-                    FtotalDifferenceQty = Number(element.innerHTML) + FtotalDifferenceQty;
-                });
-                $('.lblFTobaccoDifferenceQuantity').val(FtotalDifferenceQty.toFixed(2));
-            });
-            $('.txtReturnQuantity').on('change', function (evt) {
-                debugger;
-                var Ftotal = 0.00;
-                $('.txtReturnQuantity').each(function () {
-                    Ftotal = Number($(this).val()) + Ftotal;
-                });
-                var currow = $(this).closest('tr');
-                $('.txtFReturnQuantity').val(Ftotal.toFixed(3));
-            });
-        });
-    </script>
+               $('#lblTobaccoDifferenceQuantity').val(differenceQty.toFixed(3));
+               $(currow.find('td:eq(8) span').html(differenceQty));
+               $('.lblTobaccoDifferenceQuantity').each(function (index, element) {
+                   FtotalDifferenceQty = Number(element.innerHTML) + FtotalDifferenceQty;
+               });
+               $('.lblFTobaccoDifferenceQuantity').val(FtotalDifferenceQty.toFixed(2));
+           });
+           $('.txtReturnQuantity').on('change', function (evt) {
+               debugger;
+               var Ftotal = 0.00;
+               $('.txtReturnQuantity').each(function () {
+                   Ftotal = Number($(this).val()) + Ftotal;
+               });
+               var currow = $(this).closest('tr');
+               $('.txtFReturnQuantity').val(Ftotal.toFixed(3));
+           });
+       });
+       function CalculateDiff() {
+           var FtotalDifferenceQty = 0; var Ftotal = 0; var totalReturn = 0;
+           $('.lblTobaccoDifferenceQuantity').each(function (index, element) {
+               FtotalDifferenceQty = Number(element.innerHTML) + FtotalDifferenceQty;
+           });
+           $('.lblFTobaccoDifferenceQuantity').val(FtotalDifferenceQty.toFixed(2));
+
+           $('.txtVolume').each(function () {
+               Ftotal = Number($(this).val()) + Ftotal;
+           });
+           $('.txtFVolume').val(Ftotal.toFixed(3));
+
+           $('.txtReturnQuantity').each(function () {
+               totalReturn = Number($(this).val()) + totalReturn;
+           });
+           $('.txtFReturnQuantity').val(totalReturn.toFixed(3));
+       }
+   </script>
 
 
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
@@ -189,7 +207,7 @@
                                             <%--<asp:FilteredTextBoxExtender ID="fteVolume" runat="server" TargetControlID="txtVolume" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>--%>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right; display: none" Enabled="false"></asp:TextBox>
+                                            <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
 

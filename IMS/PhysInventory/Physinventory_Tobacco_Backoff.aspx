@@ -6,34 +6,66 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $('.txtVolume').on('change', function (evt) {
-                debugger;
-                var balanceQty = 0.00;
-                var Ftotal = 0.00; var physicalQty = 0.00; var differenceQty = 0.00;
-                $('.txtVolume').each(function () {
-                    Ftotal = Number($(this).val()) + Ftotal;
-                });
-                var currow = $(this).closest('tr');
-                balanceQty = Number(currow.find('td:eq(6)').text());
-                physicalQty = Number($(this).val());
-                differenceQty = physicalQty - balanceQty;
-                $('.txtFVolume').val(Ftotal.toFixed(3));
-                $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
-                $(currow.find('td:eq(8)').html(differenceQty));
-            });
-            $('.txtReturnQuantity').on('change', function (evt) {
-                debugger;
-                var Ftotal = 0.00;
-                $('.txtReturnQuantity').each(function () {
-                    Ftotal = Number($(this).val()) + Ftotal;
-                });
-                var currow = $(this).closest('tr');
-                $('.txtFReturnQuantity').val(Ftotal.toFixed(3));
-            });
-        });
-    </script>
+   <script type="text/javascript">
+       $(document).ready(function () {
+           CalculateDiff();
+           $('.txtVolume').on('change', function (evt) {
+               debugger;
+               var balanceQty = 0.00;
+               var Ftotal = 0.00; var physicalQty = 0.00; var differenceQty = 0.00;
+               $('.txtVolume').each(function () {
+                   Ftotal = Number($(this).val()) + Ftotal;
+               });
+               var currow = $(this).closest('tr');
+               balanceQty = Number(currow.find('td:eq(6)').text());
+               physicalQty = Number($(this).val());
+               differenceQty = physicalQty - balanceQty;
+               $('.txtFVolume').val(Ftotal.toFixed(3));
+               $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
+               $(currow.find('td:eq(12)').html(differenceQty));
+
+
+               var sumOfColumn12 = 0;
+               $('table tr').each(function () {
+                   var value = parseFloat($(this).find('td:eq(12)').text());
+                   if (!isNaN(value)) {
+                       sumOfColumn12 += value;
+                   }
+               });
+               $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
+           });
+           $('.txtReturnQuantity').on('change', function (evt) {
+               debugger;
+               var Ftotal = 0.00;
+               $('.txtReturnQuantity').each(function () {
+                   Ftotal = Number($(this).val()) + Ftotal;
+               });
+               var currow = $(this).closest('tr');
+               $('.txtFReturnQuantity').val(Ftotal.toFixed(3));
+           });
+       });
+       function CalculateDiff() {
+           var Ftotal = 0; var totalReturn = 0;
+           var sumOfColumn12 = 0;
+           $('table tr').each(function () {
+               var value = parseFloat($(this).find('td:eq(12)').text());
+               if (!isNaN(value)) {
+                   sumOfColumn12 += value;
+               }
+           });
+           $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
+
+           $('.txtVolume').each(function () {
+               Ftotal = Number($(this).val()) + Ftotal;
+           });
+           $('.txtFVolume').val(Ftotal.toFixed(3));
+
+           $('.txtReturnQuantity').each(function () {
+               totalReturn = Number($(this).val()) + totalReturn;
+           });
+           $('.txtFReturnQuantity').val(totalReturn.toFixed(3));
+       }
+   </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
     <%--<asp:ScriptManager ID="ScriptManager1" runat="server">
@@ -201,6 +233,9 @@
                                         <ItemTemplate>
                                             <asp:Label ID="lblDifferenceQuantity" CssClass="lblDifferenceQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ItemDifferenceQuantityForDayBefore") %>'></asp:Label>
                                         </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblFVolumeDiff" runat="server" CssClass="txtFVolumeDiff" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Hidden Fields" Visible="false">
                                         <ItemTemplate>

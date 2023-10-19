@@ -6,8 +6,9 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
-    <script>
+    <script type="text/javascript">
         $(document).ready(function () {
+            CalculateDiff();
             $('.txtVolume').on('change', function (evt) {
                 debugger;
                 var balanceQty = 0.00;
@@ -16,14 +17,54 @@
                     Ftotal = Number($(this).val()) + Ftotal;
                 });
                 var currow = $(this).closest('tr');
-                balanceQty = Number(currow.find('td:eq(5)').text());
+                balanceQty = Number(currow.find('td:eq(6)').text());
                 physicalQty = Number($(this).val());
                 differenceQty = physicalQty - balanceQty;
                 $('.txtFVolume').val(Ftotal.toFixed(3));
                 $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
-                $(currow.find('td:eq(7)').html(differenceQty));
+                $(currow.find('td:eq(12)').html(differenceQty));
+
+
+                var sumOfColumn12 = 0;
+                $('table tr').each(function () {
+                    var value = parseFloat($(this).find('td:eq(12)').text());
+                    if (!isNaN(value)) {
+                        sumOfColumn12 += value;
+                    }
+                });
+                $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
+            });
+            $('.txtReturnQuantity').on('change', function (evt) {
+                debugger;
+                var Ftotal = 0.00;
+                $('.txtReturnQuantity').each(function () {
+                    Ftotal = Number($(this).val()) + Ftotal;
+                });
+                var currow = $(this).closest('tr');
+                $('.txtFReturnQuantity').val(Ftotal.toFixed(3));
             });
         });
+        function CalculateDiff() {
+            var Ftotal = 0; var totalReturn = 0;
+            var sumOfColumn12 = 0;
+            $('table tr').each(function () {
+                var value = parseFloat($(this).find('td:eq(12)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn12 += value;
+                }
+            });
+            $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
+
+            $('.txtVolume').each(function () {
+                Ftotal = Number($(this).val()) + Ftotal;
+            });
+            $('.txtFVolume').val(Ftotal.toFixed(3));
+
+            $('.txtReturnQuantity').each(function () {
+                totalReturn = Number($(this).val()) + totalReturn;
+            });
+            $('.txtFReturnQuantity').val(totalReturn.toFixed(3));
+        }
     </script>
 
 
@@ -124,7 +165,7 @@
 
                             <asp:GridView ID="gvFuel" runat="server" AutoGenerateColumns="false" class="table table-bordered" ShowFooter="true">
                                 <Columns>
-                                    <asp:TemplateField HeaderText="SNo">
+                                     <asp:TemplateField HeaderText="SNo">
                                         <ItemTemplate>
                                             <asp:Label ID="Label1" runat="server" Text='<%#Container.DataItemIndex+1 %>'></asp:Label>
                                         </ItemTemplate>
@@ -138,14 +179,19 @@
                                             <asp:Label ID="lblFT" runat="server" Text="Running variance"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Last Day Physical Inventory">
+                                    <asp:TemplateField HeaderText="Last Day Physical Inventory(Cartons)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblLastDayInventory" CssClass="lblLastDayInventory" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ItemQuantityForDayBefore") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Addition(Purchased Qty)">
+                                    <asp:TemplateField HeaderText="Addition(Purchased Qty Cartons)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblPurchasedQuantity" CssClass="lblPurchasedQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("PurchasedQuantity") %>'></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Transferred Quantity(Cartons)">
+                                        <ItemTemplate>
+                                            <asp:Label ID="lblSoldQuantity" CssClass="lblSoldQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="External Stock Transfer">
@@ -153,36 +199,49 @@
                                             <asp:Label ID="lblExternalStockTransfer" CssClass="lblExternalStockTransfer" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockTransfered") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
+                                     <asp:TemplateField HeaderText="Transfered To">
+                                        <ItemTemplate>
+                                            <asp:Label ID="lblExternalStockTransferSIte" CssClass="lblExternalStockTransferSite" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockTransferedSite") %>'></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                      <asp:TemplateField HeaderText="External Stock Received">
                                         <ItemTemplate>
                                             <asp:Label ID="lblExternalstockReceived" CssClass="lblExternalstockReceived" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockReceived") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Transferred Quantity">
+                                    <asp:TemplateField HeaderText="Received From">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblSoldQuantity" CssClass="lblSoldQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
+                                            <asp:Label ID="lblExternalstockReceivedSite" CssClass="lblExternalstockReceivedSite" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockReceivedSite") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-
-                                    <asp:TemplateField HeaderText="Balance Quantity">
+                                    <asp:TemplateField HeaderText="Return Quantity (Cartons)">
+                                        <ItemTemplate>
+                                            <asp:TextBox ID="txtReturnQuantity" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtReturnQuantity"  Text='<%# Eval("ReturnQuantity") %>' Width="100px"></asp:TextBox>
+                                        </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblTReturnQty" runat="server" CssClass="txtFReturnQuantity" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Balance Quantity(Cartons)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblBalanceQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("BalanceQuantity") %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Quantity">
+                                    <asp:TemplateField HeaderText="Quantity (Cartons)">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="txtVolume" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtVolume" Text='<%# Eval("VoucherQuantity") %>'></asp:TextBox>
-                                            <%--<asp:FilteredTextBoxExtender ID="fteVolume" runat="server" TargetControlID="txtVolume" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>--%>
+                                            <asp:TextBox ID="txtVolume" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtVolume"  Text='<%# Eval("VoucherQuantity") %>' Width="100px"></asp:TextBox>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
+                                            <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-
-                                    <asp:TemplateField HeaderText="Difference Quantity">
+                                    <asp:TemplateField HeaderText="Difference Quantity (Cartons)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblDifferenceQuantity" CssClass="lblDifferenceQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ItemDifferenceQuantityForDayBefore") %>'></asp:Label>
                                         </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblFVolumeDiff" runat="server" CssClass="txtFVolumeDiff" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Hidden Fields" Visible="false">
                                         <ItemTemplate>
