@@ -3,7 +3,6 @@
     bindMonths();
     getCurrentMonthDateRange();
     $('#ddlMonth').change(function () {
-        debugger;
         var selectedMonth = parseInt($("#ddlMonth").val(), 10);
         var currentYear = (new Date()).getFullYear();
         var firstDate = new Date(currentYear, selectedMonth - 1, 1);
@@ -92,7 +91,6 @@ function getCurrentMonthDateRange() {
 }
 
 function formatDate(date) {
-    debugger;
     var year = date.getFullYear();
     var month = String(date.getMonth() + 1).padStart(2, '0');
     var monthAbbreviation = new Intl.DateTimeFormat('en', { month: 'short' }).format(date);

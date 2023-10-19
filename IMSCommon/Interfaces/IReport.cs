@@ -22,5 +22,21 @@ namespace IMSCommon.Interfaces
         List<SalesComparisonReportModel> GetSalesComparisonReport(string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<DepartmentWiseSalesComparisonReportModel> GetDepartmentwiseSalesComparisonReport(string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<GSTReportModel> GetGSTReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+
+        /// <summary>
+        /// Get Gift And Phone Card Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        List<GiftPhoneCardReportModel> GetGiftAndPhoneCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        TimesheetReportModel GetTimesheetReport(int companyId, string siteCode,
+                                int year=0, int month=0, string empId = "");
+        List<PayrollCompanyModel> GetCompanyForDropdown();
+        List<SiteCommonModel> GetSiteByCompanyNameForDropdown(string companyName = "");
+        List<EmployeeModelDropdown> GetEmployeeFromClockin(int companyId, string siteCode);
+        List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "");
     }
 }

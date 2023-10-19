@@ -356,4 +356,119 @@ namespace IMSCommon
         public string SiteName { get; set; }
         public string StrDate { get; set; }
     }
+
+    public class TimesheetReportModel
+    {
+        public string CompanyName { get; set; }
+        public string SiteCode { get; set; }
+        public string SiteName { get; set; }
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public DateTime Date { get; set; }
+        public string StrDate { get; set; }
+        public string Day { get; set; }
+        public string Timings { get; set; }
+        public int Hours { get; set; }
+        public int NumOfDaysInMonth { get; set; }
+        public Int64 RowRank { get; set; }
+
+        public string Remark { get; set; }
+        public TimeSpan OpeningTime { get; set; }
+        public TimeSpan ClosingTime { get; set; }
+        public int BusinessHours { get; set; }
+
+
+        public List<TimesheetEmployeeModel> EmployeeList { get; set; } = new List<TimesheetEmployeeModel>();
+        public List<TimesheetDetailReportModel> TimesheetDetail { get; set; } = new List<TimesheetDetailReportModel>();
+    }
+
+    public class TimesheetEmployeeModel
+    {
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public Int64 RowRank { get; set; }
+    }
+
+    public class TimesheetDetailReportModel
+    {
+        public string EmployeeId { get; set; }
+        public string EmployeeName { get; set; }
+        public DateTime Date { get; set; }
+        public string Day { get; set; }
+        public string StrDate { get; set; }
+        public string Timings { get; set; }
+        public int Hours { get; set; }
+        public string StrHours { get; set; }
+        public long RowRank { get; set; }
+        public int RowDateRank { get; set; }
+        public int WorkingHours { get; set; }
+
+
+        public string Remark { get; set; }
+        public string SiteCode { get; set; }
+        public string CompanyName { get; set; }
+        public TimeSpan OpeningTime { get; set; }
+        public TimeSpan ClosingTime { get; set; }
+        public int BusinessHours { get; set; }
+        public int HoursDifference { get; set; }
+
+    }
+    public class PayrollCompanyModel
+    {
+        public string PayrollCompanyId { get; set; }
+        public string PayrollCompanyName { get; set; }
+    }
+    public class SiteCommonModel
+    {
+        public string SiteId { get; set; }
+        public string SiteName { get; set; }
+    }
+    public class EmployeeModelDropdown
+    {
+        public string EmpId { get; set; }
+        public string EmpName { get; set; }
+    }
+
+    public class GiftPhoneCardReportModel
+    {
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public DateTime TransactionDate { get; set; }
+        public string StrTransactionDate { get; set; }
+        public string ItemId { get; set; }
+        public decimal SumOfTotalPrice { get; set; }
+        public decimal SumOfTotalActivationFee { get; set; }
+        public decimal SumOfTotalGST { get; set; }
+        public decimal SumOfTotalQuantity { get; set; }
+        public decimal SumOfTotalTotal { get; set; }
+        public string SiteName { get; set; }
+
+
+    }
+    public class PayrollReportModel
+    {
+        public string Sitename { get; set; }
+        public string EmpName { get; set; }
+        public int StatementYear { get; set; }
+        public string Months { get; set; }
+        public decimal MonthHours { get; set; }
+        public decimal WageRate { get; set; }
+        public decimal Incentives { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal PayrollAmount { get; set; }
+        public decimal TaxAmount { get; set; }
+        public decimal AmountToBePaid { get; set; }
+        public decimal PersonalLoan { get; set; }
+        public decimal Advance { get; set; }
+        public decimal Difference { get; set; }
+        public decimal FinalAdjustment { get; set; }
+        public decimal PayrollHours { get; set; }
+        public decimal OTHours { get; set; }
+        public decimal Stathrs_1_5 { get; set; }
+        public decimal Stathrs { get; set; }
+        public decimal CashRate { get; set; }
+        public decimal CashPayment { get; set; }
+        public decimal BalanceToBePay { get; set; }
+        public string PayrollCompanyName { get; set; }
+    }
 }
