@@ -220,7 +220,7 @@
                 }
             });
             $('#ddlSite').change(function () {
-                if ($('#ddlCompany').val() !== '' && $('#ddlSite').val() !== '') {
+                if ( $('#ddlSite').val() !=='') {
                     getEmployee();
                 }
             });
@@ -425,8 +425,8 @@
        
         function getEmployee() {
             var dataToSend = {
-                companyName: $('#ddlCompany option:selected').val(),
-                siteCode: $("#ddlSite").val(),
+                companyName: $('#ddlCompany option:selected').val()||0,
+                siteCode: $("#ddlSite").val()||"",
             };
             $.ajax({
                 type: 'POST',

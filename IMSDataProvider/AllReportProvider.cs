@@ -644,7 +644,7 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<EmployeeModelDropdown>(); }
         }
-        public List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId="")
+        public List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId="", string empId="")
         {
             try
             {
@@ -652,9 +652,10 @@ namespace IMSDataProvider
                           new SqlParameter {ParameterName="@PayrollCompanyId",Value=payrollCompanyId},
                           new SqlParameter {ParameterName="@Year",Value=year},
                           new SqlParameter {ParameterName="@Month",Value=month},
-                          new SqlParameter {ParameterName="@SiteCode",Value=CompId}
+                          new SqlParameter {ParameterName="@SiteCode",Value=CompId},
+                          new SqlParameter {ParameterName="@EmpId",Value=empId}
                     };
-                var _proc = @"sp_PayrollReport @PayrollCompanyId,@Year, @Month,@SiteCode";
+                var _proc = @"sp_PayrollReport @PayrollCompanyId,@Year, @Month,@SiteCode,@EmpId";
                 var queryResult = ExecuteSQLQueryToList<PayrollReportModel>(_proc, sqlparams);
                 return queryResult;
             }
