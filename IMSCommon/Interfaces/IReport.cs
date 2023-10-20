@@ -37,6 +37,6 @@ namespace IMSCommon.Interfaces
         List<PayrollCompanyModel> GetCompanyForDropdown();
         List<SiteCommonModel> GetSiteByCompanyNameForDropdown(string companyName = "");
         List<EmployeeModelDropdown> GetEmployeeFromClockin(int companyId, string siteCode);
-        List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "");
+        List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "", string empId = "");
     }
 }
