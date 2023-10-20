@@ -37,5 +37,6 @@ namespace IMSCommon
 
         public int PaymentTypeId { get; set; }
         public string PaymentType { get; set; }
+        public int EODCashReceivedEmployeeID { get; set; }
     }
 }

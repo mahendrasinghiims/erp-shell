@@ -80,6 +80,7 @@ using System.Xml.Serialization;
 [assembly: EdmRelationshipAttribute("RetailERPModel", "FK_tbl_InternalStockTransferDetail_tbl_Item", "tbl_Item", System.Data.Metadata.Edm.RelationshipMultiplicity.One, typeof(IMSEntityModel.tbl_Item), "tbl_InternalStockTransferDetail", System.Data.Metadata.Edm.RelationshipMultiplicity.Many, typeof(IMSEntityModel.tbl_InternalStockTransferDetail), true)]
 [assembly: EdmRelationshipAttribute("RetailERPModel", "FK_Tbl_ItemInventory_InternalStockTransferDetail", "tbl_InternalStockTransferDetail", System.Data.Metadata.Edm.RelationshipMultiplicity.ZeroOrOne, typeof(IMSEntityModel.tbl_InternalStockTransferDetail), "Tbl_ItemInventory", System.Data.Metadata.Edm.RelationshipMultiplicity.Many, typeof(IMSEntityModel.Tbl_ItemInventory), true)]
 [assembly: EdmRelationshipAttribute("RetailERPModel", "FK_Tbl_LottoReturn_tbl_Item", "tbl_Item", System.Data.Metadata.Edm.RelationshipMultiplicity.One, typeof(IMSEntityModel.tbl_Item), "Tbl_LottoReturn", System.Data.Metadata.Edm.RelationshipMultiplicity.Many, typeof(IMSEntityModel.Tbl_LottoReturn), true)]
+[assembly: EdmRelationshipAttribute("RetailERPModel", "FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut", System.Data.Metadata.Edm.RelationshipMultiplicity.One, typeof(IMSEntityModel.tbl_EODCashOut), "Tbl_EODCashReceivedEmployee", System.Data.Metadata.Edm.RelationshipMultiplicity.Many, typeof(IMSEntityModel.Tbl_EODCashReceivedEmployee), true)]
 
 #endregion
 
@@ -2514,6 +2515,22 @@ namespace IMSEntityModel
             }
         }
         private ObjectSet<tbl_UberSale> _tbl_UberSale;
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        public ObjectSet<Tbl_EODCashReceivedEmployee> Tbl_EODCashReceivedEmployee
+        {
+            get
+            {
+                if ((_Tbl_EODCashReceivedEmployee == null))
+                {
+                    _Tbl_EODCashReceivedEmployee = base.CreateObjectSet<Tbl_EODCashReceivedEmployee>("Tbl_EODCashReceivedEmployee");
+                }
+                return _Tbl_EODCashReceivedEmployee;
+            }
+        }
+        private ObjectSet<Tbl_EODCashReceivedEmployee> _Tbl_EODCashReceivedEmployee;
 
         #endregion
 
@@ -3709,6 +3726,14 @@ namespace IMSEntityModel
         public void AddTotbl_UberSale(tbl_UberSale tbl_UberSale)
         {
             base.AddObject("tbl_UberSale", tbl_UberSale);
+        }
+    
+        /// <summary>
+        /// Deprecated Method for adding a new object to the Tbl_EODCashReceivedEmployee EntitySet. Consider using the .Add method of the associated ObjectSet&lt;T&gt; property instead.
+        /// </summary>
+        public void AddToTbl_EODCashReceivedEmployee(Tbl_EODCashReceivedEmployee tbl_EODCashReceivedEmployee)
+        {
+            base.AddObject("Tbl_EODCashReceivedEmployee", tbl_EODCashReceivedEmployee);
         }
 
         #endregion
@@ -30936,6 +30961,28 @@ namespace IMSEntityModel
                 }
             }
         }
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [XmlIgnoreAttribute()]
+        [SoapIgnoreAttribute()]
+        [DataMemberAttribute()]
+        [EdmRelationshipNavigationPropertyAttribute("RetailERPModel", "FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "Tbl_EODCashReceivedEmployee")]
+        public EntityCollection<Tbl_EODCashReceivedEmployee> Tbl_EODCashReceivedEmployee
+        {
+            get
+            {
+                return ((IEntityWithRelationships)this).RelationshipManager.GetRelatedCollection<Tbl_EODCashReceivedEmployee>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "Tbl_EODCashReceivedEmployee");
+            }
+            set
+            {
+                if ((value != null))
+                {
+                    ((IEntityWithRelationships)this).RelationshipManager.InitializeRelatedCollection<Tbl_EODCashReceivedEmployee>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "Tbl_EODCashReceivedEmployee", value);
+                }
+            }
+        }
 
         #endregion
 
@@ -32037,6 +32084,332 @@ namespace IMSEntityModel
                 if ((value != null))
                 {
                     ((IEntityWithRelationships)this).RelationshipManager.InitializeRelatedReference<tbl_EODCashOut>("RetailERPModel.FK_Tbl_EODCashPayoutManagement_tbl_EODCashOut", "tbl_EODCashOut", value);
+                }
+            }
+        }
+
+        #endregion
+
+    }
+    
+    /// <summary>
+    /// No Metadata Documentation available.
+    /// </summary>
+    [EdmEntityTypeAttribute(NamespaceName="RetailERPModel", Name="Tbl_EODCashReceivedEmployee")]
+    [Serializable()]
+    [DataContractAttribute(IsReference=true)]
+    public partial class Tbl_EODCashReceivedEmployee : EntityObject
+    {
+        #region Factory Method
+    
+        /// <summary>
+        /// Create a new Tbl_EODCashReceivedEmployee object.
+        /// </summary>
+        /// <param name="eODCashReceivedEmployeeID">Initial value of the EODCashReceivedEmployeeID property.</param>
+        /// <param name="eODCashpayoutID">Initial value of the EODCashpayoutID property.</param>
+        /// <param name="employeeName">Initial value of the EmployeeName property.</param>
+        /// <param name="employeeAmount">Initial value of the EmployeeAmount property.</param>
+        /// <param name="sessionEntryDate">Initial value of the SessionEntryDate property.</param>
+        /// <param name="entryDate">Initial value of the EntryDate property.</param>
+        /// <param name="createdBy">Initial value of the CreatedBy property.</param>
+        public static Tbl_EODCashReceivedEmployee CreateTbl_EODCashReceivedEmployee(global::System.Decimal eODCashReceivedEmployeeID, global::System.Decimal eODCashpayoutID, global::System.String employeeName, global::System.Decimal employeeAmount, global::System.DateTime sessionEntryDate, global::System.DateTime entryDate, global::System.String createdBy)
+        {
+            Tbl_EODCashReceivedEmployee tbl_EODCashReceivedEmployee = new Tbl_EODCashReceivedEmployee();
+            tbl_EODCashReceivedEmployee.EODCashReceivedEmployeeID = eODCashReceivedEmployeeID;
+            tbl_EODCashReceivedEmployee.EODCashpayoutID = eODCashpayoutID;
+            tbl_EODCashReceivedEmployee.EmployeeName = employeeName;
+            tbl_EODCashReceivedEmployee.EmployeeAmount = employeeAmount;
+            tbl_EODCashReceivedEmployee.SessionEntryDate = sessionEntryDate;
+            tbl_EODCashReceivedEmployee.EntryDate = entryDate;
+            tbl_EODCashReceivedEmployee.CreatedBy = createdBy;
+            return tbl_EODCashReceivedEmployee;
+        }
+
+        #endregion
+
+        #region Simple Properties
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal EODCashReceivedEmployeeID
+        {
+            get
+            {
+                return _EODCashReceivedEmployeeID;
+            }
+            set
+            {
+                if (_EODCashReceivedEmployeeID != value)
+                {
+                    OnEODCashReceivedEmployeeIDChanging(value);
+                    ReportPropertyChanging("EODCashReceivedEmployeeID");
+                    _EODCashReceivedEmployeeID = StructuralObject.SetValidValue(value, "EODCashReceivedEmployeeID");
+                    ReportPropertyChanged("EODCashReceivedEmployeeID");
+                    OnEODCashReceivedEmployeeIDChanged();
+                }
+            }
+        }
+        private global::System.Decimal _EODCashReceivedEmployeeID;
+        partial void OnEODCashReceivedEmployeeIDChanging(global::System.Decimal value);
+        partial void OnEODCashReceivedEmployeeIDChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal EODCashpayoutID
+        {
+            get
+            {
+                return _EODCashpayoutID;
+            }
+            set
+            {
+                OnEODCashpayoutIDChanging(value);
+                ReportPropertyChanging("EODCashpayoutID");
+                _EODCashpayoutID = StructuralObject.SetValidValue(value, "EODCashpayoutID");
+                ReportPropertyChanged("EODCashpayoutID");
+                OnEODCashpayoutIDChanged();
+            }
+        }
+        private global::System.Decimal _EODCashpayoutID;
+        partial void OnEODCashpayoutIDChanging(global::System.Decimal value);
+        partial void OnEODCashpayoutIDChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.String EmployeeName
+        {
+            get
+            {
+                return _EmployeeName;
+            }
+            set
+            {
+                OnEmployeeNameChanging(value);
+                ReportPropertyChanging("EmployeeName");
+                _EmployeeName = StructuralObject.SetValidValue(value, false, "EmployeeName");
+                ReportPropertyChanged("EmployeeName");
+                OnEmployeeNameChanged();
+            }
+        }
+        private global::System.String _EmployeeName;
+        partial void OnEmployeeNameChanging(global::System.String value);
+        partial void OnEmployeeNameChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal EmployeeAmount
+        {
+            get
+            {
+                return _EmployeeAmount;
+            }
+            set
+            {
+                OnEmployeeAmountChanging(value);
+                ReportPropertyChanging("EmployeeAmount");
+                _EmployeeAmount = StructuralObject.SetValidValue(value, "EmployeeAmount");
+                ReportPropertyChanged("EmployeeAmount");
+                OnEmployeeAmountChanged();
+            }
+        }
+        private global::System.Decimal _EmployeeAmount;
+        partial void OnEmployeeAmountChanging(global::System.Decimal value);
+        partial void OnEmployeeAmountChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public global::System.String EmployeeCode
+        {
+            get
+            {
+                return _EmployeeCode;
+            }
+            set
+            {
+                OnEmployeeCodeChanging(value);
+                ReportPropertyChanging("EmployeeCode");
+                _EmployeeCode = StructuralObject.SetValidValue(value, true, "EmployeeCode");
+                ReportPropertyChanged("EmployeeCode");
+                OnEmployeeCodeChanged();
+            }
+        }
+        private global::System.String _EmployeeCode;
+        partial void OnEmployeeCodeChanging(global::System.String value);
+        partial void OnEmployeeCodeChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.DateTime SessionEntryDate
+        {
+            get
+            {
+                return _SessionEntryDate;
+            }
+            set
+            {
+                OnSessionEntryDateChanging(value);
+                ReportPropertyChanging("SessionEntryDate");
+                _SessionEntryDate = StructuralObject.SetValidValue(value, "SessionEntryDate");
+                ReportPropertyChanged("SessionEntryDate");
+                OnSessionEntryDateChanged();
+            }
+        }
+        private global::System.DateTime _SessionEntryDate;
+        partial void OnSessionEntryDateChanging(global::System.DateTime value);
+        partial void OnSessionEntryDateChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.DateTime EntryDate
+        {
+            get
+            {
+                return _EntryDate;
+            }
+            set
+            {
+                OnEntryDateChanging(value);
+                ReportPropertyChanging("EntryDate");
+                _EntryDate = StructuralObject.SetValidValue(value, "EntryDate");
+                ReportPropertyChanged("EntryDate");
+                OnEntryDateChanged();
+            }
+        }
+        private global::System.DateTime _EntryDate;
+        partial void OnEntryDateChanging(global::System.DateTime value);
+        partial void OnEntryDateChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.String CreatedBy
+        {
+            get
+            {
+                return _CreatedBy;
+            }
+            set
+            {
+                OnCreatedByChanging(value);
+                ReportPropertyChanging("CreatedBy");
+                _CreatedBy = StructuralObject.SetValidValue(value, false, "CreatedBy");
+                ReportPropertyChanged("CreatedBy");
+                OnCreatedByChanged();
+            }
+        }
+        private global::System.String _CreatedBy;
+        partial void OnCreatedByChanging(global::System.String value);
+        partial void OnCreatedByChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public Nullable<global::System.Int32> PaymentTypeId
+        {
+            get
+            {
+                return _PaymentTypeId;
+            }
+            set
+            {
+                OnPaymentTypeIdChanging(value);
+                ReportPropertyChanging("PaymentTypeId");
+                _PaymentTypeId = StructuralObject.SetValidValue(value, "PaymentTypeId");
+                ReportPropertyChanged("PaymentTypeId");
+                OnPaymentTypeIdChanged();
+            }
+        }
+        private Nullable<global::System.Int32> _PaymentTypeId;
+        partial void OnPaymentTypeIdChanging(Nullable<global::System.Int32> value);
+        partial void OnPaymentTypeIdChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public global::System.String PaymentType
+        {
+            get
+            {
+                return _PaymentType;
+            }
+            set
+            {
+                OnPaymentTypeChanging(value);
+                ReportPropertyChanging("PaymentType");
+                _PaymentType = StructuralObject.SetValidValue(value, true, "PaymentType");
+                ReportPropertyChanged("PaymentType");
+                OnPaymentTypeChanged();
+            }
+        }
+        private global::System.String _PaymentType;
+        partial void OnPaymentTypeChanging(global::System.String value);
+        partial void OnPaymentTypeChanged();
+
+        #endregion
+
+        #region Navigation Properties
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [XmlIgnoreAttribute()]
+        [SoapIgnoreAttribute()]
+        [DataMemberAttribute()]
+        [EdmRelationshipNavigationPropertyAttribute("RetailERPModel", "FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut")]
+        public tbl_EODCashOut tbl_EODCashOut
+        {
+            get
+            {
+                return ((IEntityWithRelationships)this).RelationshipManager.GetRelatedReference<tbl_EODCashOut>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut").Value;
+            }
+            set
+            {
+                ((IEntityWithRelationships)this).RelationshipManager.GetRelatedReference<tbl_EODCashOut>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut").Value = value;
+            }
+        }
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [BrowsableAttribute(false)]
+        [DataMemberAttribute()]
+        public EntityReference<tbl_EODCashOut> tbl_EODCashOutReference
+        {
+            get
+            {
+                return ((IEntityWithRelationships)this).RelationshipManager.GetRelatedReference<tbl_EODCashOut>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut");
+            }
+            set
+            {
+                if ((value != null))
+                {
+                    ((IEntityWithRelationships)this).RelationshipManager.InitializeRelatedReference<tbl_EODCashOut>("RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut", "tbl_EODCashOut", value);
                 }
             }
         }

@@ -1931,6 +1931,8 @@
     <Content Include="Report\Invoice.aspx" />
     <Content Include="Report\ItemInventoryReport.aspx" />
     <Content Include="Report\LedgerTransactionReport.aspx" />
+    <Content Include="Report\PayrollReport.aspx" />
+    <Content Include="Report\PhoneGiftCardReport.aspx" />
     <Content Include="Report\RentReport.aspx" />
     <Content Include="Report\SalesComparisonDepartmentWise.aspx" />
     <Content Include="Report\SalesComparisonReport.aspx" />
@@ -1938,6 +1940,7 @@
     <Content Include="Report\Sales_Report.aspx" />
     <Content Include="Report\SkilUberDoordashSalesReport.aspx" />
     <Content Include="Report\TenderReport.aspx" />
+    <Content Include="Report\TimesheetReport.aspx" />
     <Content Include="SalaryDetails.aspx" />
     <Content Include="Scripts\CarWas.js" />
     <Content Include="Scripts\commonReport.js" />
@@ -3406,6 +3409,20 @@
     <Compile Include="Report\LedgerTransactionReport.aspx.designer.cs">
       <DependentUpon>LedgerTransactionReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\PayrollReport.aspx.cs">
+      <DependentUpon>PayrollReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\PayrollReport.aspx.designer.cs">
+      <DependentUpon>PayrollReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\PhoneGiftCardReport.aspx.cs">
+      <DependentUpon>PhoneGiftCardReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\PhoneGiftCardReport.aspx.designer.cs">
+      <DependentUpon>PhoneGiftCardReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\RentReport.aspx.cs">
       <DependentUpon>RentReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -3454,6 +3471,13 @@
     </Compile>
     <Compile Include="Report\TenderReport.aspx.designer.cs">
       <DependentUpon>TenderReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\TimesheetReport.aspx.cs">
+      <DependentUpon>TimesheetReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\TimesheetReport.aspx.designer.cs">
+      <DependentUpon>TimesheetReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="SalaryDetails.aspx.cs">
       <DependentUpon>SalaryDetails.aspx</DependentUpon>

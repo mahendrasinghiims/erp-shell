@@ -215,6 +215,8 @@
         <EntityTypeShape EntityType="RetailERPModel.tbl_DoordashSale" Width="1.5" PointX="5.375" PointY="38.75" />
         <EntityTypeShape EntityType="RetailERPModel.tbl_SkipSale" Width="1.5" PointX="38.375" PointY="33.75" />
         <EntityTypeShape EntityType="RetailERPModel.tbl_UberSale" Width="1.5" PointX="34.375" PointY="38.75" />
+        <EntityTypeShape EntityType="RetailERPModel.Tbl_EODCashReceivedEmployee" Width="1.5" PointX="3" PointY="45.5" />
+        <AssociationConnector Association="RetailERPModel.FK_Tbl_EODCashReceivedEmployee_tbl_EODCashOut" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>
