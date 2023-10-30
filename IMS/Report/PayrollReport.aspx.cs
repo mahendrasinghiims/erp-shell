@@ -28,9 +28,9 @@ namespace IMS.Report
         /// <param name="CompId"></param>
         /// <returns></returns>
         [WebMethod]
-        public static string GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "")
+        public static string GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "", string empId = "")
         {
-            List<PayrollReportModel> timesheetReport = report.GetPayrollReport(payrollCompanyId, year, month, CompId);
+            List<PayrollReportModel> timesheetReport = report.GetPayrollReport(payrollCompanyId, year, month, CompId, empId);
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             serializer.MaxJsonLength = 5000000; // Set to a larger value
             string jsonData = serializer.Serialize(timesheetReport);

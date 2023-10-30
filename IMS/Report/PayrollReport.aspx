@@ -109,7 +109,16 @@
                                             </select>
                                         </div>
                                     </div>
-
+                                    <div class="row mb-3 col-sm-4">
+                                        <label for="Employee" title="Employee" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Employee</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlEmployee"
+                                                onchange="bindTable()">
+                                            </select>
+                                        </div>
+                                    </div>
                                     <div class="row mb-3 col-sm-4">
                                         <label for="Year" title="Year" style="padding: 5px"
                                             class="col-sm-2 col-form-label col-form-label-sm">
@@ -194,13 +203,13 @@
             getCompantList();
             $('#ddlCompany').change(function () {
                 getSiteByCompany();
-                if ($('#ddlCompany').val() !== '' && $('#ddlSite').val() !== '') {
+                if ($('#ddlCompany').val() !== '') {
                     getEmployee();
                 }
                 bindTable();
             });
             $('#ddlSite').change(function () {
-                if ($('#ddlCompany').val() !== '' && $('#ddlSite').val() !== '') {
+                if ($('#ddlSite').val() !== '') {
                     getEmployee();
                 }
                 bindTable();
@@ -304,11 +313,13 @@
             var compId = $("#ddlSite").val();
             var yearVal = $('#yearDropdown').val() || 0;
             var monthVal = $("#ddlMonth").val();
+            var employeeId = $("#ddlEmployee").val()||"";
             var dataToSend = {
                 payrollCompanyId: payrollCompId,
                 year: yearVal,
                 month: monthVal,
-                CompId: compId
+                CompId: compId,
+                empId:employeeId
             };
 
             if (yearVal > 0 && monthVal > 0) {
@@ -385,8 +396,8 @@
 
         function getEmployee() {
             var dataToSend = {
-                companyName: $('#ddlCompany option:selected').val(),
-                siteCode: $("#ddlSite").val(),
+                companyName: $('#ddlCompany option:selected').val()||0,
+                siteCode: $("#ddlSite").val()||"",
             };
             $.ajax({
                 type: 'POST',
