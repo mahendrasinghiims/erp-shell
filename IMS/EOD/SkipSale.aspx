@@ -20,6 +20,21 @@
                         <div class="box-header with-border">
                             <h3 class="box-title">Skip Sale List</h3>
                         </div>
+                        <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px;overflow:auto;">
+                            <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
+                                <ItemTemplate>
+                                    <table class="table">
+                                        <tr>
+                                            <td colspan="2">
+                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                    <asp:Label ID="lblSaleLink" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </ItemTemplate>
+                            </asp:DataList>
+                        </asp:Panel>
                         <div class="box-body">
                             <div class="col-md-12">
                                 <div class="col-md-6">

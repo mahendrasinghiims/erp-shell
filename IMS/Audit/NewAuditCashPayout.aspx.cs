@@ -111,8 +111,15 @@ namespace IMS.Audit
                     ddlpaymenttype.DataTextField = "PaymentType";
                     ddlpaymenttype.DataBind();
 
+                    DataTable dtreceive = ERPDAL.ShowResult.FetchDataTable("SELECT ID,PaymentType FROM tbl_ReceivePaymentType");
+                    ddlCashReceivedType.DataSource = dtreceive;
+                    ddlCashReceivedType.DataValueField = "ID";
+                    ddlCashReceivedType.DataTextField = "PaymentType";
+                    ddlCashReceivedType.DataBind();
+
                     PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlCashreceived.Items.Insert(0, new ListItem("---Select---", "0"));
+                    ddlCashreceived.Items.Insert(1, new ListItem("ThirdPary", "Th0001"));
 
                     PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlToManagement.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -349,6 +356,11 @@ namespace IMS.Audit
                 lstManagementEmp = result.CashPayoutManagementEmployeeList;
                 grdCashPaidtoManagement.DataSource = lstManagementEmp;
                 grdCashPaidtoManagement.DataBind();
+
+                lstEmpReceived = result.CashPayoutReceivedList;
+                gvCashReceived.DataSource = lstEmpReceived;
+                gvCashReceived.DataBind();
+
                 txtPayBy.Text = result.PaymentBy;
                 txtInit.Text = result.InitiateComment;
                 txtSafeDrop.Text = result.ToSafeDrop.ToString();
@@ -1385,7 +1397,7 @@ namespace IMS.Audit
             lstEmpReceived = lstCashReceived;
             gvCashReceived.DataSource = lstEmpReceived;
             gvCashReceived.DataBind();
-            txtCashReceived.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
+            //txtCashReceived.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
             ddlCashreceived.SelectedIndex = 0;
             txtEmpCashreceived.Text = string.Empty;
         }
@@ -1419,7 +1431,7 @@ namespace IMS.Audit
 
                     gvCashReceived.DataSource = lstEmpReceived;
                     gvCashReceived.DataBind();
-                    txtCashPaidToEmp.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
+                    //txtCashPaidToEmp.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
                 }
             }
             catch (Exception ex)

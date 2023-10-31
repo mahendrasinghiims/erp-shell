@@ -113,8 +113,15 @@ namespace IMS.EOD
                     ddlpaymenttype.DataTextField = "PaymentType";
                     ddlpaymenttype.DataBind();
 
+                    DataTable dtreceive = ERPDAL.ShowResult.FetchDataTable("SELECT ID,PaymentType FROM tbl_ReceivePaymentType");
+                    ddlCashReceivedType.DataSource = dtreceive;
+                    ddlCashReceivedType.DataValueField = "ID";
+                    ddlCashReceivedType.DataTextField = "PaymentType";
+                    ddlCashReceivedType.DataBind();
+
                     PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
                     ddlCashreceived.Items.Insert(0, new ListItem("---Select---", "0"));
+                    ddlCashreceived.Items.Insert(1, new ListItem("ThirdPary", "Th0001"));
 
                     string str = "CP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/";
                     txtDocNo.Text = new CashPayOutProvider().GenerateDocumentNoBySiteId(str);

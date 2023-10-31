@@ -35,9 +35,27 @@ namespace IMS.Audit
                     FillSkipSaleList();
                     GetCurrentStatusOfTransaction();
                     FillConversation();
+                    BindEODfile();
                 }
                 
             }
+        }
+        public void BindEODfile()
+        {
+            string SurveyShift = "EOD Reconciliation";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SurveyShift, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+
+
+            string saleType = "Bulloach";
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+
+            string SkipSale = "SkipSale";
+            List<EODFileModel> result3 = new SalesDocProvider().GetEodFileLinksByDate(SkipSale, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result1.Concat(result2).Concat(result3).ToList();
+
+            dlImg.DataSource = combinedResult;
+            dlImg.DataBind();
         }
         private void FillSkipSaleList()
         {

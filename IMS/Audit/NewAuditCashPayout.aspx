@@ -54,6 +54,8 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-md-12"><span class="input-group-addon" style="text-align: left">Cash Payment</span></div>
+                                <br /><br />
                         <div class="box-body">
                             <div class="col-md-5">
                                 <div class="input-group">
@@ -157,10 +159,7 @@
                                     <div class="col-md-4">
                                         <div class="input-group">
                                             <span class="input-group-addon"><i>Payment Type</i></span>
-                                            <asp:DropDownList ID="ddlCashReceivedType" runat="server" CssClass="select2 form-control custom-select">
-                                                <asp:ListItem Text="Payroll Tax" Value="1"></asp:ListItem>
-                                                <asp:ListItem Text="Return of Advance/Loan" Value="2"></asp:ListItem>
-                                                <asp:ListItem Text="Third Party Payment" Value="3"></asp:ListItem>
+                                            <asp:DropDownList ID="ddlCashReceivedType" runat="server" CssClass="select2 form-control custom-select">                                                
                                             </asp:DropDownList>
                                         </div>
                                     </div>
