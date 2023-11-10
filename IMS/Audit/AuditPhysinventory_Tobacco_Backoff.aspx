@@ -46,14 +46,46 @@
         });
         function CalculateDiff() {
             var Ftotal = 0; var totalReturn = 0;
-            var sumOfColumn12 = 0;
+            var sumOfColumn12 = 0, sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn5 = 0, sumOfColumn7 = 0, sumOfColumn10 = 0;
             $('table tr').each(function () {
                 var value = parseFloat($(this).find('td:eq(12)').text());
                 if (!isNaN(value)) {
                     sumOfColumn12 += value;
                 }
+
+                var value = parseFloat($(this).find('td:eq(2)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn2 += value;
+                }
+                var value = parseFloat($(this).find('td:eq(3)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn3 += value;
+                }
+                var value = parseFloat($(this).find('td:eq(4)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn4 += value;
+                }
+                var value = parseFloat($(this).find('td:eq(5)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn5 += value;
+                }
+                var value = parseFloat($(this).find('td:eq(7)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn7 += value;
+                }
+                var value = parseFloat($(this).find('td:eq(10)').text());
+                if (!isNaN(value)) {
+                    sumOfColumn10 += value;
+                }
             });
             $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
+
+            $('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
+            $('.lblPurchasedQuantity').val(sumOfColumn3.toFixed(3));
+            $('.lblSoldQuantity').val(sumOfColumn4.toFixed(3));
+            $('.lblExternalStockTransfer').val(sumOfColumn5.toFixed(3));
+            $('.lblExternalstockReceived').val(sumOfColumn7.toFixed(3));
+            $('.lblBalanceQuantity').val(sumOfColumn10.toFixed(3));
 
             $('.txtVolume').each(function () {
                 Ftotal = Number($(this).val()) + Ftotal;
@@ -183,11 +215,17 @@
                                         <ItemTemplate>
                                             <asp:Label ID="lblLastDayInventory" CssClass="lblLastDayInventory" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ItemQuantityForDayBefore") %>'></asp:Label>
                                         </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblTLastDayInventory" runat="server" CssClass="lblLastDayInventory" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Addition(Purchased Qty Cartons)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblPurchasedQuantity" CssClass="lblPurchasedQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("PurchasedQuantity") %>'></asp:Label>
                                         </ItemTemplate>
+                                         <FooterTemplate>
+                                            <asp:TextBox ID="lblTPurchasedQuantity" runat="server" CssClass="lblPurchasedQuantity" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Transferred Quantity(Cartons)">
                                         <ItemTemplate>
@@ -203,11 +241,17 @@
                                         <ItemTemplate>
                                             <asp:Label ID="lblExternalStockTransferSIte" CssClass="lblExternalStockTransferSite" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockTransferedSite") %>'></asp:Label>
                                         </ItemTemplate>
+                                         <FooterTemplate>
+                                            <asp:TextBox ID="lblTSoldQuantity" runat="server" CssClass="lblSoldQuantity" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                      <asp:TemplateField HeaderText="External Stock Received">
                                         <ItemTemplate>
                                             <asp:Label ID="lblExternalstockReceived" CssClass="lblExternalstockReceived" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ExternalStockReceived") %>'></asp:Label>
                                         </ItemTemplate>
+                                         <FooterTemplate>
+                                            <asp:TextBox ID="lblTExternalstockReceived" runat="server" CssClass="lblExternalstockReceived" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Received From">
                                         <ItemTemplate>
@@ -226,6 +270,9 @@
                                         <ItemTemplate>
                                             <asp:Label ID="lblBalanceQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("BalanceQuantity") %>'></asp:Label>
                                         </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblTBalanceQuantity" runat="server" CssClass="lblBalanceQuantity" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Quantity (Cartons)">
                                         <ItemTemplate>

@@ -88,6 +88,17 @@ namespace IMS.EOD
                 }
             }
         }
+        private void DisableEnable()
+        {
+            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + txtDate.Text + "','" + Session["SId"].ToString() + "'");
+            if (dtCon.Rows[0][0].ToString() != "0")
+            {
+                if (Session["mRoleID"].ToString() != "8")
+                {
+                    form.Style["pointer-events"] = "none";
+                }
+            }
+        }
         public void BindUploadedEODfile()
         {
             //string saleType = "Phone Card";

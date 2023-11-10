@@ -53,7 +53,7 @@
         <section class="content">
             <div class="row">
                 <div class="col-md-12">
-                    <div class="box box-primary">
+                    <div class="box box-primary" id="form" runat="server">
                         <div class="box-header with-border">
                             <h3 class="box-title">Phone Card/Gift Card Sales</h3>
                             <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px;">
@@ -131,17 +131,14 @@
                                         <FooterTemplate>
                                             <asp:Label ID="lblFT" runat="server" Text="Total"></asp:Label>
                                         </FooterTemplate>
-                                    </asp:TemplateField>
-                                    
+                                    </asp:TemplateField>                                    
                                     <asp:TemplateField HeaderText="UPC">
                                         <ItemTemplate>
                                             <asp:Label ID="lblUPC" runat="server" Text='<%# Eval("ItemId") %>' Width="120px"></asp:Label><%--PhoneCard--%>
                                         </ItemTemplate>
-                                        <FooterTemplate>
-                                            
+                                        <FooterTemplate>                                            
                                         </FooterTemplate>
                                     </asp:TemplateField>
-
                                     <asp:TemplateField HeaderText="Price">
                                         <ItemTemplate>
                                             <asp:TextBox ID="lblPrice" runat="server" CssClass="lblPrice" Style="text-align: right; padding-right: 5px;width:80px;" Text='<%# Eval("Price") %>' Enabled="false"></asp:TextBox>
@@ -150,7 +147,6 @@
                                             <asp:TextBox ID="lblTotalPrice" runat="server" CssClass="lblTotalPrice" Text="0.00" Style="text-align: right;width:80px;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-
                                     <asp:TemplateField HeaderText="Activation Fee">
                                         <ItemTemplate>
                                             <asp:TextBox ID="lblActivationFees" runat="server" Style="text-align: right; padding-right: 5px;width:80px;" CssClass="lblActivationFee" Text='<%# Eval("ActivationFee") %>' AutoPostBack="true" OnTextChanged="lblActivationFees_TextChanged"></asp:TextBox>
@@ -159,7 +155,6 @@
                                             <asp:TextBox ID="lblTotalActivationFee" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;width:80px;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-
                                     <asp:TemplateField HeaderText="GST">
                                         <ItemTemplate>
                                             <asp:TextBox ID="lblGST" runat="server" Style="text-align: right; padding-right: 5px;width:80px;" CssClass="lblGST" Text='<%# Eval("GST") %>' AutoPostBack="true" OnTextChanged="lblActivationFees_TextChanged"></asp:TextBox>

@@ -92,43 +92,57 @@
                                 </div>
                             </div>
                             <div class="col-lg-12">
-                                <div class="col-lg-6" style="overflow: auto; height: 350px">
+                                <div class="col-lg-6">
                                     <h4>Phone Cards Sales</h4>
-                                    <asp:GridView ID="gvPhoneSales" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
-                                        <Columns>
-                                            <asp:TemplateField HeaderText="SNo">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:BoundField HeaderText="Phone/Gift Card" DataField="Item" />
-                                            <asp:BoundField HeaderText="UPC" DataField="ItemId" />
-                                            <asp:TemplateField HeaderText="Qty">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblTotQty" runat="server" Text='<%# Eval("Quantity") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="TotalAmount">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblTotalAmount" runat="server" Text='<%# Eval("Total") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sales No">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblVoucherNo" runat="server" Text='<%# Eval("VoucherNo") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sales Date">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblStrSessionDate" runat="server" Text='<%# Eval("voucherDate") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
+                                    <div class="col-lg-12" style="overflow: auto; height: 350px">
+                                        <asp:GridView ID="gvPhoneSales" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="SNo">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Phone/Gift Card" DataField="Item" />
+                                                <asp:BoundField HeaderText="ItemId" DataField="ItemId" />
+                                                <asp:TemplateField HeaderText="Qty">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblTotQty" runat="server" Text='<%# Eval("Quantity") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Price">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblPhonePrice" runat="server" Text='<%# Eval("Price") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Activation Fee">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblPhoneActivationFee" runat="server" Text='<%# Eval("ActivationFee") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="SalesDate">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblStrSessionDate" runat="server" Text='<%# Eval("voucherDate") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="TotalAmount">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblTotalAmount" runat="server" Text='<%# Eval("Total") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Sales No">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblVoucherNo" runat="server" Text='<%# Eval("VoucherNo") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
 
-                                        </Columns>
-                                    </asp:GridView>
+
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
                                 </div>
-                                <div class="col-lg-6" style="overflow: auto; height: 350px">
+                                <div class="col-lg-6">
                                     <h4>InComm Phone Cards Sales</h4>
+                                    <div class="col-lg-12" style="overflow: auto; height: 350px">
                                     <asp:GridView ID="gvIncommSales" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                         <Columns>
                                             <asp:TemplateField HeaderText="SNo">
@@ -143,67 +157,87 @@
                                                     <asp:Label ID="lblTotQty2" runat="server" Text='<%# Eval("TransCount") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="CardCost">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblCardValue" runat="server" Text='<%# Eval("CardCost") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
                                             <asp:TemplateField HeaderText="GrossCollection">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblGrossCollection" runat="server" Text='<%# Eval("GrossCollection") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                             <asp:TemplateField HeaderText="Trans. Date">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("TransDate") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Invoice No">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("InvouceNum") %>'></asp:Label>
                                                 </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Trans. Date">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("TransDate") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
+                                            </asp:TemplateField>                                           
                                         </Columns>
                                     </asp:GridView>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-lg-12">
-                                <div class="col-lg-6" style="overflow: auto; height: 350px">
+                                <div class="col-lg-6">
                                     <h4>Phone Cards Sales But Not In Incomm</h4>
-                                    <asp:GridView ID="gvNotIncomm" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
-                                        <Columns>
-                                            <asp:TemplateField HeaderText="SNo">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Phone/Gift Card">
-                                                <ItemTemplate>
-                                                    <a href="#" runat="server" id="aItem0">
-                                                        <asp:Label ID="lblTotItm0" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:BoundField HeaderText="UPC" DataField="ItemId" />
-                                            <asp:TemplateField HeaderText="Qty">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblTotQty" runat="server" Text='<%# Eval("Quantity") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="TotalAmount">
+                                    <div class="col-lg-12" style="overflow: auto; height: 350px">
+                                        <asp:GridView ID="gvNotIncomm" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="SNo">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Phone/Gift Card">
+                                                    <ItemTemplate>
+                                                        <a href="#" runat="server" id="aItem0">
+                                                            <asp:Label ID="lblTotItm0" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="ItemId" DataField="ItemId" />
+                                                <asp:TemplateField HeaderText="Qty">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblTotQty" runat="server" Text='<%# Eval("Quantity") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Price">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblPhonePrice" runat="server" Text='<%# Eval("Price") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Activation Fee">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblPhoneActivationFee" runat="server" Text='<%# Eval("ActivationFee") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="SalesDate">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblStrSessionDate" runat="server" Text='<%# Eval("voucherDate") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <%--<asp:TemplateField HeaderText="TotalAmount">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblTotalAmount" runat="server" Text='<%# Eval("Total") %>'></asp:Label>
                                                 </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sales No">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblVoucherNo" runat="server" Text='<%# Eval("VoucherNo") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Sales Date">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblStrSessionDate" runat="server" Text='<%# Eval("voucherDate") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                        </Columns>
-                                    </asp:GridView>
+                                            </asp:TemplateField>--%>
+                                                <asp:TemplateField HeaderText="Sales No">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblVoucherNo" runat="server" Text='<%# Eval("VoucherNo") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
                                 </div>
-                                <div class="col-lg-6" style="overflow: auto; height: 350px">
+                                <div class="col-lg-6">
                                     <h4>InComm Sales But Not In Phone Cards Sales</h4>
+                                    <div class="col-lg-12" style="overflow: auto; height: 350px">
                                     <asp:GridView ID="gvNotInPhoneCard" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                         <Columns>
                                             <asp:TemplateField HeaderText="SNo">
@@ -218,14 +252,14 @@
                                                     <asp:Label ID="lblTotQty2" runat="server" Text='<%# Eval("TransCount") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Card Cost">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblGrossCollection" runat="server" Text='<%# Eval("CardCost") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
                                             <asp:TemplateField HeaderText="GrossCollection">
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblGrossCollection" runat="server" Text='<%# Eval("GrossCollection") %>'></asp:Label>
-                                                </ItemTemplate>
-                                            </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Invoice No">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("InvouceNum") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Trans. Date">
@@ -233,8 +267,15 @@
                                                     <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("TransDate") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Invoice No">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTransDate" runat="server" Text='<%# Eval("InvouceNum") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            
                                         </Columns>
                                     </asp:GridView>
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-lg-12">
@@ -273,9 +314,9 @@
                                         <asp:Label ID="lblPrice" runat="server" Text='<%# Eval("Price") %>'></asp:Label>
                                     </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:TemplateField HeaderText="Incomm Price">
+                                <asp:TemplateField HeaderText="Card Cost">
                                     <ItemTemplate>
-                                        <asp:Label ID="lblIncommPrice" runat="server" Text='<%# Eval("CardValue") %>'></asp:Label>
+                                        <asp:Label ID="lblIncommPrice" runat="server" Text='<%# Eval("CardCost") %>'></asp:Label>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Activation Fee">

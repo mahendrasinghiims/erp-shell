@@ -77,26 +77,16 @@ namespace IMS.EOD
                                     }
                                     else
                                     {
-                                        Query.ShowResult.DMLanguage("INSERT INTO [Tbl_IncommInvoice]([InvouceNum],[Location],[Province],[Terminal],[ProductionDescription],[UPC],[SerialNumber],[VAN16],[TransDate],[TransTime],[PostDate],[STAN],[IncomeRefNum],[TransType],[TransCount],[CardValue],[ConsumerActivationFee],[GrossCollection],[CardCost],[MerchantActivationFee],[OtherFee],[GST/HST],[PST/QST],[GST/HSTCredit],[TotalDue],[CurrentDate]) VALUES('"+rw["InvoiceNum"].ToString()+"','"+ rw["Location"].ToString() + "','"+ rw["Province"].ToString() + "','"+ rw["Terminal"].ToString() + "','"+ rw["Product Description"].ToString() + "','"+ rw["UPC"].ToString() + "','"+ rw["Serial Number"].ToString() + "','"+ rw["VAN16"].ToString() + "','" + rw["Trans Date"].ToString() + "','"+ rw["Trans Time"].ToString() + "','"+ rw["Post Date"].ToString() + "','"+ rw["STAN"].ToString() + "','"+ rw["Incomm Ref Num"].ToString() + "','"+ rw["Trans Type"].ToString() + "','"+ rw["Trans Count"].ToString() + "','"+ rw["Card Value"].ToString() + "','"+ rw["Consumer Activation Fee"].ToString() + "','"+ rw["Gross_Collected"].ToString() + "','"+ rw["Card Cost"].ToString() + "','"+ rw["Merchant Activation Fee"].ToString() + "','"+ rw["Other Fee"].ToString() + "','"+ rw["GST/HST"].ToString() + "','"+ rw["PST/QST"].ToString() + "','"+ rw["GST/HST Credit"].ToString() + "','"+ rw["Total Due"].ToString() + "','"+ dtDate + "')");
+                                        Query.ShowResult.DMLanguage("INSERT INTO [Tbl_IncommInvoice]([InvouceNum],[Location],[Province],[Terminal],[ProductionDescription],[UPC],[SerialNumber],[VAN16],[TransDate],[TransTime],[PostDate],[STAN],[IncomeRefNum],[TransType],[TransCount],[CardValue],[ConsumerActivationFee],[GrossCollection],[CardCost],[MerchantActivationFee],[OtherFee],[GST/HST],[PST/QST],[GST/HSTCredit],[TotalDue],[CurrentDate],[SiteCode]) VALUES('"+rw["InvoiceNum"].ToString()+"','"+ rw["Location"].ToString() + "','"+ rw["Province"].ToString() + "','"+ rw["Terminal"].ToString() + "','"+ rw["Product Description"].ToString() + "','"+ rw["UPC"].ToString() + "','"+ rw["Serial Number"].ToString() + "','"+ rw["VAN16"].ToString() + "','" + rw["Trans Date"].ToString() + "','"+ rw["Trans Time"].ToString() + "','"+ rw["Post Date"].ToString() + "','"+ rw["STAN"].ToString() + "','"+ rw["Incomm Ref Num"].ToString() + "','"+ rw["Trans Type"].ToString() + "','"+ rw["Trans Count"].ToString() + "','"+ rw["Card Value"].ToString() + "','"+ rw["Consumer Activation Fee"].ToString() + "','"+ rw["Gross_Collected"].ToString() + "','"+ rw["Card Cost"].ToString() + "','"+ rw["Merchant Activation Fee"].ToString() + "','"+ rw["Other Fee"].ToString() + "','"+ rw["GST/HST"].ToString() + "','"+ rw["PST/QST"].ToString() + "','"+ rw["GST/HST Credit"].ToString() + "','"+ rw["Total Due"].ToString() + "','"+ dtDate + "','"+Session["SId"].ToString() +"')");
                                     }
                                 }
-                            }
-                            //InsertItemPosition INTO Tbl_IncommInvoice
-                            //    SELECT FROM 
+                            }                            
                         }
                         catch(Exception ex)
                         {
                             ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('error in uploading.!');", true);
                             return;
-                        }
-                        //// Create DbDataReader to Data Worksheet  
-                        //DbDataReader dr = cmd.ExecuteReader();
-                        //// SQL Server Connection String  
-                        //string CS = ConfigurationManager.ConnectionStrings["SwiftIMS"].ConnectionString;
-                        //// Bulk Copy to SQL Server   
-                        //SqlBulkCopy bulkInsert = new SqlBulkCopy(CS);
-                        //bulkInsert.DestinationTableName = "Tbl_IncommInvoice";
-                        //bulkInsert.WriteToServer(dr);
+                        }                       
                         BindGridview();
                         if(_sno.Trim()!="")
                         lblMessage.Text ="Serial Number "+_sno+" are found in records. \n and remaining parts are uploaded successfully";

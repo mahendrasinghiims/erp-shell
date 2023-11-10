@@ -217,6 +217,9 @@ namespace IMS.PhysInventory
                             Quantity = soldQty,
                             DifferenceQuantity = diffenceQty,
                             ReturnQuantity = ReturnQuantity,
+                            //Quantity = soldQty * itemCompoundQuantity,
+                            //DifferenceQuantity = diffenceQty * itemCompoundQuantity,
+                            //ReturnQuantity = ReturnQuantity * itemCompoundQuantity,
                         });
                     }
                     else

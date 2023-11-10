@@ -40,8 +40,8 @@ namespace IMS.EOD
         private void BindGridview()
         {
             sql = "";
-            sql = "EXEC [dbo].[spGetPhoneSalesList] '" + txtDate.Text + "','" + txtToDate.Text + "'";
-            DataSet ds = Query.ShowResult.FetchDataSet(sql);
+            sql = "EXEC [dbo].[spGetPhoneSalesList] '" + txtDate.Text + "','" + txtToDate.Text + "','"+Session["Sid"].ToString()+"'";
+            System.Data.DataSet ds = Query.ShowResult.FetchDataSet(sql);
             if (ds != null)
             {
                 if (ds.Tables[0].Rows.Count > 0)

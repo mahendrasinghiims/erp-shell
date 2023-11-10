@@ -737,10 +737,15 @@ namespace IMS.EOD
             txtCashPaid.Text = (Convert.ToDouble(txtCashPaidToSP.Text.Trim() != "" ? txtCashPaidToSP.Text : "0.000") + Convert.ToDouble(txtCashPaidToEmp.Text.Trim() != "" ? txtCashPaidToEmp.Text : "0.000") + Convert.ToDouble(txtCashPaidToMgt.Text.Trim() != "" ? txtCashPaidToMgt.Text : "0.000") + Convert.ToDouble(txtCashShort.Text.Trim() != "" ? txtCashShort.Text : "0.000") + Convert.ToDouble(txtGiftCerti.Text.Trim() != "" ? txtGiftCerti.Text : "0.000")).ToString("0.000");
             txtTotCashPaid.Text = (Convert.ToDouble(txtPayOut.Text.Trim() != "" ? txtPayOut.Text : "0.000") - Convert.ToDouble(txtPaidFromSafe.Text)).ToString("0.00");
             //txtTotCPGross.Text = txtTotCashPaid.Text;
+            double CashReceived = 0;
+            if (lstEmpReceived.Count > 0)
+            {
+                CashReceived = Convert.ToDouble(lstEmpReceived.Sum(cc => cc.CashPaidAmount));
+            }
             if (!string.IsNullOrWhiteSpace(txtCashReceived.Text))
             {
                 //txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashInHand.Text.Trim() != "" ? txtCashInHand.Text : "0.000") - (Convert.ToDouble(txtTotCPGross.Text.Trim() != "" ? txtTotCPGross.Text : "0.000"))).ToString("0.00");
-                txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashReceived.Text) - (Convert.ToDouble(txtInternalPayOut.Text) + Convert.ToDouble(txtPayOut.Text))).ToString();
+                txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashReceived.Text)+ CashReceived - (Convert.ToDouble(txtInternalPayOut.Text) + Convert.ToDouble(txtPayOut.Text))).ToString();
             }
             else
             {
@@ -1206,9 +1211,10 @@ namespace IMS.EOD
             lstEmpReceived = lstCashReceived;
             gvCashReceived.DataSource = lstEmpReceived;
             gvCashReceived.DataBind();
-            txtCashReceived.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
+            //txtCashReceived.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
             ddlCashreceived.SelectedIndex = 0;
             txtEmpCashreceived.Text = string.Empty;
+            TotCashpaid();
         }
         protected void gvCashReceived_RowCommand(object sender, GridViewCommandEventArgs e)
         {
@@ -1240,7 +1246,8 @@ namespace IMS.EOD
 
                     gvCashReceived.DataSource = lstEmpReceived;
                     gvCashReceived.DataBind();
-                    txtCashPaidToEmp.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
+                    TotCashpaid();
+                    //txtCashPaidToEmp.Text = lstEmpReceived.Sum(cc => cc.CashPaidAmount).ToString();
                 }
             }
             catch (Exception ex)

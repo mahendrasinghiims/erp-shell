@@ -333,7 +333,7 @@
                                     <asp:TextBox ID="txtTotAvailDepositeBank" runat="server" class="form-control" Style="text-align: right; font-weight: bold; font-size: large;" OnTextChanged="txtTotAvailDepositeBank_TextChanged" ReadOnly="true"></asp:TextBox>
                                     <asp:FilteredTextBoxExtender ID="fteTotAvailDBank" runat="server" TargetControlID="txtTotAvailDepositeBank" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
                                 </div>
-                                <div class="col-md-12">D = Cash Sale - (total internal Payout +total external payout)</div>
+                                <div class="col-md-12">D = (Cash Sale+Cash Received) - (total internal Payout +total external payout)</div>
                             </div>
                         </div>
                         <!-- /.box-header -->
