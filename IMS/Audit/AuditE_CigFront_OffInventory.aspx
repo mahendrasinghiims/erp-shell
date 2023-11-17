@@ -71,9 +71,9 @@
              });
              $('.txtFVolumeDiff').val(sumOfColumn8.toFixed(3));
 
-             $('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
-             $('.lblTransSoldQuantity').val(sumOfColumn3.toFixed(3));
-             $('.lblSoldQuantity').val(sumOfColumn4.toFixed(3));
+             //$('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
+             //$('.lblTransferredQuantity').val(sumOfColumn3.toFixed(3));
+             //$('.lblSoldQuantity').val(sumOfColumn4.toFixed(3));
              $('.txtBalanceQuantity').val(sumOfColumn6.toFixed(3));
 
              $('.txtVolume').each(function () {
@@ -208,10 +208,10 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Transferred Quantity(Packs)">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblTransferredQuantity" CssClass="lblSoldQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
+                                            <asp:Label ID="lblTransferredQuantity" CssClass="lblTransferredQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:TextBox ID="lblFTransferredQuantity" runat="server" CssClass="lblTransSoldQuantity" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
+                                            <asp:TextBox ID="lblFTransferredQuantity" runat="server" CssClass="lblTransferredQuantity" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Sold Quantity(Packs)">

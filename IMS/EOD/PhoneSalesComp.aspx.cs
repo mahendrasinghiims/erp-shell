@@ -5,7 +5,9 @@ using Microsoft.Practices.EnterpriseLibrary.Data.Sql;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
@@ -28,7 +30,7 @@ namespace IMS.EOD
                     {
                         string[] _rngDate = Request.QueryString["sy"].ToString().Split('/');
                         txtDate.Text = _rngDate[0].ToString();
-                        txtToDate.Text= _rngDate[1].ToString();
+                        txtToDate.Text = _rngDate[1].ToString();
                         BindGridview();
                     }
                     //BindGridview();
@@ -40,10 +42,11 @@ namespace IMS.EOD
         private void BindGridview()
         {
             sql = "";
-            sql = "EXEC [dbo].[spGetPhoneSalesList] '" + txtDate.Text + "','" + txtToDate.Text + "','"+Session["Sid"].ToString()+"'";
+            sql = "EXEC [dbo].[spGetPhoneSalesList] '" + txtDate.Text + "','" + txtToDate.Text + "','" + Session["Sid"].ToString() + "'";
             System.Data.DataSet ds = Query.ShowResult.FetchDataSet(sql);
             if (ds != null)
             {
+                Session["data"] = ds;
                 if (ds.Tables[0].Rows.Count > 0)
                 {
                     gvPhoneSales.DataSource = ds.Tables[0];
@@ -75,7 +78,7 @@ namespace IMS.EOD
                 {
                     gvMatch.DataSource = ds.Tables[4];
                     gvMatch.DataBind();
-                    foreach(GridViewRow rw in gvMatch.Rows)
+                    foreach (GridViewRow rw in gvMatch.Rows)
                     {
                         HtmlAnchor aItem = (HtmlAnchor)rw.FindControl("aItem");
                         Label lblTotQty = (Label)rw.FindControl("lblTotQty");
@@ -88,13 +91,13 @@ namespace IMS.EOD
                         Label lblIncommTotGST = (Label)rw.FindControl("lblIncommTotGST");
                         Label lblVoucherNo = (Label)rw.FindControl("lblVoucherNo");
                         Label lblStrSessionDate = (Label)rw.FindControl("lblStrSessionDate");
-                        aItem.HRef = "~/EOD/PhoneCardSale.aspx?v=" + lblVoucherNo.Text+"&vt="+ lblStrSessionDate.Text+"&sy="+txtDate.Text+"/"+txtToDate.Text;
+                        aItem.HRef = "~/EOD/PhoneCardSale.aspx?v=" + lblVoucherNo.Text + "&vt=" + lblStrSessionDate.Text + "&sy=" + txtDate.Text + "/" + txtToDate.Text;
                         if (Convert.ToDouble(lblTotQty.Text) != Convert.ToDouble(lblIncommTotQty.Text))
                         {
                             lblTotQty.Style["background-color"] = "#F71376";
                             lblIncommTotQty.Style["background-color"] = "#F71376";
                         }
-                        if (Convert.ToDouble(lblPrice.Text)!= Convert.ToDouble(lblIncommPrice.Text))
+                        if (Convert.ToDouble(lblPrice.Text) != Convert.ToDouble(lblIncommPrice.Text))
                         {
                             lblPrice.Style["background-color"] = "#E31B1D";
                             lblIncommPrice.Style["background-color"] = "#E31B1D";
@@ -139,6 +142,115 @@ namespace IMS.EOD
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindGridview();
+        }
+        private void exportToExcel(DataTable dt, string ExcelName)
+        {
+            try
+            {
+                gvexport.DataSource = dt;
+                gvexport.DataBind();
+                Response.Clear();
+                Response.Buffer = true;
+                Response.ClearContent();
+                Response.ClearHeaders();
+                Response.Charset = "";
+                string FileName = ExcelName + DateTime.Now + ".xls";
+                StringWriter strwritter = new StringWriter();
+                HtmlTextWriter htmltextwrtter = new HtmlTextWriter(strwritter);
+                Response.Cache.SetCacheability(HttpCacheability.NoCache);
+                Response.ContentType = "application/vnd.ms-excel";
+                Response.AddHeader("Content-Disposition", "attachment;filename=" + FileName);
+                gvexport.GridLines = GridLines.Both;
+                gvexport.HeaderStyle.Font.Bold = true;
+                gvexport.RenderControl(htmltextwrtter);
+                Response.Write(strwritter.ToString());
+                Response.End();
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+        public override void VerifyRenderingInServerForm(Control control)
+        {
+            /* Confirms that an HtmlForm control is rendered for the specified ASP.NET
+               server control at run time. */
+        }
+
+        protected void expotpsale_Click(object sender, EventArgs e)
+        {
+            if (Session["data"] != null)
+            {
+                DataSet ds = (DataSet)Session["data"];
+                if (ds != null)
+                {
+                    if (ds.Tables[0].Rows.Count > 0)
+                    {
+                        exportToExcel(ds.Tables[0], "PhoneCardSale");
+                    }
+                }
+            }
+        }
+
+        protected void btnIncPSale_Click(object sender, EventArgs e)
+        {
+            if (Session["data"] != null)
+            {
+                DataSet ds = (DataSet)Session["data"];
+                if (ds != null)
+                {
+                    if (ds.Tables[1].Rows.Count > 0)
+                    {
+                        exportToExcel(ds.Tables[1], "InComeSale");
+                    }
+                }
+            }
+        }
+
+        protected void btnPsaleNotIncom_Click(object sender, EventArgs e)
+        {
+            if (Session["data"] != null)
+            {
+                DataSet ds = (DataSet)Session["data"];
+                if (ds != null)
+                {
+                    if (ds.Tables[2].Rows.Count > 0)
+                    {
+                        exportToExcel(ds.Tables[2], "PhoneCardSaleNotINCom");
+                    }
+                }
+            }
+        }
+
+        protected void btnInComNotInPSale_Click(object sender, EventArgs e)
+        {
+            if (Session["data"] != null)
+            {
+                DataSet ds = (DataSet)Session["data"];
+                if (ds != null)
+                {
+                    if (ds.Tables[3].Rows.Count > 0)
+                    {
+                        exportToExcel(ds.Tables[3], "InComeNotInPSale");
+                    }
+                }
+            }
+        }
+
+        protected void btnMatchRecord_Click(object sender, EventArgs e)
+        {
+            if (Session["data"] != null)
+            {
+                DataSet ds = (DataSet)Session["data"];
+                if (ds != null)
+                {
+                    if (ds.Tables[4].Rows.Count > 0)
+                    {
+                        exportToExcel(ds.Tables[4], "MatchRecord");
+                    }
+                }
+            }
         }
     }
 }

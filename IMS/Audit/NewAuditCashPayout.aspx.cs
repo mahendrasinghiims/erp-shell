@@ -1348,7 +1348,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='CPO' AND TransactionID=" + _CashPayoutId;
+                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='CPO' AND TransactionID=" + _CashPayoutId + " ORDER BY Datetime DESC";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
                 if (dt.Rows.Count > 0)
                 {

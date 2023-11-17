@@ -79,7 +79,6 @@
                 if (!isNaN(value)) {
                     sumOfColumn10 += value;
                 }
-
             });
             $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
 
@@ -131,7 +130,7 @@
                     <div class="box box-primary">
                         <div class="box-header with-border">
                             <h3 class="box-title"><a href="SSRVAudit.aspx">e-Cigarette Back Office Physical Inventory</a></h3>
-                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow:auto;">
+                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
                                     <ItemTemplate>
                                         <table class="table">
@@ -285,7 +284,6 @@
                                     <asp:TemplateField HeaderText="Quantity (Packs)">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtVolume" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtVolume"  Text='<%# Eval("VoucherQuantity") %>'></asp:TextBox>
-                                            <%--<asp:FilteredTextBoxExtender ID="fteVolume" runat="server" TargetControlID="txtVolume" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>--%>
                                         </ItemTemplate>
                                         <FooterTemplate>
                                             <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>

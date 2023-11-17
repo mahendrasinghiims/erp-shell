@@ -98,6 +98,9 @@ namespace IMS.Audit
                 {
                     TextBox txtFVolume = (TextBox)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFVolume");
                     TextBox lblFTobaccoDifferenceQuantity = (TextBox)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTobaccoDifferenceQuantity");
+                    TextBox lblFTobaccoLastDayInventory = (TextBox)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTobaccoLastDayInventory");
+                    TextBox lblFTransferredQuantity = (TextBox)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTransferredQuantity");
+                    TextBox lblFSoldQuantity = (TextBox)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFSoldQuantity");
                     foreach (GridViewRow rw in gvFrontendTobaccoInventory.Rows)
                     {
                         TextBox txtVolume = (TextBox)rw.FindControl("txtVolume");
@@ -105,6 +108,9 @@ namespace IMS.Audit
                         Label lblTobaccoDifferenceQuantity = (Label)rw.FindControl("lblTobaccoDifferenceQuantity");
                         lblFTobaccoDifferenceQuantity.Text = voucherRecord.FrontOfficePhysicalInventoryVoucherItemList.Sum(cc => cc.ItemDifferenceQuantityForDayBefore).ToString();
                     }
+                    lblFTobaccoLastDayInventory.Text = voucherRecord.FrontOfficePhysicalInventoryVoucherItemList.Sum(cc => cc.ItemQuantityForDayBefore).ToString();
+                    lblFTransferredQuantity.Text = voucherRecord.FrontOfficePhysicalInventoryVoucherItemList.Sum(cc => cc.TransferredQuantity).ToString();
+                    lblFSoldQuantity.Text = voucherRecord.FrontOfficePhysicalInventoryVoucherItemList.Sum(cc => cc.SoldQuantity).ToString();
                 }
                 if (voucherRecord.FrontOfficePhysicalInventoryVoucherDetailModelList.Count > 0)
                 {
@@ -385,7 +391,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='ATF' AND TransactionID=" + PhysicalInventoryID;
+                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='ATF' AND TransactionID=" + PhysicalInventoryID + " ORDER BY Datetime DESC";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
                 if (dt.Rows.Count > 0)
                 {

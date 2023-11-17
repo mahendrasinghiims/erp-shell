@@ -93,7 +93,7 @@
                             </div>
                             <div class="col-lg-12">
                                 <div class="col-lg-6">
-                                    <h4>Phone Cards Sales</h4>
+                                    <h4>Phone Cards Sales <asp:Button ID="expotpsale" runat="server" Text="Export To Excel" OnClick="expotpsale_Click" CssClass="btn btn-facebook" /></h4> 
                                     <div class="col-lg-12" style="overflow: auto; height: 350px">
                                         <asp:GridView ID="gvPhoneSales" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                             <Columns>
@@ -134,14 +134,12 @@
                                                         <asp:Label ID="lblVoucherNo" runat="server" Text='<%# Eval("VoucherNo") %>'></asp:Label>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
-
-
                                             </Columns>
                                         </asp:GridView>
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
-                                    <h4>InComm Phone Cards Sales</h4>
+                                    <h4>InComm Phone Cards Sales <asp:Button ID="btnIncPSale" runat="server" Text="Export To Excel" OnClick="btnIncPSale_Click" CssClass="btn btn-facebook" /></h4>
                                     <div class="col-lg-12" style="overflow: auto; height: 350px">
                                     <asp:GridView ID="gvIncommSales" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                         <Columns>
@@ -184,7 +182,7 @@
                             </div>
                             <div class="col-lg-12">
                                 <div class="col-lg-6">
-                                    <h4>Phone Cards Sales But Not In Incomm</h4>
+                                    <h4>Phone Cards Sales But Not In Incomm <asp:Button ID="btnPsaleNotIncom" runat="server" Text="Export To Excel" OnClick="btnPsaleNotIncom_Click" CssClass="btn btn-facebook" /></h4>
                                     <div class="col-lg-12" style="overflow: auto; height: 350px">
                                         <asp:GridView ID="gvNotIncomm" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                             <Columns>
@@ -236,7 +234,7 @@
                                     </div>
                                 </div>
                                 <div class="col-lg-6">
-                                    <h4>InComm Sales But Not In Phone Cards Sales</h4>
+                                    <h4>InComm Sales But Not In Phone Cards Sales <asp:Button ID="btnInComNotInPSale" runat="server" Text="Export To Excel" OnClick="btnInComNotInPSale_Click" CssClass="btn btn-facebook" /></h4>
                                     <div class="col-lg-12" style="overflow: auto; height: 350px">
                                     <asp:GridView ID="gvNotInPhoneCard" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped">
                                         <Columns>
@@ -280,7 +278,7 @@
                             </div>
                             <div class="col-lg-12">
                                 <div class="col-lg-12" style="overflow: auto; height: 350px">
-                                    <h4>Matched Records / Discrepancy </h4>
+                                    <h4>Matched Records / Discrepancy <asp:Button ID="btnMatchRecord" runat="server" Text="Export To Excel" OnClick="btnMatchRecord_Click" CssClass="btn btn-facebook" /></h4>
                                     <span style="background-color: #F71376; color: #F71376">..</span>Difference in Qty &nbsp;&nbsp;
                 <span style="background-color: #E31B1D; color: #E31B1D">..</span>Difference in Price &nbsp;&nbsp;
                 <span style="background-color: #F1E27B; color: #F1E27B">..</span>Difference in Activation Fee &nbsp;&nbsp;
@@ -352,6 +350,9 @@
                             </Columns>
                         </asp:GridView>
                                 </div>
+                            </div>
+                            <div class="col-lg-12" style="display:none;">
+                                <asp:GridView ID="gvexport" runat="server" AutoGenerateColumns="true"></asp:GridView>
                             </div>
                         </div>
                         <div class="box-footer">

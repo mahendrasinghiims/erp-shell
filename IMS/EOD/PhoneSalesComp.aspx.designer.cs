@@ -60,6 +60,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.Button btnSearch;
 
         /// <summary>
+        /// expotpsale control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button expotpsale;
+
+        /// <summary>
         /// gvPhoneSales control.
         /// </summary>
         /// <remarks>
@@ -67,6 +76,15 @@ namespace IMS.EOD
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvPhoneSales;
+
+        /// <summary>
+        /// btnIncPSale control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnIncPSale;
 
         /// <summary>
         /// gvIncommSales control.
@@ -78,6 +96,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.GridView gvIncommSales;
 
         /// <summary>
+        /// btnPsaleNotIncom control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnPsaleNotIncom;
+
+        /// <summary>
         /// gvNotIncomm control.
         /// </summary>
         /// <remarks>
@@ -85,6 +112,15 @@ namespace IMS.EOD
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvNotIncomm;
+
+        /// <summary>
+        /// btnInComNotInPSale control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnInComNotInPSale;
 
         /// <summary>
         /// gvNotInPhoneCard control.
@@ -96,6 +132,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.GridView gvNotInPhoneCard;
 
         /// <summary>
+        /// btnMatchRecord control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Button btnMatchRecord;
+
+        /// <summary>
         /// gvMatch control.
         /// </summary>
         /// <remarks>
@@ -103,6 +148,15 @@ namespace IMS.EOD
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvMatch;
+
+        /// <summary>
+        /// gvexport control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvexport;
 
         /// <summary>
         /// btnSubmit control.
