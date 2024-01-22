@@ -300,10 +300,10 @@
                                         </asp:DropDownList>
                                     </div>
                                 </div>
-                                <div class="col-sm-4" style="display:none;">
+                                <div class="col-sm-4">
                                     <div class="input-group">
-                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Site OT Hours</span>
-                                        <asp:TextBox ID="txtOthours" runat="server" class="form-control" onkeypress="return isNumberKey(event)"></asp:TextBox>
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Site Working Hours</span>
+                                        <asp:TextBox ID="txtWorkingHours" runat="server" class="form-control" onkeypress="return isNumberKey(event)"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>
