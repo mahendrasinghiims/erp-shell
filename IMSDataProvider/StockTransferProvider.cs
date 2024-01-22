@@ -644,7 +644,7 @@ namespace IMSDataProvider
             using (RetailERPEntities db = new RetailERPEntities())
             {
                 List<ItemModel> result = db.tbl_Item.Where(cc => (cc.ItemCategoryID == itemCategoryId || itemCategoryId == 0)
-                                         && (cc.SubCategoryID == subcategoryId || subcategoryId == 0) && cc.ParentItem == 0).ToList()
+                                         && (cc.SubCategoryID == subcategoryId || subcategoryId == 0) && cc.ParentItem == 0 && cc.IsDeleted==false).ToList()
                       .Select(cc => new ItemModel
                       {
                           Pk_ItemId = cc.Pk_ItemId,
@@ -845,11 +845,11 @@ namespace IMSDataProvider
                         foreach (var stockTransferDetailModel in stockTransferModel.InternalStockTransferDetailModelList)
                         {
                             stockTransferVoucherDetail = new tbl_InternalStockTransferDetail();
-                            //stockTransferVoucherDetail.StockTransferVoucher = stockTransferVoucher;
+                            stockTransferVoucherDetail.tbl_InternalStockTransfer = stockTransferVoucher;
                             stockTransferVoucherDetail.Pk_ItemID = stockTransferDetailModel.Pk_ItemId;
                             stockTransferVoucherDetail.ItemQuantity = stockTransferDetailModel.ItemQuantity;
                             db.tbl_InternalStockTransferDetail.AddObject(stockTransferVoucherDetail);
-
+                            db.SaveChanges();
                             for (int i = 0; i < 2; i++)
                             {
                                 /**************** Inward or Outward Entry in Item Inventory  ****************/
@@ -893,7 +893,7 @@ namespace IMSDataProvider
             using (RetailERPEntities db = new RetailERPEntities())
             {
                 List<ItemModel> result = db.tbl_Item.Where(cc => (cc.ItemCategoryID == itemCategoryId || itemCategoryId == 0)
-                                         && (cc.SubCategoryID == subcategoryId || subcategoryId == 0)).ToList()
+                                         && (cc.SubCategoryID == subcategoryId || subcategoryId == 0)&& cc.IsDeleted==false).ToList()
                       .Select(cc => new ItemModel
                       {
                           Pk_ItemId = cc.Pk_ItemId,
