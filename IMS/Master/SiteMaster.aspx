@@ -2,6 +2,18 @@
     CodeBehind="SiteMaster.aspx.cs" Inherits="IMS.Master.SiteMaster" EnableEventValidation="false" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <script type="text/javascript">
+        function isNumberKey(evt) {
+            var charCode = (evt.which) ? evt.which : event.keyCode;
+
+            // Allow only numbers (0-9)
+            if (charCode < 48 || charCode > 57) {
+                evt.preventDefault();
+                return false;
+            }
+            return true;
+        }
+    </script>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="content-wrapper" style="min-height: 560px;">
@@ -178,6 +190,7 @@
                                     <div class="input-group">
                                          <span class="input-group-addon">Site Opening Time</span>
                                         <asp:DropDownList ID="ddlOpenTime" runat="server" class="form-control" >
+                                            <asp:ListItem Value="11:59:00 AM" Text="11:59:00 AM"></asp:ListItem>
                                             <asp:ListItem Value="12:00:00 AM" Text="12:00:00 AM"></asp:ListItem>
                                             <asp:ListItem Value="12:30:00 AM" Text="12:30:00 AM"></asp:ListItem>
                                             <asp:ListItem Value="01:00:00 AM" Text="01:00:00 AM"></asp:ListItem>
@@ -283,7 +296,14 @@
                                             <asp:ListItem Value="10:30:00 PM" Text="10:30:00 PM"></asp:ListItem>
                                             <asp:ListItem Value="11:00:00 PM" Text="11:00:00 PM"></asp:ListItem>
                                             <asp:ListItem Value="11:30:00 PM" Text="11:30:00 PM"></asp:ListItem>
+                                            <asp:ListItem Value="11:59:00 PM" Text="11:59:00 PM"></asp:ListItem>
                                         </asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4" style="display:none;">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Site OT Hours</span>
+                                        <asp:TextBox ID="txtOthours" runat="server" class="form-control" onkeypress="return isNumberKey(event)"></asp:TextBox>
                                     </div>
                                 </div>
                             </div>

@@ -141,6 +141,15 @@ namespace IMS.Master
         protected global::System.Web.UI.WebControls.DropDownList ddlCloseTime;
 
         /// <summary>
+        /// txtOthours control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtOthours;
+
+        /// <summary>
         /// gvEmpDoc control.
         /// </summary>
         /// <remarks>
