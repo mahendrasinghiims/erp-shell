@@ -1133,7 +1133,7 @@ namespace IMS.EOD
                 }
             }
             //}
-            if (Query.ShowResult.DMLanguage("UPDATE [tbl_EODFile] SET Status='1',FuelSale='" + txtfuelAmt.Text.Trim() + "',CStore='" + txtTotalSaleAmt.Text.Trim() + "',CondAccept='" + _cbRemark + "',Struck='" + _cbStruck + "' WHERE SaleDocId IS NULL AND InitDate='" + txtDate.Text + "' AND InitBy='" + Session["EId"].ToString() + "'"))
+            if (Query.ShowResult.DMLanguage("UPDATE [tbl_EODFile] SET Status='1',FuelSale='" + txtfuelAmt.Text.Trim() + "',CStore='" + txtTotalSaleAmt.Text.Trim() + "',CondAccept='" + _cbRemark + "',Struck='" + _cbStruck + "',GeneralComment='" + txtGeneralComment.Text + "' WHERE SaleDocId IS NULL AND InitDate='" + txtDate.Text + "' AND InitBy='" + Session["EId"].ToString() + "'"))
             {
 
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('File Saved.');", true);
@@ -1142,7 +1142,7 @@ namespace IMS.EOD
             {
                 if (cbStuck.Checked)
                 {
-                    Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate]) VALUES('No Sale','null','null','null','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "')");
+                    Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate],GeneralComment) VALUES('No Sale','null','null','null','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "','" + txtGeneralComment.Text + "')");
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('File Saved.');", true);
                 }
                 else

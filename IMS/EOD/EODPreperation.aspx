@@ -887,6 +887,15 @@
                                 </asp:GridView>
                             </div>
                         </div>
+                         <div class="col-md-12">
+                            <div class="col-md-2">
+                                 <asp:Label ID="lblcomment" runat="server" Text="General Comment"></asp:Label>
+                            </div>
+                            <div class="col-md-3">
+                               
+                                <asp:TextBox ID="txtGeneralComment" runat="server" Width="300px" Height="30px"></asp:TextBox>
+                            </div>
+                        </div>
                         <div class="col-md-12">
                             <hr />
                             <div class="form-group">
