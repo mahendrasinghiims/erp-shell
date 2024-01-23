@@ -68,6 +68,14 @@
                         </table>
                     </li>
                 </ol>
+                 <table style="width:100%">
+                    <tr>
+                        <td colspan="5">
+                            <marquee>
+                                <asp:Label ID="lblgcomment" runat="server" Text="" Font-Bold="true" ForeColor="Red" Font-Size="Large"></asp:Label></marquee>
+                        </td>
+                    </tr>
+                </table>
             </section>
         </div>
         <section class="content" style="min-height: 20px; padding: 5px;">

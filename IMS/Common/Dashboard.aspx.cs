@@ -203,7 +203,7 @@ namespace IMS.Common
                 {
                     Response.Redirect("../default.aspx");
                 }
-            }
+            }            
         }
 
         void BindReturnedCashpayout()
@@ -1115,6 +1115,20 @@ namespace IMS.Common
                             }
                             //Session["EODDt"] = txtDEOEntryDate.Text;
                             Session["DEODt"] = txtDEOEntryDate.Text;
+
+                            sql = "";
+                            sql = "SELECT TOP(1) GeneralComment  FROM [tbl_EODFile] WHERE [InitDate]='" + txtDEOEntryDate.Text + "' AND SiteId='" + Session["SId"].ToString() + "'";
+                            DataSet ds = db.ExecuteDataSet(CommandType.Text, sql);
+                            if (ds != null)
+                            {
+                                if (ds.Tables[0].Rows.Count > 0)
+                                {
+                                    lblgcomment.Text = ds.Tables[0].Rows[0]["GeneralComment"].ToString();
+                                }
+                                else { lblgcomment.Text = ""; }
+                                ds.Dispose(); ds.Clear(); ds = null;
+                            }
+                            else { lblgcomment.Text = ""; }
                         }
                     }
                     else
@@ -1182,6 +1196,20 @@ namespace IMS.Common
                             _sessionEntryDate = Convert.ToDateTime(txtdate.Text);
                             BindFuelSurvey();
                             gvbind();
+
+                            sql = "";
+                            sql = "SELECT TOP(1) GeneralComment  FROM [tbl_EODFile] WHERE [InitDate]='" + txtdate.Text + "' AND SiteId='" + Session["SId"].ToString() + "'";
+                            DataSet ds = db.ExecuteDataSet(CommandType.Text, sql);
+                            if (ds != null)
+                            {
+                                if (ds.Tables[0].Rows.Count > 0)
+                                {
+                                    lblgcomment.Text = ds.Tables[0].Rows[0]["GeneralComment"].ToString();
+                                }
+                                else { lblgcomment.Text = ""; }
+                                ds.Dispose(); ds.Clear(); ds = null;
+                            }
+                            else { lblgcomment.Text = ""; }
                         }
                         catch
                         {
