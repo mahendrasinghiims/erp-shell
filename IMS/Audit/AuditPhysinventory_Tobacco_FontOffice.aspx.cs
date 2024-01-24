@@ -124,6 +124,7 @@ namespace IMS.Audit
 
                 }
                 gvbind();
+                txtInit.Text = voucherRecord.InitiateComment;
             }
             catch (Exception ex)
             {
