@@ -132,6 +132,24 @@ namespace IMS.Audit
         protected global::System.Web.UI.WebControls.TextBox txtDiffInsettlement;
 
         /// <summary>
+        /// b2 control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl b2;
+
+        /// <summary>
+        /// txtEntryDate control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtEntryDate;
+
+        /// <summary>
         /// dvApp control.
         /// </summary>
         /// <remarks>

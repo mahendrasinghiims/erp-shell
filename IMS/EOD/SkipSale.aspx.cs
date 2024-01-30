@@ -22,7 +22,14 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
+                if (Session["DEODt"] != null)
+                {
+                    txtEntryDate.Text = Convert.ToDateTime(Session["DEODt"]).ToString("yyyy-MM-dd");
+                }
+                else
+                {
+                    txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                }
                 FillSkipSaleList();
                 BindEODfile();
             }
@@ -51,13 +58,12 @@ namespace IMS.EOD
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
-                //grdSkipSalelist.DataSource = dt;
-                //grdSkipSalelist.DataBind();
                 txtSkipSaleportal.Text = dt.Rows[0]["SkipSaleFromPortal"].ToString();
                 txtSkipSaleReco.Text = dt.Rows[0]["SkipSalefromReconcillation"].ToString();
                 txtDifference.Text = dt.Rows[0]["SkipSaleDiff"].ToString();
                 txtSkipSettlement.Text = dt.Rows[0]["SkipSettlement"].ToString();
                 txtDiffInsettlement.Text = dt.Rows[0]["DiffSettlement"].ToString();
+                txtEntryDate.Text = dt.Rows[0]["TransactionDate"].ToString();
             }
         }
 
@@ -74,12 +80,12 @@ namespace IMS.EOD
                 {
 
                     sql = "";
-                    sql = "EXEC [dbo].[usp_InsertSkipSale] '" + Session["SId"].ToString() + "'," + txtSkipSaleReco.Text + "," + txtSkipSaleportal.Text + "," + txtDifference.Text + "," + txtSkipSettlement.Text + ",'" + txtDiffInsettlement.Text + "','"+ Session["DEODt"].ToString() + "','"+ Session["EId"].ToString()+"'";
+                    sql = "EXEC [dbo].[usp_InsertSkipSale] '" + Session["SId"].ToString() + "'," + txtSkipSaleReco.Text + "," + txtSkipSaleportal.Text + "," + txtDifference.Text + "," + txtSkipSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + Session["DEODt"].ToString() + "','" + Session["EId"].ToString() + "'";
                     DataTable dt = Query.ShowResult.FetchDataTable(sql);
                     FillSkipSaleList();
                     //clear();
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);                   
-                    
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);
+
                 }
                 else
                 { ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Please enter all details !');", true); }
@@ -101,7 +107,7 @@ namespace IMS.EOD
         }
         protected void txtSkipSettlement_TextChanged(object sender, EventArgs e)
         {
-            txtDiffInsettlement.Text = ((Convert.ToDouble(txtSkipSaleportal.Text)) *.25 - Convert.ToDouble(txtSkipSettlement.Text)).ToString();
+            txtDiffInsettlement.Text = ((Convert.ToDouble(txtSkipSaleportal.Text)) * .25 - Convert.ToDouble(txtSkipSettlement.Text)).ToString();
         }
         private void clear()
         {
@@ -111,6 +117,6 @@ namespace IMS.EOD
             txtSkipSettlement.Text = "0";
             txtDiffInsettlement.Text = "0";
         }
-        
+
     }
 }

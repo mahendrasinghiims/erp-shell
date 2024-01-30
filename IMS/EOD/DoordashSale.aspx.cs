@@ -22,7 +22,14 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
+                if (Session["DEODt"] != null)
+                {
+                    txtEntryDate.Text = Convert.ToDateTime(Session["DEODt"]).ToString("yyyy-MM-dd");
+                }
+                else
+                {
+                    txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                }
                 FillDoordashSaleList();
                 BindEODfile();
             }
@@ -47,7 +54,7 @@ namespace IMS.EOD
         private void FillDoordashSaleList()
         {
             sql = "";
-            sql = "EXEC [dbo].[usp_getDoordashSaleList] '" + Session["SId"].ToString() + "'";
+            sql = "EXEC [dbo].[usp_getDoordashSaleList] '" + Session["SId"].ToString() + "','" + Session["DEODt"].ToString() + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -58,6 +65,7 @@ namespace IMS.EOD
                 txtDifference.Text =dt.Rows[0]["DoordashSaleDiff"].ToString();
                 txtDoordashSettlement.Text =dt.Rows[0]["DoordashSettlement"].ToString();
                 txtDiffInsettlement.Text =dt.Rows[0]["DiffSettlement"].ToString();
+                txtEntryDate.Text= dt.Rows[0]["TransactionDate"].ToString();
             }
         }
 
@@ -74,7 +82,7 @@ namespace IMS.EOD
                 {
 
                     sql = "";
-                    sql = "EXEC [dbo].[usp_InsertDoordashSale] '" + Session["SId"].ToString() + "'," + txtDoordashSaleReco.Text + "," + txtDoordashSaleportal.Text + "," + txtDifference.Text + "," + txtDoordashSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + Session["DEODt"].ToString() + "'";
+                    sql = "EXEC [dbo].[usp_InsertDoordashSale] '" + Session["SId"].ToString() + "'," + txtDoordashSaleReco.Text + "," + txtDoordashSaleportal.Text + "," + txtDifference.Text + "," + txtDoordashSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + Session["DEODt"].ToString() + "','" + Session["EId"].ToString() + "'";
                     DataTable dt = Query.ShowResult.FetchDataTable(sql);
                     FillDoordashSaleList();
                     //clear();

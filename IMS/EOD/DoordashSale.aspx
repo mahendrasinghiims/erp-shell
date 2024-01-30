@@ -76,7 +76,12 @@
                                         <asp:TextBox ID="txtDiffInsettlement" runat="server" CssClass="form-control" ReadOnly="true"></asp:TextBox>
                                     </div>
                                 </div>
-
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon"><b id="b1" runat="server" style="color: red; font-size: 14px">*</b> Entry Date</span>
+                                        <asp:TextBox ID="txtEntryDate" runat="server" CssClass="form-control" ReadOnly="true"></asp:TextBox>
+                                    </div>
+                                </div>
                                 
                             </div>
                             <div class="clearfix">&nbsp;</div>                           
@@ -125,5 +130,15 @@
             </div>
         </section>
     </div>
+     <script type="text/javascript">
+        $(function () {
+            //Date picker
+            $('#txtDate').datepicker({
+                autoclose: true,
+                format: 'd-M-yyyy'
+            });
+
+        });
+     </script>
 </asp:Content>
 

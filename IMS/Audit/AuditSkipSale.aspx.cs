@@ -30,7 +30,14 @@ namespace IMS.Audit
             {
                 if (Session["SId"] != null)
                 {
-                    Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
+                    if (Request.QueryString["Date"] != null)
+                    {
+                        txtEntryDate.Text = Convert.ToDateTime(Request.QueryString["Date"]).ToString("yyyy-MM-dd");
+                    }
+                    else
+                    {
+                        txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                    }
                     Convert.ToDecimal(Request.QueryString["VId"]);
                     FillSkipSaleList();
                     GetCurrentStatusOfTransaction();
@@ -43,14 +50,14 @@ namespace IMS.Audit
         public void BindEODfile()
         {
             string SurveyShift = "EOD Reconciliation";
-            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SurveyShift, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SurveyShift, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
 
             string saleType = "Bulloach";
-            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
             string SkipSale = "SkipSale";
-            List<EODFileModel> result3 = new SalesDocProvider().GetEodFileLinksByDate(SkipSale, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result3 = new SalesDocProvider().GetEodFileLinksByDate(SkipSale, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
             List<EODFileModel> combinedResult = result1.Concat(result2).Concat(result3).ToList();
 

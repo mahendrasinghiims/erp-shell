@@ -22,7 +22,14 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
+                if (Session["DEODt"] != null)
+                {
+                    txtEntryDate.Text = Convert.ToDateTime(Session["DEODt"]).ToString("yyyy-MM-dd");
+                }
+                else
+                {
+                    txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                }
                 FillUberSaleList();
                 BindEODfile();
             }
@@ -47,7 +54,7 @@ namespace IMS.EOD
         private void FillUberSaleList()
         {
             sql = "";
-            sql = "EXEC [dbo].[usp_getUberSaleList] '" + Session["SId"].ToString() + "'";
+            sql = "EXEC [dbo].[usp_getUberSaleList] '" + Session["SId"].ToString() + "','" + Session["DEODt"].ToString() + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -58,6 +65,7 @@ namespace IMS.EOD
                 txtDifference.Text =dt.Rows[0]["UberSaleDiff"].ToString();
                 txtUberSettlement.Text = dt.Rows[0]["UberSettlement"].ToString();
                 txtDiffInsettlement.Text = dt.Rows[0]["DiffSettlement"].ToString();
+                txtEntryDate.Text = dt.Rows[0]["TransactionDate"].ToString();
             }
         }
 
@@ -74,7 +82,7 @@ namespace IMS.EOD
                 {
 
                     sql = "";
-                    sql = "EXEC [dbo].[usp_InsertUberSale] '" + Session["SId"].ToString() + "'," + txtUberSaleReco.Text + "," + txtUberSaleportal.Text + "," + txtDifference.Text + "," + txtUberSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + Session["DEODt"].ToString() + "'";
+                    sql = "EXEC [dbo].[usp_InsertUberSale] '" + Session["SId"].ToString() + "'," + txtUberSaleReco.Text + "," + txtUberSaleportal.Text + "," + txtDifference.Text + "," + txtUberSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + Session["DEODt"].ToString() + "','" + Session["EId"].ToString() + "'";
                     DataTable dt = Query.ShowResult.FetchDataTable(sql);
                     FillUberSaleList();
                     //clear();
