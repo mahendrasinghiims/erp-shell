@@ -447,6 +447,7 @@ namespace IMS.EOD
             if (txtDate.Text.Trim() == "") { ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please Enter Date...!');", true); return; }
             FileUpload fu = (FileUpload)gvLotto.FooterRow.FindControl("fuLotto");
             TextBox txtDesc = (TextBox)gvLotto.FooterRow.FindControl("txtLottoDesc");
+            DropDownList ddlLSale = (DropDownList)gvLotto.FooterRow.FindControl("ddlLSale");
             if (fu != null)
             {
                 string filePath = null;
@@ -468,11 +469,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Lotto_Sale" + Path.GetExtension(fileName);
+                                        file = txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Lotto_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + (srchdt.Rows.Count + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -481,7 +482,7 @@ namespace IMS.EOD
                                 if (File.Exists(filePath))
                                     File.Delete(filePath);
                                 fu.PostedFile.SaveAs(filePath);
-                                Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate]) VALUES('Lotto','" + file + "','" + imgName + "','" + txtDesc.Text.Trim().Replace("'", "''") + "','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "')");
+                                Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate],SurveyShift) VALUES('Lotto','" + file + "','" + imgName + "','" + txtDesc.Text.Trim().Replace("'", "''") + "','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "','" + ddlLSale.SelectedValue + "')");
                                 DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType]='Lotto'");
                                 if (srch != null)
                                 {
@@ -1175,6 +1176,7 @@ namespace IMS.EOD
 
                     txtfuelAmt.Text = srch.Rows[0]["FuelSale"].ToString();
                     txtTotalSaleAmt.Text = srch.Rows[0]["CStore"].ToString();
+                    txtGeneralComment.Text = srch.Rows[0]["GeneralComment"].ToString();
                 }
                 else
                 {

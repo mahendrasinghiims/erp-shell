@@ -322,6 +322,11 @@
                                                 <asp:Label ID="lblLotoFName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label>
                                             </ItemTemplate>
                                             <FooterTemplate>
+                                                  <asp:DropDownList ID="ddlLSale" runat="server" CssClass="form-control">
+                                                    <asp:ListItem Text="Online Lotto Report" Value="Online Lotto Report"></asp:ListItem>
+                                                    <asp:ListItem Text="EOD" Value="EOD"></asp:ListItem>
+                                                    <asp:ListItem Text="Weekly Lotto Report" Value="Weekly Lotto Report"></asp:ListItem>                                                    
+                                                </asp:DropDownList>
                                             </FooterTemplate>
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
