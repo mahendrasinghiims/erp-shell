@@ -100,6 +100,8 @@ namespace IMSCommon
         public decimal SumOfDifferenceOfCategory { get; set; }
         public decimal SumOfTax { get; set; }
         public decimal Tax { get; set; }
+        public decimal ID { set; get; }
+        public string SiteCode { get; set; }
     }
     public class ElectronicSalesReportModel
     {
@@ -169,6 +171,8 @@ namespace IMSCommon
         public decimal SumOfTotalDifference { get; set; }
         public decimal SumOfTotalSettlement { get; set; }
         public decimal SumOfTotalDifferenceInSettlement { get; set; }
+        public int ID { get; set; }
+        public string  SiteCode { get; set; }
     }
     public class CarWashSalesReportModel
     {
@@ -209,6 +213,7 @@ namespace IMSCommon
         public decimal FuelComExcludingGST { get; set; }
         public decimal GSTOnFuel { get; set; }
         public decimal TotalFuelCommission { get; set; }
+        public string SiteCode { get; set; }
     }
 
     public class CashSettlementReportModel
@@ -243,14 +248,19 @@ namespace IMSCommon
     }
     public class EmployeePaymentReportModel
     {
-        public string SiteName { get; set; }
-        public int YearNumber { get; set; }
+        public string SiteCode { get; set; }
+        public string StrTransactionDocDate { get; set; }
         public int MonthNumber { get; set; }
         public string MonthName { get; set; }
-        public string SaleDocDate { get; set; }
+        public int YearNumber { get; set; }
+        public string SiteName { get; set; }
         public string PaymentBy { get; set; }
-        public decimal SumOfCashPaidToEmployee { get; set; }
+        public string PaymentType { get; set; }
         public string CashPaidToEmmployeeName { get; set; }
+        public decimal SumOfCashPaidToEmployee { get; set; }
+        public decimal CashPaidToEmployee { get; set; }
+        public decimal EODCashpayoutId { get; set; }
+        public string InitiateBy { get; set; }
     }
     public class EmployeeCommonModel
     {
@@ -355,6 +365,9 @@ namespace IMSCommon
         public decimal TotalGSTBalance { get; set; }
         public string SiteName { get; set; }
         public string StrDate { get; set; }
+        public string SiteCode { get; set; }
+        public decimal ID { get; set; }
+        public decimal InvoiceID { get; set; }
     }
 
     public class TimesheetReportModel
@@ -377,7 +390,7 @@ namespace IMSCommon
         public TimeSpan ClosingTime { get; set; }
         public int BusinessHours { get; set; }
 
-
+        public string ShiftName { get; set; }
         public List<TimesheetEmployeeModel> EmployeeList { get; set; } = new List<TimesheetEmployeeModel>();
         public List<TimesheetDetailReportModel> TimesheetDetail { get; set; } = new List<TimesheetDetailReportModel>();
     }
@@ -388,7 +401,22 @@ namespace IMSCommon
         public string EmployeeName { get; set; }
         public Int64 RowRank { get; set; }
     }
+    public class CompanyReportModel
+    {
+        public string CompanyName { get; set; }
+        public string SiteCode { get; set; }
+        public string SiteName { get; set; }
+        public string SiteAddress { get; set; }
+        public string ContactNo { get; set; }
+        public string EmailId { get; set; }
+        public string EmailPassword { get; set; }
 
+        public string Supervisor1 { get; set; } = string.Empty;
+        public string ContacntNo1 { get; set; } = string.Empty;
+        public string Supervisor2 { get; set; } = string.Empty;
+        public string ContacntNo2 { get; set; } = string.Empty;
+
+    }
     public class TimesheetDetailReportModel
     {
         public string EmployeeId { get; set; }
@@ -411,6 +439,7 @@ namespace IMSCommon
         public TimeSpan ClosingTime { get; set; }
         public int BusinessHours { get; set; }
         public int HoursDifference { get; set; }
+        public string ShiftName { get; set; }
 
     }
     public class PayrollCompanyModel
@@ -422,6 +451,7 @@ namespace IMSCommon
     {
         public string SiteId { get; set; }
         public string SiteName { get; set; }
+        public string SiteCode { get; set; }
     }
     public class EmployeeModelDropdown
     {
@@ -471,4 +501,139 @@ namespace IMSCommon
         public decimal BalanceToBePay { get; set; }
         public string PayrollCompanyName { get; set; }
     }
+    public class CashReceivingReportModel
+    {
+        public string SiteName { get; set; }
+        public string StrDate { get; set; }
+        public string EmployeeName { get; set; }
+        public decimal EmployeeAmount { get; set; }
+        public string PaymentType { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public int YearNumber { get; set; }
+        public decimal SumOfEmployeeAmount { get; set; }
+        public string SiteId { get; set; }
+        public decimal EODCashpayoutId { get; set; }
+        public string InitiateBy { get; set; }
+    }
+    public class USDReceiveReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public decimal usdReceive { get; set; }
+        public decimal usdDeposit { get; set; }
+        public decimal Balance { get; set; }
+        public string SiteCode { get; set; }
+    }
+    public class LoanAccountReportModel
+    {
+        public string ConsultantName { get; set; }
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public string StrPaymentDate { get; set; }
+        public decimal Charges { get; set; }
+        public decimal FinalCharges { get; set; }
+        public decimal ClientDiscount { get; set; }
+        public decimal PaymentAmount { get; set; }
+        public string ClientName { get; set; }
+        public string Education { get; set; }
+        public string IELTS { get; set; }
+        public string VisaType { get; set; }
+        public string VisaScheme { get; set; }
+        public string PaidTo { get; set; }
+        public string MOP { get; set; }
+        public string PaymentRemark { get; set; }
+    }
+    public class InventoryReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string ItemCategoryName { get; set; }
+        public string Item { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public string StockPointName { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal DifferenceQuantity { get; set; }
+        public decimal ReturnQuantity { get; set; }
+    }
+    public class GSTPayableReportModel
+    {
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public decimal TotalGSTPaid { get; set; }
+        public decimal TotalGSTReceived { get; set; }
+        public decimal TotalGSTPayable { get; set; }
+        public decimal TotalAmountPaid { get; set; }
+        public decimal TotalBalance { get; set; }
+        public string SiteName { get; set; }
+        public string Quarter { get; set; }
+        public string CompanyName { get; set; }
+    }
+    public class SmokeMarginReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string ItemCategoryName { get; set; }
+        public string Item { get; set; }
+        public int PackSize { get; set; }
+        public decimal BuyingPrice { get; set; }
+        public decimal MarkUp { get; set; }
+        public decimal SPOnePk { get; set; }
+        public decimal MarginOnePk { get; set; }
+        public decimal MarginOnePkDeal { get; set; }
+        public decimal SPOnePkDeal { get; set; }
+        public decimal SPTwoPk { get; set; }
+        public decimal MarginTwoPk { get; set; }
+        public decimal MarginTwoPkDeal { get; set; }
+        public decimal SPTwoPkDeal { get; set; }
+        public decimal RegularCarton { get; set; }
+        public decimal MarginRegularCarton { get; set; }
+        public decimal DiscountedCarton { get; set; }
+        public decimal MarginDiscountedCarton { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+    }
+    public class InvoiceRportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteCode { get; set; }
+        public decimal InvoiceID { get; set; }
+        public string StrReceiptDate { get; set; }
+        public decimal SumOfAmountPaidByDrawer { get; set; }
+        public decimal SumOfInvoiceGSTAmount { get; set; }
+        public string SiteName { get; set; }
+        public decimal AmountPaidByDrawer { get; set; }
+        public decimal InvoiceGSTAmount { get; set; }
+        public string VendorName { get; set; }
+        public string InvoiceFileName { get; set; }
+        public string SaleLink { get; set; }
+        public decimal InvoiceTotalAmount { get; set; }
+    }
+    public class CarWashModel
+    {
+        public string SiteCode { get; set; }
+        public string SiteName { get; set; }
+        public string CarWashDate { get; set; }
+        public decimal TotalCarWashSale { get; set; }
+        public decimal GSTCollected { get; set; }
+        public DateTime? TransactionDate { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public decimal SumOfTotalCarWashSale { get; set; }
+        public decimal SumOfTotalGSTCollected { get; set; }
+        public string SaleDocDate { get; set; }
+        public string CarWash { get; set; }
+    }
+
 }

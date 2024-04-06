@@ -54,6 +54,20 @@ namespace IMSDataProvider
                 return result;
             }
         }
+
+        public static List<ItemCategoryModel> GetItemCategoryForDropdownByStock(int stockpoint)
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                List<ItemCategoryModel> result = db.Tbl_ItemCategory.Where(cc => !cc.IsDeleted && cc.StockPointID == stockpoint).Select(cc => new ItemCategoryModel
+                {
+                    ItemCategoryId = cc.ItemCategoryID,
+                    ItemCategoryCode = cc.ItemCategoryCode,
+                    ItemCategoryName = cc.ItemCategoryName
+                }).ToList();
+                return result;
+            }
+        }
         #endregion
 
         #region [Get Item Sub Category List]
@@ -275,6 +289,50 @@ namespace IMSDataProvider
         /// Data Provider- GetItemListWithInventoryManagedForDropdown
         /// </summary>
         /// <returns></returns>
+        /// 
+
+        public List<ItemModel> GetFuelItemManagedForDropdown(int itemCategoryId, int itemSubCategoryId = 0)
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                List<ItemModel> result = db.tbl_Item.Where(cc => !cc.IsDeleted && cc.IsManagedInInventory && cc.ParentItem == 0 && (cc.Pk_ItemId== 332) &&
+                (cc.tbl_SubCategory.SubCategoryID == itemSubCategoryId || itemSubCategoryId == 0))
+                      .Select(cc => new ItemModel
+                      {
+                          Pk_ItemId = cc.Pk_ItemId,
+                          Item = cc.Item,
+                          ItemDescript = cc.ItemDescript,
+                          ItemId = cc.ItemId,
+                          Brand = cc.Brand,
+                          CommissionRate = cc.Commission,
+                          ItemCategoryId = cc.ItemCategoryID,
+                          Category = cc.Category,
+                          CreatedDate = cc.CreatedDate,
+                          Discount = cc.Discount ?? 0,
+                          PackSize = cc.PackSize,
+                          SubCategoryId = cc.SubCategoryID ?? 0,
+                          SubSubCategoryId = cc.SubSubCategoryId ?? 0,
+                          PurchasePricePerPack = cc.PurchasePricePerPack ?? 0,
+                          PurchasePricePerUOM = cc.PurchasePricePerUOM ?? 0,
+                          SalePrice = cc.SalePrice ?? 0,
+                          SalePricePerUOM = cc.SalePricePerUOM ?? 0,
+                          SiteId = cc.SiteId,
+                          StockPointId = cc.StockPointID ?? 0,
+                          SubCategory = cc.SubCategory,
+                          SubSubCategory = cc.SubSubCategory,
+                          UOM = cc.UOM,
+                          UOMId = cc.UOMID ?? 0,
+                          UOMCompoundId = cc.tbl_UOMMaster.UOMCompoundID ?? 0,
+                          UOMCompoundValue = cc.tbl_UOMMaster.UOMCompoundValue ?? 0M,
+                          UOMName = cc.tbl_UOMMaster.UOMName,
+                          VendorId = cc.VendorId,
+                          Volume = cc.Volume ?? 0,
+                          DisplayOrder = cc.DisplayOrder ?? 0,
+                          PriceMasterId = cc.PriceMasters.Select(pp => pp.PriceMasterID).FirstOrDefault()
+                      }).OrderByDescending(cc => cc.Brand).ToList();
+                return result;
+            }
+        }
         public List<ItemModel> GetItemListWithInventoryManagedForDropdown(int itemCategoryId, int itemSubCategoryId = 0)
         {
             using (RetailERPEntities db = new RetailERPEntities())

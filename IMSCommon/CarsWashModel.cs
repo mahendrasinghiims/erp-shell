@@ -41,5 +41,6 @@ namespace IMSCommon
         public string SiteName { get; set; }
         public string InitiateBy { get; set; }
         public bool IsApproved { get; set; }
+        public string Remark { get; set; }
     }
 }

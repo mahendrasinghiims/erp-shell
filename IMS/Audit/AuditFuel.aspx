@@ -153,7 +153,7 @@
             <asp:Label ID="lblServiceMathod" runat="server" Text='<%# Eval("ServiceMehod") %>'></asp:Label>
             </ItemTemplate>
             </asp:TemplateField>--%>
-                                    <asp:TemplateField HeaderText="Stock In hand(in ltr)">
+                                    <asp:TemplateField HeaderText="Stock In hand(in ltr)" Visible="false">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtStockInhand" CssClass="txtStockInhand" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("StockInHand") %>' ReadOnly="true"></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteStockInhand" runat="server" TargetControlID="txtStockInhand" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
@@ -171,7 +171,7 @@
                                             <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Balance Stock">
+                                    <asp:TemplateField HeaderText="Balance Stock" Visible="false">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtBalanceStock" CssClass="txtBalanceStock" runat="server" Style="text-align: right; padding-right: 5px;" ReadOnly="true" Text='<%# Eval("BalanceQuantity") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteBalanceStock" runat="server" TargetControlID="txtBalanceStock" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
@@ -189,7 +189,7 @@
                                             <asp:TextBox ID="lblFValueSold" runat="server" CssClass="lblFValueSold" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Sell Price ($)">
+                                    <asp:TemplateField HeaderText="Sell Price ($)" Visible="false">
                                         <ItemTemplate>
                                             <asp:Label ID="lblSellPrice" runat="server" Text='<%# Eval("VoucherUnitPrice") %>' CssClass="lblSellPrice"></asp:Label>
                                         </ItemTemplate>

@@ -41,5 +41,13 @@ namespace IMSCommon
 
         public string CompletedStatus { get; set; }
         public string SiteName { get; set; }
+
+        public string EmpId { get; set; }
+        public string EmpName { get; set; }
+
+        public string PayrollCompanyId { get; set; }
+        public string PayrollCompanyName { get; set; }
+        public string App1 { get; set; }
+        public string App2 { get; set; }
     }
 }

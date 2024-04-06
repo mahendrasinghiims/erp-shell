@@ -48,8 +48,125 @@ namespace IMS.EOD
                     BindOtherInvoices();
                     DisableEnable();
                     BindDeoEntryData();
+                    GetSaleData();
                 }
                 else { Response.Redirect("../default.aspx"); }
+            }
+        }
+        private void GetSaleData()
+        {
+            DataTable dt = new DataTable();
+            try
+            {
+                // 993 - lotto
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '993','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if(dt.Rows.Count>0)
+                {
+                    txtLotto.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtLotto.Text = "0.00";
+                }
+
+                // 4 - Tobacco
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '4','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtTobacco.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtTobacco.Text = "0.00";
+                }
+                // 3 - Milk
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '3','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtMilkSale.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtMilkSale.Text = "0.00";
+                }
+                // 6 - WWF
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '6','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtWWF.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtWWF.Text = "0.00";
+                }
+                // 7 - E-Cigarette
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '7','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtCigrate.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtCigrate.Text = "0.00";
+                }
+                // 991 - Phone Cards
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '991','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtPhoneCardSale.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtPhoneCardSale.Text = "0.00";
+                }
+                // 994 - Gift Cards
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '994','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtGiftCardSale.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtPhoneCardSale.Text = "0.00";
+                }
+                // 992 - Activation Fees
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '992','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtActivationFee.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtActivationFee.Text = "0.00";
+                }
+
+                // 999 - Scratch & Win
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetdeosaleData '999','" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    txtScratchandWin.Text = dt.Rows[0]["TotalAmt"].ToString();
+                }
+                else
+                {
+                    txtScratchandWin.Text = "0.00";
+                }
+
+                dt = Query.ShowResult.FetchDataTable("EXEC usp_GetTenderNewData '" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+                if (dt.Rows.Count > 0)
+                {
+                    lblTax.Text = dt.Rows[0]["Taxes"].ToString();
+                    lblDebit.Text = dt.Rows[0]["OtherDebit"].ToString();
+                    lblCredit.Text = dt.Rows[0]["OtherCredit"].ToString();
+                    lblLottoWinner.Text= dt.Rows[0]["LotteryWinner"].ToString();
+                    txtCStore.Text= dt.Rows[0]["TotalPosSale"].ToString();
+                    //txtScratchandWin.Text = dt.Rows[0]["ScratchWin"].ToString();
+                }
+                
+            }
+            catch (Exception)
+            {
+
+                throw;
             }
         }
         private void DisableEnable()
@@ -316,6 +433,11 @@ namespace IMS.EOD
                         consolidateModel.App1 = arr[0].ToString();
                         consolidateModel.App2 = arr[1].ToString();
                         consolidateModel.App3 = arr[2].ToString();
+                        consolidateModel.Debit = Convert.ToDecimal(lblDebit.Text);
+                        consolidateModel.Credit = Convert.ToDecimal(lblCredit.Text);
+                        consolidateModel.LotteryWinner = Convert.ToDecimal(lblLottoWinner.Text);
+                        consolidateModel.ScratchWin = Convert.ToDecimal(txtScratchandWin.Text);
+                        consolidateModel.ECigaretteSale = Convert.ToDecimal(txtCigrate.Text);
                         var msgCode = new CSStoreProvider().SaveUpdateConsolidateFileForDEO(consolidateModel);
                         CommonModel commonModel = new CommonModel();
                         commonModel.CompId = Session["VId"].ToString();

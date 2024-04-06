@@ -99,6 +99,13 @@
                                 <div class="row mb-3">
                                     <br />
                                     <div class="row mb-3 col-sm-4">
+                                        <label for="Company" title="Company" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Company</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlCompany">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 col-sm-4">
                                         <label for="Site" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
                                             <select class="form-control" id="ddlSite" onchange="bindTable()"></select>
@@ -232,25 +239,29 @@
         const tblSUDDailyReport = $('#tblSUDDailyReport');
         const tblSUDMonthlyReportBody = $('#tblSUDMonthlyReport tbody');
         const tblSUDMonthlyReport = $('#tblSUDMonthlyReport');
-        
+
         var GlbReport = {
-            SalefromReconcillation:0,
-            SaleFromPortal:0,
-            SaleDiff:0,
-            Settlement:0,
+            SalefromReconcillation: 0,
+            SaleFromPortal: 0,
+            SaleDiff: 0,
+            Settlement: 0,
             DiffSettlement: 0,
 
             SumOfTotalSaleFormEODReconcillation: 0,
             SumOfTotalSaleFromPortal: 0,
             SumOfTotalDifference: 0,
             SumOfTotalSettlement: 0,
-            SumOfTotalDifferenceInSettlement:0
+            SumOfTotalDifferenceInSettlement: 0
         };
 
         $(document).ready(function () {
             reset();
+            getCompantList();
             showHideTables();
             toggle_Report();
+        });
+        $('#ddlCompany').change(function () {
+            getSiteByCompany();
         });
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
@@ -266,7 +277,7 @@
                 fromDate: fromDate,
                 toDate: toDate
             };
-            if (fromDate !== "" && toDate !== "" && reportTypeVal>0) {
+            if (fromDate !== "" && toDate !== "" && reportTypeVal > 0) {
                 if (isChecked) {
                     $.ajax({
                         type: 'POST',
@@ -307,7 +318,7 @@
                                     $("#lbl_MDifference").text(GlbReport.SumOfTotalDifference.toFixed(2));
                                     $("#lbl_MSettlement").text(GlbReport.SumOfTotalSettlement.toFixed(2));
                                     $("#lbl_MDifferenceInSettlement").text(GlbReport.SumOfTotalDifferenceInSettlement.toFixed(2));
-                                   }
+                                }
                                 else {
                                     reset();
                                     var row = '<tr>' +
@@ -344,18 +355,34 @@
                                         GlbReport.SaleDiff = parseFloat(GlbReport.SaleDiff || 0) + parseFloat(item.SaleDiff);
                                         GlbReport.Settlement = parseFloat(GlbReport.Settlement || 0) + parseFloat(item.Settlement);
                                         GlbReport.DiffSettlement = parseFloat(GlbReport.DiffSettlement || 0) + parseFloat(item.DiffSettlement);
-
+                                        var form = "";
+                                        if ($("#ddl_SkipUberDoordash").val() == "1") {
+                                            form = "../EOD/SkipSale.aspx?dt=" + item.StrSaleDocDate + "&sid=" + item.SiteCode + "&tid=" + item.ID + " target = _blank";
+                                        }
+                                        else if ($("#ddl_SkipUberDoordash").val() == "2") {
+                                            form = "../EOD/UberSale.aspx?dt=" + item.StrSaleDocDate + "&sid=" + item.SiteCode + "&tid=" + item.ID + " target = _blank";
+                                            
+                                        }
+                                        else if ($("#ddl_SkipUberDoordash").val() == "3") {
+                                            form = "../EOD/DoordashSale.aspx?dt=" + item.StrSaleDocDate + "&sid=" + item.SiteCode + "&tid=" + item.ID + " target = _blank";
+                                            
+                                        }
+                                        else {
+                                            form = "#";
+                                        }
                                         var row = '<tr>' +
                                             '<td>' + (index + 1) + '</td>' +
                                             '<td>' + item.SiteName + '</td>' +
-                                            '<td>' + item.StrSaleDocDate + '</td>' +
-
+                                           
+                                        //'<td>' + item.StrSaleDocDate + '</td>' +
+                                            //'<td style="text-align:center"><a id="aid" href="../EOD/' + form + '?dt=' + item.StrSaleDocDate + '&sid=' + item.SiteCode + '&tid=' + item.ID + '" target="_blank">' + item.StrSaleDocDate + '</a></td>' +
+                                            '<td style="text-align:center"><a id="aid" href=' + form+'>' + item.StrSaleDocDate + '</a></td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.SalefromReconcillation).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.SaleFromPortal).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.SaleDiff).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.Settlement).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.DiffSettlement).toFixed(2) + '</td>' +
-                                           '</tr>';
+                                            '</tr>';
                                         tblSUDDailyReportBody.append(row);
                                     });
                                     $("#lbl_SalesfromReconcilation").text(GlbReport.SalefromReconcillation.toFixed(2));
@@ -426,6 +453,93 @@
                 tblSUDMonthlyReport.hide();
                 tblSUDDailyReport.show();
             }
+        }
+
+        function getCompantList() {
+            $.ajax({
+                type: 'POST',
+                url: 'SkilUberDoordashSalesReport.aspx/GetCompanyForDropdown',
+                data: {},
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateCompanyDropdown(data);
+                        }
+                        else {
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateCompanyDropdown(data) {
+            const dropdown = $('#ddlCompany');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.PayrollCompanyId,
+                    text: item.PayrollCompanyName
+                }));
+            });
+        }
+
+        function getSiteByCompany() {
+            var dataToSend = {
+                companyName: $('#ddlCompany option:selected').text() || ""
+            };
+            $.ajax({
+                type: 'POST',
+                url: 'SkilUberDoordashSalesReport.aspx/GetSiteByCompanyNameForDropdown',
+                data: JSON.stringify(dataToSend),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateSiteDropdown(data);
+                        }
+                        else {
+                            const dropdown = $('#ddlSite');
+                            dropdown.empty();
+                            dropdown.append($('<option>', {
+                                value: '',
+                                text: 'Select an option'
+                            }));
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateSiteDropdown(data) {
+            const dropdown = $('#ddlSite');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.SiteId,
+                    text: item.SiteName
+                }));
+            });
         }
     </script>
 </asp:Content>

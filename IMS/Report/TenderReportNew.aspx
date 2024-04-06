@@ -1,0 +1,319 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="TenderReportNew.aspx.cs" Inherits="IMS.Report.TenderReportNew" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
+    <script type="text/javascript">
+        function validateDecimal(input) {
+            // Replace any non-digit characters with an empty string
+            input.value = input.value.replace(/[^0-9.]/g, '');
+
+            // Split the value by decimal point
+            let parts = input.value.split('.');
+
+            // Check if there are more than one decimal points
+            if (parts.length > 2) {
+                input.value = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            // Check if the number has more than two decimal places
+            if (parts.length === 2 && parts[1].length > 2) {
+                input.value = parts[0] + '.' + parts[1].slice(0, 2);
+            }
+        }
+    </script>
+    <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
+        src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
+    <div class="content-wrapper">
+        <ol class="breadcrumb">
+            <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
+            <li class="active">Consolidate Sale</li>
+        </ol>
+        <div class="row" id="form" runat="server">
+            <div class="col-md-12">
+                <div class="box box-primary">
+                    <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
+                        <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
+                            <ItemTemplate>
+                                <table class="table">
+                                    <tr>
+                                        <td colspan="2">
+                                            <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <%--<asp:Image ID="imgCashReceived" runat="server" ImageUrl="~/images/m.jpg"></asp:Image>--%>
+                                                <asp:Label ID="lblSaleLink" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </ItemTemplate>
+                        </asp:DataList>
+                    </asp:Panel>
+                    <!-- /.box-header -->
+                    <div class="box-body">
+                        <div class="col-md-12">
+                            <div class="col-md-1">NOTE:</div>
+                            <div class="col-md-3">Enter Negative Entry in Negative</div>
+                            <div class="col-md-3">Enter Positive Entry in Positive</div>
+                        </div>
+                        <div class="col-md-12">
+                            <br />
+                            <asp:Panel ID="pCS" runat="server" class="form-control" Style="height: 450px;">
+                                <div class="col-md-5">
+                                    <div class="col-md-12">
+                                        <asp:Label ID="Label1" runat="server" Text="PDI Sales Report"></asp:Label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <asp:Label ID="Label2" runat="server" Text="Sales Doc Id : "></asp:Label>
+                                        <asp:TextBox ID="txtDocNo" runat="server" class="form-control"></asp:TextBox>
+                                    </div>
+                                    <div class="col-md-6" style="pointer-events: none">
+                                        <asp:Label ID="lblDate" runat="server" Text="Date : "></asp:Label>
+                                        <div class="input-group date">
+                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                            <asp:TextBox ID="txtDate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i><b>Total Pos Dept Sales</b></i></span>
+                                            <asp:TextBox ID="txtTotalPosSale" runat="server" class="form-control ttl2"
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtTotalPosSale_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Taxes</i></span>
+                                            <asp:TextBox ID="txttaxes" runat="server" class="form-control ttl "
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txttaxes_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Services</i></span>
+                                            <asp:TextBox ID="txtServices" runat="server" class="form-control ttl"
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtServices_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Lottery Winners</i></span>
+                                            <asp:TextBox ID="txtlottrywinners" runat="server" class="form-control ttl"
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtlottrywinners_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Fuel Sale</i></span>
+                                            <asp:TextBox ID="txtfuelsale" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtfuelsale_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Credit/Debit Cards</i></span>
+                                            <asp:TextBox ID="txtcreditdebitcards" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtcreditdebitcards_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>AM Cash</i></span>
+                                            <asp:TextBox ID="txtamcash" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtamcash_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group">
+                                            <span class="input-group-addon"><i>Day Difference</i></span>
+                                            <asp:TextBox ID="txtdaydiff" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" ReadOnly="true"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-7">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <table class="table">
+                                                <tr>
+                                                    <th style="width: 200px; background-color: #DEB886;">Settlement Advise
+                                                    </th>
+                                                    <th style="width: 100px; text-align: right; background-color: #DEB886;"></th>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Customer Invoice</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtCustomerInvoice" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtCustomerInvoice_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Fuel Sale</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtTfuelSale" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtTfuelSale_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Card Reimbursements</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtcardreimbt" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtcardreimbt_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Other Credit</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtOtherCredit" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtOtherCredit_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Fair Share</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtfairshare" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtfairshare_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Other Debit</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtotherdebit" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtotherdebit_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Settlement Credit/Debit</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtSettlementCreditDebit" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtSettlementCreditDebit_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Final Settlement</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtfinalSettlement" class="form-control ttltender" runat="server" Text="0"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <table class="table">
+                                                <tr>
+                                                    <th style="width: 200px; background-color: #DEB886;">Difference
+                                                    </th>
+                                                    <th style="width: 100px; text-align: right; background-color: #DEB886;"></th>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Sales Difference</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtsalediff" class="form-control ttltender" runat="server" Text="0" ReadOnly="true"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Fuel Sale Difference</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtFuelSaleDiff" class="form-control ttltender" runat="server" Text="0" ReadOnly="true"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Card Differene</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtCardDifference" class="form-control ttltender" runat="server" Text="0" ReadOnly="true"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Difference In Settlement</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtDiffInSettlement" class="form-control ttltender" runat="server" Text="0" ReadOnly="true"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="clearfix">&nbsp;</div>
+                                <div class="col-md-12">
+
+                                    <div class="col-md-4">
+                                        <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
+                                    </div>
+                                    <div class="col-md-4">
+                                    <asp:Button ID="btnUpload" runat="server" Text="Upload" OnClick="btnUpload_Click"></asp:Button>
+                                </div>
+                                </div>
+                                
+
+                                <div class="col-md-12">
+                                    <div class="box-body table-responsive no-padding">
+                                        <asp:GridView ID="gvUpload" runat="server" AutoGenerateColumns="false" class="table table-hover">
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="SNo.">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="File Name">
+                                                    <ItemTemplate>
+                                                        <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
+                                                        <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField>
+                                                    <ItemTemplate>
+                                                        <asp:LinkButton ID="lnkRemove" runat="server"
+                                                            OnClientClick="return confirm('Do you want to delete?')"
+                                                            Text="Delete" OnClick="DeleteCustomer" CommandName='<%# Eval("SaleLink")%>'></asp:LinkButton>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
+
+                                </div>
+
+                            </asp:Panel>
+                            <div class="col-md-12">
+                                <div class="col-md-6">
+                                    <div id="dvApp" runat="server">
+                                        <div>
+                                            <asp:Label ID="lblInit" runat="server" Text="Comment"></asp:Label>
+                                            <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine"
+                                                Style="width: 450px"></asp:TextBox>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="clearfix"></div>
+                                <br />
+                            </div>
+                            <div class="clearfix"></div>
+                            <div class="col-md-4" style="margin-left: 1%; display:none;">
+                                <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary" OnClick="btnSubmit_Click" Text="Submit"></asp:Button>
+                            </div>
+                            <div class="col-md-4" style="display:none;">
+                                <asp:Label ID="lblMsg" runat="server"></asp:Label>
+                            </div>
+                            <div class="clearfix"></div>
+                            <br />
+                        </div>
+                        <br />
+                        <br />
+                        <div class="clearfix">&nbsp;</div>                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+        $(function () {
+            //Date picker
+            $('#txtDate').datepicker({
+                autoclose: true,
+                format: 'dd-M-yyyy'
+            });
+        });
+    </script>
+    <asp:HiddenField ID="hdnTenderId" runat="server" Value="0" />
+</asp:Content>
+

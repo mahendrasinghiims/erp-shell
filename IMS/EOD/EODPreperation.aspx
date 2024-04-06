@@ -71,7 +71,7 @@
                             <div class="box box-success">
                                 <div class="box-header with-border" style="color: #00A65A">
                                     <h3 class="box-title">
-                                        <b>EOD Reconciliation/Item level Sales/price Override Report/CarWash</b></h3>
+                                        <b>PDI Sales report/PDI Merchandise Sales Report/price Override Report/CarWash</b></h3>
                                     &nbsp;&nbsp;<asp:CheckBox ID="cbNoSaleEOD" runat="server" Text=" No Sale"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvSale" runat="server" AutoGenerateColumns="false" ShowFooter="true"
@@ -89,8 +89,8 @@
                                             </ItemTemplate>
                                             <FooterTemplate>
                                                 <asp:DropDownList ID="ddlSale" runat="server" CssClass="form-control">
-                                                    <asp:ListItem Text="EOD Reconciliation" Value="Reconciliation"></asp:ListItem>
-                                                    <asp:ListItem Text="Item level Sales" Value="Item level Sales"></asp:ListItem>
+                                                    <asp:ListItem Text="PDI Sales Report" Value="Reconciliation"></asp:ListItem>
+                                                    <asp:ListItem Text="PDI Merchandise Sales Report" Value="PDI Merchandise Sales Report"></asp:ListItem>
                                                     <asp:ListItem Text="price Override Report" Value="price Override Report"></asp:ListItem>
                                                     <asp:ListItem Text="Pay In Pay Out" Value="Pay In Pay Out"></asp:ListItem>
                                                     <asp:ListItem Text="CarWash" Value="CarWash"></asp:ListItem>
@@ -212,8 +212,8 @@
                                             </ItemTemplate>
                                             <FooterTemplate>
                                                 <asp:DropDownList ID="ddlFSale" runat="server" CssClass="form-control">
-                                                    <asp:ListItem Text="Fuel Sale" Value="Fuel Sale"></asp:ListItem>
-                                                    <asp:ListItem Text="Tank Variance" Value="Tank Variance"></asp:ListItem>
+                                                    <asp:ListItem Text="Fuel Sale/Tank Variance" Value="Fuel Sale"></asp:ListItem>
+                                                    <%--<asp:ListItem Text="Tank Variance" Value="Tank Variance"></asp:ListItem>--%>
                                                     <asp:ListItem Text="Delivery" Value="Delivery"></asp:ListItem>
                                                     <asp:ListItem Text="Wet Stock" Value="Wet Stock"></asp:ListItem>
                                                 </asp:DropDownList>
@@ -248,7 +248,7 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" id="divcbTSale" runat="server">
                             <div class="box box-warning">
                                 <div class="box-header with-border" style="color: #F39C12">
                                     <h3 class="box-title">
@@ -362,7 +362,7 @@
 
 
 
-                        <div class="col-md-12">
+                        <div class="col-md-12" id="divcbMilkSale" runat="server">
                             <div class="box box-success">
                                 <div class="box-header with-border" style="color: #00A65A">
                                     <h3 class="box-title">
@@ -415,7 +415,7 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" id="divcbWWF" runat="server">
                             <div class="box box-danger">
                                 <div class="box-header with-border" style="color: #DD4B39">
                                     <h3 class="box-title">
@@ -468,7 +468,7 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" id="divcbGCard" runat="server">
                             <div class="box box-warning">
                                 <div class="box-header with-border" style="color: #F39C12">
                                     <h3 class="box-title">
@@ -521,7 +521,7 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" id="divcbPCard" runat="server">
                             <div class="box box-primary">
                                 <div class="box-header with-border" style="color: #3C8DBC">
                                     <h3 class="box-title">
@@ -898,7 +898,7 @@
                             </div>
                             <div class="col-md-3">
                                
-                                <asp:TextBox ID="txtGeneralComment" runat="server" Width="300px" Height="30px"></asp:TextBox>
+                                <asp:TextBox ID="txtGeneralComment" runat="server" Width="600px" Height="50px" TextMode="MultiLine"></asp:TextBox>
                             </div>
                         </div>
                         <div class="col-md-12">

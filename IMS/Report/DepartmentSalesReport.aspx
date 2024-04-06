@@ -100,6 +100,15 @@
                                 <div class="row mb-3">
                                     <br />
                                     <div class="row mb-3 col-sm-3">
+                                        <label for="Company" title="Company" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Company</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlCompany">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 col-sm-3">
                                         <label for="Site" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
                                             <select class="form-control" id="ddlSite" onchange="bindTable()"></select>
@@ -315,8 +324,12 @@
 
         $(document).ready(function () {
             reset();
+            getCompantList();
             showHideTables();
             toggle_Report();
+        });
+        $('#ddlCompany').change(function () {
+            getSiteByCompany();            
         });
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
@@ -446,17 +459,24 @@
                                             '<td>' + item.SiteName + '</td>' +
                                             '<td>' + item.SaleDocDate + '</td>' +
 
-                                            '<td class="tableAmount ">' + parseFloat(item.CStoreSale).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.TobaccoSale).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.OnlineLottoSale).toFixed(2) + '</td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.CStoreSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '&tid=' + item.ID + '" target="_blank">' + item.CStoreSale + '</a></td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.TobaccoSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/Tobacco.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.TobaccoSale).toFixed(2) + '</a></td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.OnlineLottoSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/Lotto.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.OnlineLottoSale).toFixed(2) + '</a></td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.ScratchandWin).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.MilkSale).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.WWFSale).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.PhoneCardSale).toFixed(2) + '</td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.MilkSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/Milk.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.MilkSale).toFixed(2) + '</a></td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.WWFSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/Other.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.WWFSale).toFixed(2) + '</a></td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.PhoneCardSale).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/PhoneCardSale.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.PhoneCardSale).toFixed(2) + '</a></td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.GiftCardSale).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.ActivationFee).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.OtherSale).toFixed(2) + '</td>' +
-                                            '<td class="tableAmount ">' + parseFloat(item.CigaretteSales).toFixed(2) + '</td>' +
+                                            //'<td class="tableAmount ">' + parseFloat(item.CigaretteSales).toFixed(2) + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/eCigaretteSale.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '" target="_blank">' + parseFloat(item.CigaretteSales).toFixed(2) + '</a></td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.TotalOfCategoriesSale).toFixed(2) + '</td>' +
                                             '<td class="tableAmount ">' + parseFloat(item.DifferenceOfCategory).toFixed(2) + '</td>' +
                                             '</tr>';
@@ -571,6 +591,92 @@
                 tblElectronicSettlementMonthlyReport.hide();
                 tblElectronicSettlementDailyReport.show();
             }
+        }
+        function getCompantList() {
+            $.ajax({
+                type: 'POST',
+                url: 'DepartmentSalesReport.aspx/GetCompanyForDropdown',
+                data: {},
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateCompanyDropdown(data);
+                        }
+                        else {
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateCompanyDropdown(data) {
+            const dropdown = $('#ddlCompany');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.PayrollCompanyId,
+                    text: item.PayrollCompanyName
+                }));
+            });
+        }
+
+        function getSiteByCompany() {
+            var dataToSend = {
+                companyName: $('#ddlCompany option:selected').text() || ""
+            };
+            $.ajax({
+                type: 'POST',
+                url: 'DepartmentSalesReport.aspx/GetSiteByCompanyNameForDropdown',
+                data: JSON.stringify(dataToSend),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateSiteDropdown(data);
+                        }
+                        else {
+                            const dropdown = $('#ddlSite');
+                            dropdown.empty();
+                            dropdown.append($('<option>', {
+                                value: '',
+                                text: 'Select an option'
+                            }));
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateSiteDropdown(data) {
+            const dropdown = $('#ddlSite');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.SiteId,
+                    text: item.SiteName
+                }));
+            });
         }
     </script>
 </asp:Content>

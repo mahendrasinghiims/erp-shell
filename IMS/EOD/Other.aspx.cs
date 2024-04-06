@@ -175,7 +175,11 @@ namespace IMS.EOD
         {
             string saleType = "WWF";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         void gvbind()

@@ -86,7 +86,7 @@
                                 <div class="col-sm-4">
                                     <div class="input-group">
                                         <span class="input-group-addon">Employee Name</span>
-                                        <asp:DropDownList ID="ddlEmpName" runat="server" class="select2 form-control custom-select">
+                                        <asp:DropDownList ID="ddlEmpName" runat="server" class="select2 form-control">
                                         </asp:DropDownList>
                                     </div>
                                 </div>

@@ -22,29 +22,38 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                if (Session["DEODt"] != null)
+                if (Request.QueryString["dt"] != null)
                 {
-                    txtEntryDate.Text = Convert.ToDateTime(Session["DEODt"]).ToString("yyyy-MM-dd");
+                    txtEntryDate.Text = Request.QueryString["dt"];
+                    FillUberSaleList();
+                    btnSubmit.Visible = false;
                 }
                 else
                 {
-                    txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                    if (Session["DEODt"] != null)
+                    {
+                        txtEntryDate.Text = Convert.ToDateTime(Session["DEODt"]).ToString("yyyy-MM-dd");
+                    }
+                    else
+                    {
+                        txtEntryDate.Text = System.DateTime.Now.ToString("yyyy-MM-dd");
+                    }
+                    FillUberSaleList();
                 }
-                FillUberSaleList();
                 BindEODfile();
             }
         }
         public void BindEODfile()
         {
             string SurveyShift = "EOD Reconciliation";
-            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SurveyShift, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SurveyShift, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
 
             string saleType = "Bulloach";
-            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
             string SkipSale = "SkipSale";
-            List<EODFileModel> result3 = new SalesDocProvider().GetEodFileLinksByDate(SkipSale, Convert.ToDateTime(Session["DEODt"].ToString()), Session["SId"].ToString());
+            List<EODFileModel> result3 = new SalesDocProvider().GetEodFileLinksByDate(SkipSale, Convert.ToDateTime(txtEntryDate.Text), Session["SId"].ToString());
 
             List<EODFileModel> combinedResult = result1.Concat(result2).Concat(result3).ToList();
 
@@ -54,7 +63,7 @@ namespace IMS.EOD
         private void FillUberSaleList()
         {
             sql = "";
-            sql = "EXEC [dbo].[usp_getUberSaleList] '" + Session["SId"].ToString() + "','" + Session["DEODt"].ToString() + "'";
+            sql = "EXEC [dbo].[usp_getUberSaleList] '" + Session["SId"].ToString() + "','" + Convert.ToDateTime(txtEntryDate.Text).ToString("yyyy-MM-dd") + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {

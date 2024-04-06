@@ -71,5 +71,21 @@ namespace IMSCommon
         public string CompId { get; set; }
         public string SiteId { get; set; }
         public decimal SSVRConsolidateFileId { get; set; }
+        public decimal ScratchWin { get; set; }
+        public decimal ECigaretteSale { get; set; }
+
+        public decimal CustomerInvoice { get; set; }
+        public decimal TFuelSale { get; set; }
+        public decimal TotalOfCategoriesSale { get; set; }
+        public decimal CardReimbursement { get; set; }
+        public decimal OtherCredit { get; set; }
+        public decimal FairShare { get; set; }
+        public decimal OtherDebit { get; set; }
+        public decimal SettlementDebitCredit { get; set; }
+        public decimal FInalSettlement { get; set; }
+        public decimal SalesDifference { get; set; }
+        public decimal FuelSaleDifference { get; set; }
+        public decimal CardDifference { get; set; }
+        public decimal DifferenceInSettlement { get; set; }
     }
 }

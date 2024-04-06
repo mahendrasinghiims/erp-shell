@@ -69,6 +69,11 @@ namespace IMS.EOD
                         lblMsg.Text = "";
                         if (Session["DEODt"] != null)
                             txtDate.Text = Session["DEODt"].ToString();
+                        else if(Request.QueryString["dt"]!=null && Request.QueryString["sid"] != null)
+                        {
+                            txtDate.Text = Request.QueryString["dt"].ToLower();
+                            btnSubmit.Visible = false;
+                        }
                         else
                             txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
                         BindEODfile();
@@ -237,7 +242,12 @@ namespace IMS.EOD
         {
             string saleType = "Tobacco";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         public void BindUploadedEODfile()

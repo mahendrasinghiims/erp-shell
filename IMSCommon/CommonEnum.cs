@@ -35,6 +35,23 @@ namespace IMSCommon
         GSTDailyReport = 22,
         GiftPhoneCardMonthlyReport = 23,
         GiftPhoneCardDailyReport = 24,
+        EmpPayMonthlyReport = 37,
+        EmpPayDailyReport = 38,
+        CashReceivedDailyReport = 39,
+        CashReceivedMonthlyReport = 40,
+        SmokeMarginDailyReport = 41,
+        SmokeMarginMonthlyReport = 42,
+        InventoryMonthlyReport = 43,
+        InventoryYearlyReport = 44,
+        InventoryDailyReport = 45,
+        USDDailyReport = 46,
+        USDMonthlyReport = 47,
+        LoanAccountDailyReport = 48,
+        LoanAccountMonthlyReport = 49,
+        GSTPayableMonthlyReport = 99,
+        GSTPayableQuaterlyReport = 98,
+        TenderDailyReport = 101,
+        TenderMonthlyReport = 102,        
     }
     public enum SkipUberDoordashReportTypeEnum
     {

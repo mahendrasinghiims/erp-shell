@@ -42,6 +42,12 @@ namespace IMS.Report
                 _ItemCategoryId = 1;
             if (rbMilk.Checked)
                 _ItemCategoryId = 3;
+            if (rbLotto.Checked)
+                _ItemCategoryId = 2;
+            if (rbTobacco.Checked)
+                _ItemCategoryId = 4;
+            if (rbOther.Checked)
+                _ItemCategoryId = 5;
             List<PhysicalInventoryModel> result = new PhysicalInventoryProvider().GetEODReport(_StartDate, _EndDate, _ItemCategoryId, _SiteId);
             gvDetails.DataSource = result;
             gvDetails.DataBind();
@@ -402,7 +408,16 @@ namespace IMS.Report
             if (txtReceiptDate.Text.Trim() != "")
             {
                 string strCat = "";
-                if (rbFuel.Checked) strCat = "Fuel"; if (rbMilk.Checked) strCat = "Milk"; if (rbLotto.Checked) strCat = "Lotto"; if (rbTobacco.Checked) strCat = "Tobacco"; if (rbOther.Checked) strCat = "Other";
+                if (rbFuel.Checked) 
+                    strCat = "Fuel"; 
+                if (rbMilk.Checked) 
+                    strCat = "Milk"; 
+                if (rbLotto.Checked) 
+                    strCat = "Lotto"; 
+                if (rbTobacco.Checked) 
+                    strCat = "Tobacco"; 
+                if (rbOther.Checked) 
+                    strCat = "Other";
                 lblMonth.Text = "EOD Date : " + txtReceiptDate.Text;
                 lblSite.Text = "Site : " + ddlSite.SelectedItem.Text;
                 lblCategory.Text = "Category : " + strCat;

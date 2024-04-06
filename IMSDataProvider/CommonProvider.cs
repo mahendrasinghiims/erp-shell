@@ -193,7 +193,7 @@ namespace IMSDataProvider
                             SurveyShift = cc.SurveyShift,
                             OurPrice = cc.OurFuelPrice ?? 0M,
                             CompatitorPrice = cc.CompetitorPrice ?? 0M,
-                            SaleType=cc.SaleType,
+                            SaleType = cc.SaleType,
 
                         }).ToList();
                     return result;
@@ -577,6 +577,73 @@ namespace IMSDataProvider
             catch (Exception)
             {
                 return new List<CommonModel>();
+            }
+        }
+        public List<CommonModel> GetEmployeesClockIn()
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                try
+                {
+                    List<CommonModel> lstEmployee = db.sp_GetEmployee()
+                                .Select(cc => new CommonModel
+                                {
+                                    EmpId = cc.EmpId,
+                                    EmpName = cc.EmpName
+                                }).ToList();
+                    return lstEmployee;
+                }
+                catch (Exception ex)
+                {
+                    return new List<CommonModel>();
+                }
+            }
+        }
+
+        #region [Get Payroll Company]
+        /// <summary>
+        /// Common Provider - Get Payroll Company
+        /// </summary>
+        /// <returns></returns>
+        public List<CommonModel> GetPayrollCompany()
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<CommonModel> result = db.tbl_PayrollCompany.Select(cc => new CommonModel
+                    {
+                        PayrollCompanyId = cc.PayrollCompanyId,
+                        PayrollCompanyName = cc.PayrollCompanyName
+                    }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
+            }
+        }
+        #endregion
+
+        public CommonModel GetApproversId(string formName, string siteId)
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                try
+                {
+                    CommonModel lstApp = db.tbl_EmployeeApproval.Where(cc => cc.RequestedID == "1" &&
+                    cc.FORM_NAME == formName && cc.SiteId == siteId).Select(cc => new CommonModel
+                    {
+                        App1 = cc.APP1,
+                        App2 = cc.APP2
+                    }).FirstOrDefault();
+                    return lstApp;
+                }
+                catch (Exception ex)
+                {
+                    return new CommonModel();
+                }
             }
         }
     }

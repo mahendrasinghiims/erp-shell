@@ -59,40 +59,51 @@ namespace IMS.EOD
                     _RoleId = Session["mRoleID"].ToString();
                     if (Request.QueryString["VId"] == null)
                     {
-                        if (Session["mRoleID"].ToString().Trim() == "1") txtApp1.ReadOnly = false;
-                        //btnSubmit.Style["display"] = "inline-block";
-                        btnApproved.Style["display"] = "none";
-                        btnReturn.Style["display"] = "none";
-                        lblMsg.Text = "";
-                        if (Session["DEODt"] != null)
-                            datepicker.Text = Session["DEODt"].ToString(); //DateTime.Now.ToString("dd-MMM-yyyy");
-                        else
-                            datepicker.Text = DateTime.Now.ToString("dd-MMM-yyyy");
-                        if (!string.IsNullOrWhiteSpace(datepicker.Text))
+                        if (Request.QueryString["dt"] != null && Request.QueryString["sid"] != null)
                         {
-                            BindEODfile();
-                        }
-
-                        if (Session["mDesig"].ToString().Trim() == "1")
-                        {
-                            //Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [DEO]='" + Session["EId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
+                            datepicker.Text = Request.QueryString["dt"].ToString();
                             Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
-                            ddlSite.SelectedValue = Session["SId"].ToString();
-                        }
-                        else
-                        {
-                            Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
-                        }
-                        if (!_flag)
-                        {
                             gvbind();
+                            gvbindBylink(Request.QueryString["sid"].ToString());
+                            DisableEnable();
                         }
-                        DataTable srch = Query.ShowResult.FetchDataTable("SELECT * from [tbl_EODlink] WHERE [SaleType]='Fuel' AND [InitDate]='" + datepicker.Text + "'");//='" + Request.QueryString["VId"].ToString() + "'");
-                        if (srch != null)
+                        else
                         {
-                            gvUpload.DataSource = srch;
-                            gvUpload.DataBind();
-                            srch.Dispose(); srch.Clear(); srch = null;
+                            if (Session["mRoleID"].ToString().Trim() == "1") txtApp1.ReadOnly = false;
+                            //btnSubmit.Style["display"] = "inline-block";
+                            btnApproved.Style["display"] = "none";
+                            btnReturn.Style["display"] = "none";
+                            lblMsg.Text = "";
+                            if (Session["DEODt"] != null)
+                                datepicker.Text = Session["DEODt"].ToString(); //DateTime.Now.ToString("dd-MMM-yyyy");
+                            else
+                                datepicker.Text = DateTime.Now.ToString("dd-MMM-yyyy");
+                            if (!string.IsNullOrWhiteSpace(datepicker.Text))
+                            {
+                                BindEODfile();
+                            }
+
+                            if (Session["mDesig"].ToString().Trim() == "1")
+                            {
+                                //Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [DEO]='" + Session["EId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
+                                Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                                ddlSite.SelectedValue = Session["SId"].ToString();
+                            }
+                            else
+                            {
+                                Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                            }
+                            if (!_flag)
+                            {
+                                gvbind();
+                            }
+                            DataTable srch = Query.ShowResult.FetchDataTable("SELECT * from [tbl_EODlink] WHERE [SaleType]='Fuel' AND [InitDate]='" + datepicker.Text + "'");//='" + Request.QueryString["VId"].ToString() + "'");
+                            if (srch != null)
+                            {
+                                gvUpload.DataSource = srch;
+                                gvUpload.DataBind();
+                                srch.Dispose(); srch.Clear(); srch = null;
+                            }
                         }
                     }
                     else
@@ -336,7 +347,54 @@ namespace IMS.EOD
             txtDocNo.Text = new SalesDocProvider().GenerateVoucherNoByItemCategory
                         (Session["VId"].ToString(), Session["SId"].ToString(), ItemCategoryEnum.Fuel);
         }
+        private void gvbindBylink(string sid)
+        {
+            var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(datepicker.Text, ItemCategoryEnum.Fuel, sid);
+            Pk_SalesDocId = voucherRecord.SalesDocId;
+            //_SiteId = voucherRecord.SiteId;
+            //ddlSite.SelectedValue = _SiteId;
+            gvFuel.DataSource = voucherRecord.SalesDocVoucherItemList;
+            gvFuel.DataBind();
+            txtApp1.Text = voucherRecord.App1Comment;
+            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + datepicker.Text + "','" + sid + "'");
+            if (voucherRecord.SalesDocVoucherItemList.Count > 0)
+            {
+                TextBox txtFVolume = (TextBox)gvFuel.FooterRow.FindControl("lblFVolume");
 
+                TextBox txtFValueSold = (TextBox)gvFuel.FooterRow.FindControl("lblFValueSold");
+                foreach (GridViewRow rw in gvFuel.Rows)
+                {
+                    TextBox txtVolume = (TextBox)rw.FindControl("txtVolume");
+                    TextBox txtValueSold = (TextBox)rw.FindControl("txtValueSold");
+                    txtFVolume.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.Quantity).ToString();
+                    txtFValueSold.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount).ToString();
+                    if (Session["mRoleID"].ToString() != "8")
+                    {
+                        if (dtCon.Rows[0][0].ToString() != "0")
+                        {
+                            ((TextBox)rw.FindControl("txtValueSold")).Enabled = false;
+                            ((TextBox)rw.FindControl("txtVolume")).Enabled = false;
+                            ((TextBox)rw.FindControl("txtAdjustmentQty")).Enabled = false;
+                        }
+                    }
+                }
+            }
+            if (voucherRecord.SalesDocVoucherDetailModelList.Count > 0)
+            {
+                _flag = true;
+                txtDocNo.Text = voucherRecord.SaleDocNo;
+                btnSubmit.Style["display"] = "none";
+                btnUpdate.Style["display"] = "inline-block";
+            }
+            else
+            {
+                _flag = false;
+                btnSubmit.Style["display"] = "inline-block";
+                btnUpdate.Style["display"] = "none";
+            }
+            txtDocNo.Text = new SalesDocProvider().GenerateVoucherNoByItemCategory
+                        (Session["VId"].ToString(), sid, ItemCategoryEnum.Fuel);
+        }
         #region [Save Button Click Event]
         /// <summary>
         /// Save Button Click Event
@@ -488,7 +546,12 @@ namespace IMS.EOD
         {
             string saleType = "Fuel";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(datepicker.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+            
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(datepicker.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         public void BindUploadedEODfile()

@@ -80,7 +80,11 @@ namespace IMSDataProvider
                     tbl_PhysicalInventory tbl_PhysicalInventory = new tbl_PhysicalInventory();
                     Tbl_PhysicalInventoryDetail Tbl_PhysicalInventoryDetail = new Tbl_PhysicalInventoryDetail();
                     // Getting All Items List
-                    var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown((int)itemCategory);
+                    var itemList = new List<ItemModel>();
+                    if (Convert.ToInt32(itemCategory) == 1)
+                        itemList = new ProductItemProvider().GetFuelItemManagedForDropdown((int)itemCategory);
+                    else
+                        itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown((int)itemCategory);
                     itemInventoryList = db.Tbl_ItemInventory.Where(ii => ii.SiteId == SiteId).ToList();
                     // Getting If Any Existing Voucher Is Saved
                     salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => cc.StrSaleDocDate == voucherDt && cc.ItemCategoryID == (int)itemCategory && cc.SiteId == SiteId).ToList()
@@ -160,7 +164,7 @@ namespace IMSDataProvider
                                 itemModel.BalanceStockAmount = 0;
                                 itemModel.SoldQtyAmt = 0;
                                 itemModel.ExpiredQty = vchrDtl.ExpiredQty;
-                                
+
                             }
                         }
                         int Itemcat = ((int)itemCategory);
@@ -339,7 +343,7 @@ namespace IMSDataProvider
                 {
                     Tbl_SalesDocVoucher tbl_SalesDocVoucher = new Tbl_SalesDocVoucher();
                     Tbl_SalesDocVoucherDetail tbl_SalesDocVoucherDetail = new Tbl_SalesDocVoucherDetail();
-                    int categoryId=(int)categoryTypeEnum;
+                    int categoryId = (int)categoryTypeEnum;
                     Tbl_SalesDocVoucher tbl_SalesDocVoucherNew = new Tbl_SalesDocVoucher();
                     tbl_SalesDocVoucherNew = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == salesDocVoucherModel.SiteId && cc.SaleDocDate == salesDocVoucherModel.SaleDocDate && cc.ItemCategoryID == categoryId).FirstOrDefault();
                     if (tbl_SalesDocVoucherNew != null)
@@ -668,6 +672,22 @@ namespace IMSDataProvider
                 //}
 
                 return 1;
+            }
+        }
+        public List<EODFileModel> GetEodFileLinksByDateSurveyShift(string saleType, DateTime dt, string SiteId)
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                DateTime date = dt.Date;
+                List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.SurveyShift == saleType && cc.SiteId == SiteId &&
+                EntityFunctions.TruncateTime(cc.InitDate) == EntityFunctions.TruncateTime(date))
+                    .Select(cc => new EODFileModel
+                    {
+                        SaleLink = cc.SaleLink,
+                        PhysicalName = cc.PhysicalName,
+                        EODFileId = cc.EODFileID,
+                    }).ToList();
+                return result;
             }
         }
     }

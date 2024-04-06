@@ -16,7 +16,43 @@ namespace IMS.Report
         {
             report = new AllReportProvider();
         }
+        #region [Web Method - Get Payroll Companies For Dropdown]
+        /// <summary>
+        /// Get Company For Dropdown
+        /// </summary>
+        /// <param name="isMonthly"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="companyName"></param>
+        /// <param name="year"></param>
+        /// <param name="month"></param>
+        /// <returns></returns>
+        [WebMethod]
+        public static string GetCompanyForDropdown()
+        {
+            List<PayrollCompanyModel> result = report.GetCompanyForDropdown();
+            JavaScriptSerializer serializer = new JavaScriptSerializer();
+            string jsonData = serializer.Serialize(result);
+            HttpContext.Current.Response.ContentType = "application/json";
+            return jsonData;
+        }
+        #endregion
 
+        #region [Get Site By CompanyId For Dropdown]
+        /// <summary>
+        /// Get Site By CompanyId For Dropdown
+        /// </summary>
+        /// <param name="companyName"></param>
+        /// <returns></returns>
+        [WebMethod]
+        public static string GetSiteByCompanyNameForDropdown(int companyName)
+        {
+            List<SiteCommonModel> result = report.GetSiteByCompanyId(companyName);
+            JavaScriptSerializer serializer = new JavaScriptSerializer();
+            string jsonData = serializer.Serialize(result);
+            HttpContext.Current.Response.ContentType = "application/json";
+            return jsonData;
+        }
+        #endregion
 
         [WebMethod]
         public static string GetCStoreSaleReport(string isMonthly, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)

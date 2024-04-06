@@ -63,7 +63,7 @@ namespace IMS.Master
             }
             txtUserId.Text = "";
             //ddlVendorId.SelectedIndex = 0; ddlSiteId.SelectedIndex = 0; 
-            ddlEmpName.SelectedIndex = 0;
+            //ddlEmpName.SelectedIndex = 0;
             btnAdd.Style["display"] = "inline-block";
             btnUpdate.Style["display"] = "none";
             btnDel.Style["display"] = "none";

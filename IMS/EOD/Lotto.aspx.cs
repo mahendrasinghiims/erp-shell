@@ -79,6 +79,11 @@ namespace IMS.EOD
                             lblMsg.Text = "";
                             if (Session["DEODt"] != null)
                                 txtDate.Text = Session["DEODt"].ToString();
+                            else if (Request.QueryString["dt"] != null && Request.QueryString["sid"] != null)
+                            {
+                                txtDate.Text = Request.QueryString["dt"].ToLower();
+                                btnSubmit.Visible = false;
+                            }
                             else
                                 txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
 

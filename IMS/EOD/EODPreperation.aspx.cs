@@ -28,6 +28,7 @@ namespace IMS.EOD
                         Session["FileGroupnumber"] = null;
                         Session["FileGroup"] = null;
                         DisableEnable();
+                        Disablediv();
                     }
                     else
                     {
@@ -143,27 +144,27 @@ namespace IMS.EOD
                                     {
                                         if (ddlSale.SelectedValue == "Reconciliation")
                                         {
-                                            file = txtDate.Text.Trim() + "_EOD_Reconciliation" + Path.GetExtension(fileName);// DateTime.Now.ToString("dd-MMM-yyyy")
-                                            _shift = "EOD Reconciliation";
+                                            file = Session["Sid"] + "/"+txtDate.Text.Trim() + "_PDI_Sales_Report" + Path.GetExtension(fileName);// DateTime.Now.ToString("dd-MMM-yyyy")
+                                            _shift = "PDI Sales Report";
                                         }
-                                        else if (ddlSale.SelectedValue == "Item level Sales")
+                                        else if (ddlSale.SelectedValue == "PDI Merchandise Sales Report")
                                         {
-                                            file = txtDate.Text.Trim() + "_Item_Level_Sales" + Path.GetExtension(fileName);
-                                            _shift = "Item Level Sale";
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_PDI_Merchandise_Sales_Report" + Path.GetExtension(fileName);
+                                            _shift = "PDI Merchandise Sales Report";
                                         }
                                         else if (ddlSale.SelectedValue == "price Override Report")
                                         {
-                                            file = txtDate.Text.Trim() + "_Price_Override_Report" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Price_Override_Report" + Path.GetExtension(fileName);
                                             _shift = "Price Override Report";
                                         }
                                         else if (ddlSale.SelectedValue == "Pay In Pay Out")
                                         {
-                                            file = txtDate.Text.Trim() + "_Pay_In_Pay_Out" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Pay_In_Pay_Out" + Path.GetExtension(fileName);
                                             _shift = "Pay In Pay Out";
                                         }
                                         else if (ddlSale.SelectedValue == "CarWash")
                                         {
-                                            file = txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
                                             _shift = "CarWash";
                                         }
                                     }
@@ -172,27 +173,27 @@ namespace IMS.EOD
                                         //file = txtDate.Text.Trim() + "_EOD_Reconsolidation" + (srchdt.Rows.Count + 1) + Path.GetExtension(fileName);
                                         if (ddlSale.SelectedValue == "Reconciliation")
                                         {
-                                            file = txtDate.Text.ToString() + "_EOD_Reconciliation" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
-                                            _shift = "EOD Reconciliation";
+                                            file = Session["Sid"] + "/" + txtDate.Text.ToString() + "_EOD_Reconciliation" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            _shift = "PDI Sales Report";
                                         }
-                                        else if (ddlSale.SelectedValue == "Item level Sales")
+                                        else if (ddlSale.SelectedValue == "PDI Merchandise Sales Report")
                                         {
-                                            file = txtDate.Text.Trim() + "_Item_Level_Sales" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
-                                            _shift = "Item Level Sale";
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_PDI_Merchandise_Sales_Report" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            _shift = "PDI Merchandise Sales Report";
                                         }
                                         else if (ddlSale.SelectedValue == "price Override Report")
                                         {
-                                            file = txtDate.Text.Trim() + "_Price_Override_Report" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Price_Override_Report" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                             _shift = "Price Override Report";
                                         }
                                         else if (ddlSale.SelectedValue == "Pay In Pay Out")
                                         {
-                                            file = txtDate.Text.Trim() + "_Pay_In_Pay_Out" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Pay_In_Pay_Out" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                             _shift = "Pay In Pay Out";
                                         }
                                         else if (ddlSale.SelectedValue == "CarWash")
                                         {
-                                            file = txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
                                             _shift = "CarWash";
                                         }
                                     }
@@ -256,11 +257,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Fuel_Survey" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Fuel_Survey" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Fuel_Survey" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Fuel_Survey" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -322,24 +323,24 @@ namespace IMS.EOD
                                     if (srchdt.Rows.Count == 0)
                                     {
                                         if (ddlFSale.SelectedValue == "Fuel Sale")
-                                            file = txtDate.Text.Trim() + "_Fuel_Sale" + Path.GetExtension(fileName);
-                                        else if (ddlFSale.SelectedValue == "Tank Variance")
-                                            file = txtDate.Text.Trim() + "_Tank_Variance" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Fuel_Sale" + Path.GetExtension(fileName);
+                                        //else if (ddlFSale.SelectedValue == "Tank Variance")
+                                        //    file = txtDate.Text.Trim() + "_Tank_Variance" + Path.GetExtension(fileName);
                                         else if (ddlFSale.SelectedValue == "Delivery")
-                                            file = txtDate.Text.Trim() + "_Delivery" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Delivery" + Path.GetExtension(fileName);
                                         if (ddlFSale.SelectedValue == "Wet Stock")
-                                            file = txtDate.Text.Trim() + "_Wet_Stock" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Wet_Stock" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
                                         if (ddlFSale.SelectedValue == "Fuel Sale")
-                                            file = txtDate.Text.Trim() + "_Fuel_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
-                                        else if (ddlFSale.SelectedValue == "Tank Variance")
-                                            file = txtDate.Text.Trim() + "_Tank_Variance" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Fuel_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        //else if (ddlFSale.SelectedValue == "Tank Variance")
+                                        //    file = txtDate.Text.Trim() + "_Tank_Variance" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         else if (ddlFSale.SelectedValue == "Delivery")
-                                            file = txtDate.Text.Trim() + "_Delivery" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Delivery" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         if (ddlFSale.SelectedValue == "Wet Stock")
-                                            file = txtDate.Text.Trim() + "_Wet_Stock" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Wet_Stock" + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -351,10 +352,10 @@ namespace IMS.EOD
                                 string fuelType = "Fuel";
                                 if (ddlFSale.SelectedValue == "Wet Stock") { fuelType = "WetStock"; }
                                 else if (ddlFSale.SelectedValue == "Delivery") { fuelType = "Delivery"; }
-                                else if (ddlFSale.SelectedValue == "Tank Variance") { fuelType = "Tank Variance"; }
+                                //else if (ddlFSale.SelectedValue == "Tank Variance") { fuelType = "Tank Variance"; }
                                 else { fuelType = "Fuel"; }
                                 Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate]) VALUES('" + fuelType + "','" + file + "','" + imgName + "','" + txtDesc.Text.Trim().Replace("'", "''") + "','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "')");
-                                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType] IN('Delivery','Fuel','WetStock','Tank Variance')");
+                                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType] IN('Delivery','Fuel','WetStock')");
                                 if (srch != null)
                                 {
                                     gvFuelSale.DataSource = srch;
@@ -404,11 +405,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Tobacco_Sale" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Tobacco_Sale" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Tobacco_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Tobacco_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -469,11 +470,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + (srchdt.Rows.Count + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_" + (ddlLSale.SelectedValue).Replace(" ", "_") + "_" + (srchdt.Rows.Count + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -533,11 +534,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Milk_Sale" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Milk_Sale" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Milk_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Milk_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -597,11 +598,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_WWF_Sale" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_WWF_Sale" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_WWF_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_WWF_Sale" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -661,11 +662,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Gift_Card" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Gift_Card" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Gift_Card" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Gift_Card" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -725,11 +726,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Phone_Card" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Phone_Card" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Phone_Card" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Phone_Card" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -789,11 +790,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_MISC" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_MISC" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_MISC" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_MISC" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -881,32 +882,32 @@ namespace IMS.EOD
                                     {
                                         if (ddlInvoiceType.SelectedValue == "Purchase/Invoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Purchases_Invoices" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Purchases_Invoices" + Path.GetExtension(fileName);
                                         }
                                         else if (ddlInvoiceType.SelectedValue == "CreditInvoice")
-                                        { file = txtDate.Text.Trim() + "_Credit_Invoice" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Credit_Invoice" + Path.GetExtension(fileName); }
                                         else if (ddlInvoiceType.SelectedValue == "ReturnInvoice")
-                                        { file = txtDate.Text.Trim() + "_Return_Invoice" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Return_Invoice" + Path.GetExtension(fileName); }
                                         else if (ddlInvoiceType.SelectedValue == "OtherInvoice")
-                                        { file = txtDate.Text.Trim() + "_Other_Invoice" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Other_Invoice" + Path.GetExtension(fileName); }
                                     }
                                     else
                                     {
                                         if (ddlInvoiceType.SelectedValue == "Purchase/Invoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Purchases_Invoices" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Purchases_Invoices" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                         else if (ddlInvoiceType.SelectedValue == "CreditInvoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Credit_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Credit_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                         else if (ddlInvoiceType.SelectedValue == "ReturnInvoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Return_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Return_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                         else if (ddlInvoiceType.SelectedValue == "OtherInvoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Other_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Other_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
@@ -976,11 +977,11 @@ namespace IMS.EOD
                                 {
                                     if (srchdt.Rows.Count == 0)
                                     {
-                                        file = txtDate.Text.Trim() + "_Bank_Drops" + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Bank_Drops" + Path.GetExtension(fileName);
                                     }
                                     else
                                     {
-                                        file = txtDate.Text.Trim() + "_Bank_Drops" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                        file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Bank_Drops" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                 }
@@ -1041,7 +1042,7 @@ namespace IMS.EOD
             {
                 if (ViewState["_gvSale"].ToString().Trim() == "0")
                 {
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please attach the file of EOD Reconciliation/Item level Sales/price Override Report');", true);
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please attach the file of PDI Sales Report/PDI Merchandise Sales Report/price Override Report');", true);
                     return;
                 }
             }
@@ -1050,7 +1051,7 @@ namespace IMS.EOD
             //    if (ViewState["_gvFuelSurvey"].ToString().Trim() == "0")
             //    {
             //        ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please attach the file of Fuel Survey');", true);
-            //        return;
+            //        returnf
             //    }
             //}
             if (!cbFuel.Checked)
@@ -1207,7 +1208,7 @@ namespace IMS.EOD
                 srch.Dispose(); srch.Clear(); srch = null;
             }
 
-            srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType] IN('Fuel','Delivery','WetStock','Tank Variance')");
+            srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType] IN('Fuel','Delivery','WetStock')");
             if (srch != null)
             {
                 if (srch.Rows.Count > 0)
@@ -1692,7 +1693,7 @@ namespace IMS.EOD
             {
                 Label lblFuelFName = (Label)gvFuelSale.Rows[Convert.ToInt32(e.CommandArgument)].FindControl("lblFuelFName");
                 string sql = "";
-                sql = "DELETE FROM [tbl_EODFile] WHERE [SaleType] IN('Delivery','Fuel','WetStock','Tank Variance') AND [SaleLink]='" + lblFuelFName.Text + "' AND [InitBy]='" + Session["EId"] + "' AND SiteId='" + Session["SId"].ToString() + "'";
+                sql = "DELETE FROM [tbl_EODFile] WHERE [SaleType] IN('Delivery','Fuel','WetStock') AND [SaleLink]='" + lblFuelFName.Text + "' AND [InitBy]='" + Session["EId"] + "' AND SiteId='" + Session["SId"].ToString() + "'";
                 db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                 if (db.ExecuteNonQuery(CommandType.Text, sql) == 1)
                 {
@@ -1838,14 +1839,14 @@ namespace IMS.EOD
                                     if (srchdt.Rows.Count == 0)
                                     {
                                         if (ddlInvoiceType.SelectedValue == "CreditInvoice")
-                                        { file = txtDate.Text.Trim() + "_Credit_Invoice" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Credit_Invoice" + Path.GetExtension(fileName); }
 
                                     }
                                     else
                                     {
                                         if (ddlInvoiceType.SelectedValue == "CreditInvoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Credit_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Credit_Invoice" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
@@ -1988,28 +1989,28 @@ namespace IMS.EOD
                                     {
                                         if (ddlShift.SelectedValue == "Purchase/Invoice")
                                         {
-                                            file = txtDate.Text.Trim() + "_Purchases_Invoices" + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Purchases_Invoices" + Path.GetExtension(fileName);
                                         }
                                         else if (ddlShift.SelectedValue == "Shift1")
-                                        { file = txtDate.Text.Trim() + "_Shift_1_" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_1_" + Path.GetExtension(fileName); }
                                         else if (ddlShift.SelectedValue == "Shift2")
-                                        { file = txtDate.Text.Trim() + "_Shift_2_" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_2_" + Path.GetExtension(fileName); }
                                         else if (ddlShift.SelectedValue == "Shift3")
-                                        { file = txtDate.Text.Trim() + "_Shift_3_" + Path.GetExtension(fileName); }
+                                        { file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_3_" + Path.GetExtension(fileName); }
                                     }
                                     else
                                     {
                                         if (ddlShift.SelectedValue == "Shift1")
                                         {
-                                            file = txtDate.Text.Trim() + "_Shift_1_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_1_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                         else if (ddlShift.SelectedValue == "Shift2")
                                         {
-                                            file = txtDate.Text.Trim() + "_Shift_2_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_2_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }
                                         else if (ddlShift.SelectedValue == "Shift3")
                                         {
-                                            file = txtDate.Text.Trim() + "_Shift_3_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_Shift_3_" + (Convert.ToInt32(srchdt.Rows[0][0].ToString()) + 1) + Path.GetExtension(fileName);
                                         }                                        
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;
@@ -2040,6 +2041,30 @@ namespace IMS.EOD
             {
                 //lblMsg.Text = "Please Browse the File...!";
             }
+        }
+
+        //protected void ddlSale_SelectedIndexChanged(object sender, EventArgs e)
+        //{
+        //    DropDownList ddlSale = (DropDownList)sender;
+        //    // Get the selected value of the DropDownList
+        //    string selectedValue = ddlSale.SelectedValue;
+        //    if (selectedValue == "PDI Merchandise Sales Report")
+        //    {
+        //        Disablediv();
+        //    }
+        //}
+        private void Disablediv()
+        {
+            cbTSale.Checked = true;
+            cbMilkSale.Checked = true;
+            cbWWF.Checked = true;
+            cbGCard.Checked = true;
+            cbPCard.Checked = true;
+            divcbTSale.Style["pointer-events"] = "none";
+            divcbMilkSale.Style["pointer-events"] = "none";
+            divcbWWF.Style["pointer-events"] = "none";
+            divcbGCard.Style["pointer-events"] = "none";
+            divcbPCard.Style["pointer-events"] = "none";
         }
     }
 }

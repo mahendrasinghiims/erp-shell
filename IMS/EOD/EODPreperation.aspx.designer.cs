@@ -123,6 +123,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.GridView gvFuelSale;
 
         /// <summary>
+        /// divcbTSale control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divcbTSale;
+
+        /// <summary>
         /// cbTSale control.
         /// </summary>
         /// <remarks>
@@ -159,6 +168,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.GridView gvLotto;
 
         /// <summary>
+        /// divcbMilkSale control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divcbMilkSale;
+
+        /// <summary>
         /// cbMilkSale control.
         /// </summary>
         /// <remarks>
@@ -175,6 +193,15 @@ namespace IMS.EOD
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvMilk;
+
+        /// <summary>
+        /// divcbWWF control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divcbWWF;
 
         /// <summary>
         /// cbWWF control.
@@ -195,6 +222,15 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.GridView gvWWF;
 
         /// <summary>
+        /// divcbGCard control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divcbGCard;
+
+        /// <summary>
         /// cbGCard control.
         /// </summary>
         /// <remarks>
@@ -211,6 +247,15 @@ namespace IMS.EOD
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvGiftCard;
+
+        /// <summary>
+        /// divcbPCard control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl divcbPCard;
 
         /// <summary>
         /// cbPCard control.

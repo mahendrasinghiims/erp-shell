@@ -113,6 +113,11 @@ namespace IMSDataProvider
                         consolidateFile.CompId = consolidateModel.CompId;
                         consolidateFile.SiteId = consolidateModel.SiteId;
                         consolidateFile.Status = consolidateModel.Status;
+                        consolidateFile.Debit = consolidateModel.Debit;
+                        consolidateFile.Credit = consolidateModel.Credit;
+                        consolidateFile.LotteryWinner = consolidateModel.LotteryWinner;
+                        consolidateFile.ScratchWin = consolidateModel.ScratchWin;
+                        consolidateFile.ECigaretteSale = consolidateModel.ECigaretteSale;
                         if (consolidateModel.CSStoreId == 0)
                         {
                             consolidateFile.InitiateBy = consolidateModel.InitiateBy;
@@ -132,7 +137,7 @@ namespace IMSDataProvider
 
         public decimal GetCStoreId(DateTime saleDocDate, string SiteCode)
         {
-            
+
             //using (RetailERPEntities db = new RetailERPEntities())
             //{
             //    decimal id = db.tbl_CStore.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == saleDocDate && cc.SiteId == Sitecode)
@@ -213,6 +218,94 @@ namespace IMSDataProvider
             }
         }
 
+        public decimal GetCStoreNewId(DateTime saleDocDate, string SiteCode)
+        {
+            decimal CSStoreID = 0;
+            DataTable dt = ERPDAL.ShowResult.FetchDataTable("EXEC usp_GetCStoreNewId '" + SiteCode + "','" + Convert.ToDateTime(saleDocDate).ToString("yyyy-MM-dd") + "'");
+            if (dt.Rows.Count > 0)
+            {
+                CSStoreID = Convert.ToDecimal(dt.Rows[0]["CSStoreNewID"]);
+            }
+            return CSStoreID;
+        }
+        public CSStoreModel GetCStoreDetailsNew(decimal cStoreId, string SiteCode)
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                CSStoreModel result = db.tbl_CStoreNew.Where(cc => cc.CSStoreNewID == cStoreId && cc.SiteId == SiteCode)
+                    .Select(cc => new CSStoreModel
+                    {
+                        SaleDocId = cc.SaleDocId,
+                        SaleDate = cc.SaleDate,
+                        SaleDocDate = cc.SaleDocDate,
+                        TotalMerchantdiser = cc.TotalMerchantdiser ?? 0M,
+                        TotalFuelSale = cc.TotalFuelSale ?? 0M,
+                        MilkSale = cc.MilkSale ?? 0M,
+                        TobaccoSale = cc.TobaccoSale ?? 0M,
+                        LottoSale = cc.LottoSale ?? 0M,
+                        WWF = cc.WWF ?? 0M,
+                        OtherSale = cc.OtherSale ?? 0M,
+                        TotalAllCategory = cc.TotalAllCategory ?? 0M,
+                        CStoreSale = cc.CStoreSale ?? 0M,
+                        MerchntdiseSale = cc.MerchntdiseSale ?? 0M,
+                        FuelSale = cc.FuelSale ?? 0M,
+                        Discounts = cc.Discounts ?? 0M,
+                        Tax = cc.Tax ?? 0M,
+                        ContainerDeposits = cc.ContainerDeposits ?? 0M,
+                        AirMilesCash = cc.AirMilesCash ?? 0M,
+                        AirMilesCollector = cc.AirMilesCollector ?? 0M,
+                        Cash = cc.Cash ?? 0M,
+                        Credit = cc.Credit ?? 0M,
+                        Debit = cc.Debit ?? 0M,
+                        LotteryWinner = cc.LotteryWinner ?? 0,
+                        AirMilesCashPO = cc.AirMilesCashPO ?? 0M,
+                        AirMilesCollectorPO = cc.AirMilesCollectorPO ?? 0M,
+                        CashPO = cc.CashPO ?? 0M,
+                        CreditPO = cc.CreditPO ?? 0M,
+                        DebitPO = cc.DebitPO ?? 0M,
+                        LotteryWinnerPO = cc.LotteryWinnerPO ?? 0M,
+                        CategorySale = cc.CategorySale ?? 0M,
+                        DifferenceSale = cc.DifferenceSale ?? 0M,
+                        InitiateBy = cc.InitiateBy,
+                        InitiateDate = cc.InitiateDate ?? default(DateTime),
+                        InitiateComment = cc.InitiateComment,
+                        App1 = cc.App1,
+                        App1Date = cc.App1Date ?? default(DateTime),
+                        App1Comment = cc.App1Comment,
+                        App2 = cc.App2,
+                        App2Date = cc.App2Date ?? default(DateTime),
+                        App2Comment = cc.App2Comment,
+                        App3 = cc.App3,
+                        App3Date = cc.App3Date ?? default(DateTime),
+                        App3Comment = cc.App3Comment,
+                        App4 = cc.App4,
+                        App4Date = cc.App4Date ?? default(DateTime),
+                        App4Comment = cc.App4Comment,
+                        App5 = cc.App5,
+                        App5Date = cc.App5Date ?? default(DateTime),
+                        App5Comment = cc.App5Comment,
+                        PrintComment = cc.PrintComment,
+                        CompId = cc.CompId,
+                        SiteId = cc.SiteId,
+                        Status = cc.Status,
+                        OverShort = cc.OverShort ?? 0M,
+                        CustomerInvoice = cc.CustomerInvoice ?? 0M,
+                        TFuelSale = cc.TFuelSale ?? 0M,
+                        CardReimbursement = cc.CardReimbursement ?? 0M,
+                        OtherCredit = cc.OtherCredit ?? 0M,
+                        FairShare = cc.FairShare ?? 0M,
+                        OtherDebit = cc.OtherDebit ?? 0M,
+                        SettlementDebitCredit = cc.SettlementDebitCredit ?? 0M,
+                        FInalSettlement = cc.FInalSettlement ?? 0M,
+                        SalesDifference = cc.SalesDifference ?? 0M,
+                        FuelSaleDifference = cc.FuelSaleDifference ?? 0M,
+                        CardDifference = cc.CardDifference ?? 0M,
+                        DifferenceInSettlement = cc.DifferenceInSettlement ?? 0M
+                    }).FirstOrDefault();
+                return result;
+            }
+        }
+
         public decimal GetSaleDocId(DateTime saleDocDate)
         {
             using (RetailERPEntities db = new RetailERPEntities())
@@ -277,6 +370,131 @@ namespace IMSDataProvider
             }
         }
         #endregion
+
+        public int SaveUpdateConsolidateFileForDEONew(CSStoreModel consolidateModel)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    tbl_CStoreNew consolidateFile = new tbl_CStoreNew();
+                    //Tbl_SalesDocVoucher salesDocVoucher = new Tbl_SalesDocVoucher();
+                    tbl_ConsolidateFile tblConsolidateFile = new tbl_ConsolidateFile();
+
+                    tbl_CStore objtbl_CStore = new tbl_CStore();
+                    objtbl_CStore = db.tbl_CStore.Where(cc => cc.SiteId == objtbl_CStore.SiteId && cc.SaleDocDate == objtbl_CStore.SaleDocDate).FirstOrDefault();
+                    if (objtbl_CStore != null)
+                    {
+                        consolidateModel.CSStoreId = objtbl_CStore.CSStoreID;
+                    }
+
+                    tblConsolidateFile = db.tbl_ConsolidateFile.Where(cc => cc.SaleDate == consolidateModel.SaleDate).FirstOrDefault();
+                    if (tblConsolidateFile != null)
+                    {
+                        tblConsolidateFile.Status = 3;
+                        db.SaveChanges();
+                    }
+                    // List<SalesDocVoucherModel> saleDocVoucherList = new List<SalesDocVoucherModel>();
+                    if (consolidateModel.CSStoreId > 0) consolidateFile = db.tbl_CStoreNew.Where(cc => cc.CSStoreNewID == consolidateModel.CSStoreId).FirstOrDefault();
+                    if (consolidateFile != null)
+                    {
+                        consolidateFile.SaleDocId = consolidateModel.SaleDocId;
+                        consolidateFile.SaleDate = consolidateModel.SaleDate;
+                        consolidateFile.SaleDocDate = consolidateModel.SaleDocDate;
+                        consolidateFile.TotalMerchantdiser = consolidateModel.TotalMerchantdiser;
+                        consolidateFile.TotalFuelSale = consolidateModel.TotalFuelSale;
+                        consolidateFile.MilkSale = consolidateModel.MilkSale;
+                        consolidateFile.TobaccoSale = consolidateModel.TobaccoSale;
+                        consolidateFile.LottoSale = consolidateModel.LottoSale;
+                        consolidateFile.OverShort = consolidateModel.OverShort;
+                        consolidateFile.WWF = consolidateModel.WWF;
+                        consolidateFile.OtherSale = consolidateModel.OtherSale;
+                        consolidateFile.TotalAllCategory = consolidateModel.TotalAllCategory;
+                        consolidateFile.CStoreSale = consolidateModel.CStoreSale;
+                        consolidateFile.MerchntdiseSale = consolidateModel.MerchntdiseSale;
+                        consolidateFile.FuelSale = consolidateModel.FuelSale;
+                        consolidateFile.Discounts = consolidateModel.Discounts;
+                        consolidateFile.Tax = consolidateModel.Tax;
+                        consolidateFile.ContainerDeposits = consolidateModel.ContainerDeposits;
+                        consolidateFile.AirMilesCash = consolidateModel.AirMilesCash;
+                        consolidateFile.AirMilesCollector = consolidateModel.AirMilesCollector;
+                        consolidateFile.Cash = consolidateModel.Cash;
+                        consolidateFile.Credit = consolidateModel.Credit;
+                        consolidateFile.Debit = consolidateModel.Debit;
+                        consolidateFile.LotteryWinner = consolidateModel.LotteryWinner;
+                        consolidateFile.AirMilesCashPO = consolidateModel.AirMilesCashPO;
+                        consolidateFile.AirMilesCollectorPO = consolidateModel.AirMilesCollectorPO;
+                        consolidateFile.CashPO = consolidateModel.CashPO;
+                        consolidateFile.CreditPO = consolidateModel.CreditPO;
+                        consolidateFile.DebitPO = consolidateModel.DebitPO;
+                        consolidateFile.LotteryWinnerPO = consolidateModel.LotteryWinnerPO;
+                        consolidateFile.CategorySale = consolidateModel.CategorySale;
+                        consolidateFile.DifferenceSale = consolidateModel.DifferenceSale;
+                        consolidateFile.InitiateBy = consolidateModel.InitiateBy;
+                        consolidateFile.InitiateDate = consolidateModel.InitiateDate;
+                        consolidateFile.InitiateComment = consolidateModel.InitiateComment;
+                        consolidateFile.App1 = consolidateModel.App1;
+                        if (consolidateModel.App1Date != DateTime.MinValue)
+                            consolidateFile.App1Date = consolidateModel.App1Date;
+                        consolidateFile.App1Comment = consolidateModel.App1Comment;
+                        consolidateFile.App2 = consolidateModel.App2;
+                        if (consolidateModel.App2Date != DateTime.MinValue)
+                            consolidateFile.App2Date = consolidateModel.App2Date;
+                        consolidateFile.App2Comment = consolidateModel.App2Comment;
+                        consolidateFile.App3 = consolidateModel.App3;
+                        if (consolidateModel.App3Date != DateTime.MinValue)
+                            consolidateFile.App3Date = consolidateModel.App3Date;
+                        consolidateFile.App3Comment = consolidateModel.App3Comment;
+                        consolidateFile.App4 = consolidateModel.App4;
+                        if (consolidateModel.App4Date != DateTime.MinValue)
+                            consolidateFile.App4Date = consolidateModel.App4Date;
+                        consolidateFile.App4Comment = consolidateModel.App4Comment;
+                        consolidateFile.App5 = consolidateModel.App5;
+                        if (consolidateModel.App5Date != DateTime.MinValue)
+                            consolidateFile.App5Date = consolidateModel.App5Date;
+                        consolidateFile.App5Comment = consolidateModel.App5Comment;
+                        consolidateFile.PrintComment = consolidateModel.PrintComment;
+                        if (consolidateModel.PrintDate != DateTime.MinValue)
+                            consolidateFile.PrintDate = consolidateModel.PrintDate;
+                        consolidateFile.CompId = consolidateModel.CompId;
+                        consolidateFile.SiteId = consolidateModel.SiteId;
+                        consolidateFile.Status = consolidateModel.Status;
+                        consolidateFile.Debit = consolidateModel.Debit;
+                        consolidateFile.Credit = consolidateModel.Credit;
+                        consolidateFile.LotteryWinner = consolidateModel.LotteryWinner;
+                        consolidateFile.ScratchWin = consolidateModel.ScratchWin;
+                        consolidateFile.ECigaretteSale = consolidateModel.ECigaretteSale;
+
+                        consolidateFile.CustomerInvoice = consolidateModel.CustomerInvoice;
+                        consolidateFile.FuelSale = consolidateModel.FuelSale;
+                        consolidateFile.CardReimbursement = consolidateModel.CardReimbursement;
+                        consolidateFile.OtherCredit = consolidateModel.OtherCredit;
+                        consolidateFile.FairShare = consolidateModel.FairShare;
+                        consolidateFile.OtherDebit = consolidateModel.OtherDebit;
+                        consolidateFile.SettlementDebitCredit = consolidateModel.SettlementDebitCredit;
+                        consolidateFile.FInalSettlement = consolidateModel.FInalSettlement;
+                        consolidateFile.SalesDifference = consolidateModel.SalesDifference;
+                        consolidateFile.FuelSaleDifference = consolidateModel.FuelSaleDifference;
+                        consolidateFile.CardDifference = consolidateModel.CardDifference;
+                        consolidateFile.DifferenceInSettlement = consolidateModel.DifferenceInSettlement;
+
+
+                        if (consolidateModel.CSStoreId == 0)
+                        {
+                            consolidateFile.InitiateBy = consolidateModel.InitiateBy;
+                            consolidateFile.InitiateDate = consolidateModel.InitiateDate;
+                            db.tbl_CStoreNew.AddObject(consolidateFile);
+                        }
+                        db.SaveChanges();
+                    }
+                    return consolidateModel.CSStoreId > 0 ? (int)ScreenMessageEnum.RecordUpdatedSuccessfully : (int)ScreenMessageEnum.RecordSavedSuccessfully;
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = ex.Message; return 0;
+            }
+        }
 
     }
 }

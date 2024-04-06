@@ -354,7 +354,6 @@
                                 Text="Save" OnClick="btnSubmit_Click" Visible="False"></asp:Button>
                             <asp:Button ID="btnResemit" runat="server" class="btn btn-primary"
                                 Text="Update" Visible="false" OnClick="btnResemit_Click"></asp:Button>
-
                         </div>
                     </div>
                 </div>

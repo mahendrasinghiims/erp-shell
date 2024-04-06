@@ -6,7 +6,7 @@
     <style type="text/css">
         .grid_scroll {
             overflow: auto;
-            max-height: 100px;
+            /*max-height: 100px;*/
             border-color: dimgray;
             width: 100%;
         }
@@ -16,9 +16,7 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
-    <%--<asp:ScriptManager ID="ScriptManager1" runat="server">
-    </asp:ScriptManager>--%>
+    <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>    
     <asp:UpdatePanel ID="pnl" runat="server">
         <ContentTemplate>
             <div class="content-wrapper" style="min-height: 560px;"  id="form" runat="server">

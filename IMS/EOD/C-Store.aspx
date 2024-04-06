@@ -102,6 +102,10 @@
                                     <asp:TextBox ID="txtDNL" runat="server" class="form-control" ReadOnly="true"></asp:TextBox>
                                 </div>--%>
                                         <div class="input-group">
+                                            <span class="input-group-addon"><i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E-Cigarette Sale</i></span>
+                                            <asp:TextBox ID="txtCigrate" runat="server" class="form-control" ReadOnly="true" Text="0.000" Style="text-align: right;"></asp:TextBox>
+                                        </div>
+                                        <div class="input-group"  style="display:none;">
                                             <span class="input-group-addon"><i>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Other
                                             Sale</i></span>
                                             <asp:TextBox ID="txtOther" runat="server" class="form-control" ReadOnly="true" Text="0.000" Style="text-align: right;"></asp:TextBox>

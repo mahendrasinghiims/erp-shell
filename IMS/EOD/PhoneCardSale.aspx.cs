@@ -59,6 +59,11 @@ namespace IMS.EOD
                             dvBack.Style["display"] = "none";
                             if (Session["DEODt"] != null)
                                 txtDate.Text = Session["DEODt"].ToString();
+                            else if (Request.QueryString["dt"] != null && Request.QueryString["sid"] != null)
+                            {
+                                txtDate.Text = Request.QueryString["dt"].ToLower();
+                                btnSubmit.Visible = false;
+                            }
                             else
                                 txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
                         }
@@ -83,6 +88,7 @@ namespace IMS.EOD
                         // BindPhoneCardGrid();
                         bindgv();
                         BindUploadedEODfile();
+                        FillPhoneCardGidtCard();
                     }
                     else { Response.Redirect("Default.aspx"); }
                 }
@@ -99,6 +105,16 @@ namespace IMS.EOD
                 }
             }
         }
+        private void FillPhoneCardGidtCard()
+        {
+            sql = "EXEC [dbo].[usp_GetPhoneCardGiftcardSale] '" + txtDate.Text + "','" + Session["SId"].ToString() + "'";
+            ds = db.ExecuteDataSet(CommandType.Text, sql);
+            if (ds.Tables[0].Rows.Count > 0)
+            {
+                txtPhoneCard.Text = ds.Tables[0].Rows[0]["PhoneCard"].ToString();
+                txtGiftCard.Text = ds.Tables[0].Rows[0]["GiftCard"].ToString();
+            }
+        }
         public void BindUploadedEODfile()
         {
             //string saleType = "Phone Card";
@@ -110,8 +126,12 @@ namespace IMS.EOD
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
             string GiftCard = "Gift Card";
             List<EODFileModel> resultGiftCard = new SalesDocProvider().GetEodFileLinksByDate(GiftCard, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            var final = result.Concat(resultGiftCard);
-            dlImg.DataSource = final;
+
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).Concat(resultGiftCard).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         private void GenerateDocNo()
@@ -251,9 +271,10 @@ namespace IMS.EOD
                         {
                             if (dtItemSearch.Rows.Count > 0)
                             {
-                                Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucherDetail]([PhoneCardSaleVoucherID],[PK_PhoneCardID],[Quantity],[Total],[ItemId],[Item],[Price],[ActivationFee],[GST],[VoucherNo],[voucherDate],[InitDate]) VALUES('" + dtItemSearch.Rows[0]["PhoneCardSaleVoucherID"].ToString() + "','" + dtItem.Rows[0]["PK_PhoneCardID"].ToString() + "','" + "1" + "','" + dtItem.Rows[0]["Total"].ToString() + "','" + dtItem.Rows[0]["ItemId"].ToString() + "','" + dtItem.Rows[0]["Item"].ToString().Replace("'"," ") + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + dtItem.Rows[0]["ActivationFee"].ToString() + "','" + dtItem.Rows[0]["GST"].ToString() + "','" + txtDocNo.Text + "','" + txtDate.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "')");
+                                Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucherDetail]([PhoneCardSaleVoucherID],[PK_PhoneCardID],[Quantity],[Total],[ItemId],[Item],[Price],[ActivationFee],[GST],[VoucherNo],[voucherDate],[InitDate]) VALUES('" + dtItemSearch.Rows[0]["PhoneCardSaleVoucherID"].ToString() + "','" + dtItem.Rows[0]["PK_PhoneCardID"].ToString() + "','" + "1" + "','" + dtItem.Rows[0]["Total"].ToString() + "','" + dtItem.Rows[0]["ItemId"].ToString() + "','" + dtItem.Rows[0]["Item"].ToString().Replace("'", " ") + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + dtItem.Rows[0]["ActivationFee"].ToString() + "','" + dtItem.Rows[0]["GST"].ToString() + "','" + txtDocNo.Text + "','" + txtDate.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "')");
+
+                                Query.ShowResult.DMLanguage("UPDATE [Tbl_PhoneCardSaleVoucher] SET [TotalAmount]='" + _gvTotAmt.ToString() + "',[TotalQuantity]='" + _gvTotQty.ToString() + "',[PhoneCardSale]='" + txtPhoneCard.Text + "',[GiftCardSale]='" + txtGiftCard.Text + "' WHERE [PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND [StrSessionDate]='" + txtDate.Text + "'");
                                 bindgv();
-                                Query.ShowResult.DMLanguage("UPDATE [Tbl_PhoneCardSaleVoucher] SET [TotalAmount]='" + _gvTotAmt.ToString() + "',[TotalQuantity]='" + _gvTotQty.ToString() + "' WHERE [PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND [StrSessionDate]='" + txtDate.Text + "'");
                             }
                             else
                             {
@@ -279,11 +300,11 @@ namespace IMS.EOD
                                     return;
                                 }
                                 DataReader.Close();
-                                Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucher]([PhoneCardSaleVoucherNo],[TotalAmount],[TotalQuantity],[SiteID],[CreatedDate],[StrSessionDate],[CreatedBy],[App1],[App2],[App3],[App4],[Status]) VALUES('" + txtDocNo.Text + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + "1" + "','" + Session["SId"].ToString() + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + txtDate.Text + "','" + Session["EId"].ToString() + "','" + arr[0].ToString() + "','" + arr[1].ToString() + "','" + arr[2].ToString() + "','" + arr[3].ToString() + "',0)");
+                                Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucher]([PhoneCardSaleVoucherNo],[TotalAmount],[TotalQuantity],[SiteID],[CreatedDate],[StrSessionDate],[CreatedBy],[App1],[App2],[App3],[App4],[Status],[PhoneCardSale],[GiftCardSale]) VALUES('" + txtDocNo.Text + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + "1" + "','" + Session["SId"].ToString() + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + txtDate.Text + "','" + Session["EId"].ToString() + "','" + arr[0].ToString() + "','" + arr[1].ToString() + "','" + arr[2].ToString() + "','" + arr[3].ToString() + "',0,'" + txtPhoneCard.Text + "','" + txtGiftCard.Text + "')");
                                 dtItemSearch = Query.ShowResult.FetchDataTable("SELECT [PhoneCardSaleVoucherID] FROM [Tbl_PhoneCardSaleVoucher] WHERE [PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND [StrSessionDate]='" + txtDate.Text + "'");
                                 if (dtItemSearch != null && dtItemSearch.Rows.Count > 0)
                                 {
-                                    Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucherDetail]([PhoneCardSaleVoucherID],[PK_PhoneCardID],[Quantity],[Total],[ItemId],[Item],[Price],[ActivationFee],[GST],[VoucherNo],[voucherDate],[InitDate]) VALUES('" + dtItemSearch.Rows[0]["PhoneCardSaleVoucherID"].ToString() + "','" + dtItem.Rows[0]["PK_PhoneCardID"].ToString() + "','" + "1" + "','" + dtItem.Rows[0]["Total"].ToString() + "','" + dtItem.Rows[0]["ItemId"].ToString() + "','" + dtItem.Rows[0]["Item"].ToString() + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + dtItem.Rows[0]["ActivationFee"].ToString() + "','" + dtItem.Rows[0]["GST"].ToString() + "','" + txtDocNo.Text + "','" + txtDate.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "')");
+                                    Query.ShowResult.DMLanguage("INSERT INTO [Tbl_PhoneCardSaleVoucherDetail]([PhoneCardSaleVoucherID],[PK_PhoneCardID],[Quantity],[Total],[ItemId],[Price],[ActivationFee],[GST],[VoucherNo],[voucherDate],[InitDate]) VALUES('" + dtItemSearch.Rows[0]["PhoneCardSaleVoucherID"].ToString() + "','" + dtItem.Rows[0]["PK_PhoneCardID"].ToString() + "','" + "1" + "','" + dtItem.Rows[0]["Total"].ToString() + "','" + dtItem.Rows[0]["ItemId"].ToString() + "','" + dtItem.Rows[0]["Price"].ToString() + "','" + dtItem.Rows[0]["ActivationFee"].ToString() + "','" + dtItem.Rows[0]["GST"].ToString() + "','" + txtDocNo.Text + "','" + txtDate.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "')");
                                 }
                                 bindgv();
                             }
@@ -292,16 +313,20 @@ namespace IMS.EOD
 
                     }
                 }
+                FillPhoneCardGidtCard();
             }
         }
         public void bindgv()
         {
-            DataTable dtSrchHead = Query.ShowResult.FetchDataTable("SELECT [PhoneCardSaleVoucherNo] FROM [Tbl_PhoneCardSaleVoucher] WHERE [StrSessionDate]='" + txtDate.Text + "' AND SIteId='" + Session["SId"].ToString() + "'");// AND [SiteID]='"++"'
+            DataTable dtSrchHead = Query.ShowResult.FetchDataTable("SELECT [PhoneCardSaleVoucherNo],[PhoneCardSale],GiftCardSale,App1Comment FROM [Tbl_PhoneCardSaleVoucher] WHERE [StrSessionDate]='" + txtDate.Text + "' AND SIteId='" + Session["SId"].ToString() + "'");// AND [SiteID]='"++"'
             if (dtSrchHead != null)
             {
                 if (dtSrchHead.Rows.Count > 0)
                 {
                     txtDocNo.Text = dtSrchHead.Rows[0]["PhoneCardSaleVoucherNo"].ToString();
+                    txtPhoneCard.Text = dtSrchHead.Rows[0]["PhoneCardSale"].ToString();
+                    txtGiftCard.Text = dtSrchHead.Rows[0]["GiftCardSale"].ToString();
+                    txtApp1.Text = dtSrchHead.Rows[0]["App1Comment"].ToString();
                 }
                 else
                 {
@@ -312,7 +337,7 @@ namespace IMS.EOD
             {
                 GenerateDocNo();
             }
-            DataTable dtSrch = Query.ShowResult.FetchDataTable("SELECT a.* FROM [Tbl_PhoneCardSaleVoucherDetail] a INNER JOIN [Tbl_PhoneCardSaleVoucher] b ON a.[PhoneCardSaleVoucherID]=b.[PhoneCardSaleVoucherID] WHERE b.[PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND b.[StrSessionDate]='" + txtDate.Text + "' AND b.SiteId='" + Session["SId"].ToString() + "'");
+            DataTable dtSrch = Query.ShowResult.FetchDataTable("SELECT PhoneCardSaleVoucherDetailID,b.PhoneCardSaleVoucherID,PK_PhoneCardID,Quantity,Total,a.ItemId,Price,a.ActivationFee,a.GST,VoucherNo,voucherDate,InitDate,tbl_Item.Item FROM [Tbl_PhoneCardSaleVoucherDetail] a INNER JOIN [Tbl_PhoneCardSaleVoucher] b ON a.[PhoneCardSaleVoucherID]=b.[PhoneCardSaleVoucherID] INNER JOIN tbl_Item ON a.PK_PhoneCardID=tbl_Item.Pk_ItemId WHERE b.[PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND b.[StrSessionDate]='" + txtDate.Text + "' AND b.SiteId='" + Session["SId"].ToString() + "'");
             if (dtSrch != null)
             {
                 if (dtSrch.Rows.Count > 0)
@@ -404,6 +429,7 @@ namespace IMS.EOD
                 ClientScript.RegisterClientScriptBlock(this.GetType(), "alert", sbmail.ToString());
             }
             bindgv();
+            FillPhoneCardGidtCard();
         }
         protected void lblActivationFees_TextChanged(object sender, EventArgs e)
         {

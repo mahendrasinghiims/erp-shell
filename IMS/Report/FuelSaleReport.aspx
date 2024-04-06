@@ -76,7 +76,7 @@
             </h1>
             <ol class="breadcrumb">
                 <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
-                <li class="active">Fuel Sales & Commission Report</li>
+                <li class="active">FUEL Sales Report</li>
             </ol>
         </section>
         <section class="content">
@@ -86,7 +86,7 @@
                         <div class="box-header with-border">
                             <div class="row">
                                 <div class="col-sm-3">
-                                    <h3 class="box-title" style="padding: 4%;">Fuel Sales & Commission Report</h3>
+                                    <h3 class="box-title" style="padding: 4%;">FUEL Sales Report</h3>
                                 </div>
                                 <div class="col-sm-1">
                                     <input id="chkToggle" checked onchange="toggle_Report()" type="checkbox" data-on="Month Wise" data-off="Day Wise" data-toggle="toggle" class="chkToggle" data-style="ios" />
@@ -97,6 +97,15 @@
                             <div class="col-md-12">
                                 <div class="row mb-3">
                                     <br />
+                                    <div class="row mb-3 col-sm-3">
+                                        <label for="Company" title="Company" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Company</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlCompany">
+                                            </select>
+                                        </div>
+                                    </div>
                                     <div class="row mb-3 col-sm-3">
                                         <label for="Site" title="Site" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
@@ -236,8 +245,12 @@
         };
         $(document).ready(function () {
             reset();
+            getCompantList();
             showHideTables();
             toggle_Report();
+        });
+        $('#ddlCompany').change(function () {
+            getSiteByCompany();
         });
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
@@ -327,7 +340,8 @@
                                         GlbReport.GSTOnFuel = parseFloat(GlbReport.GSTOnFuel || 0) + parseFloat(item.GSTOnFuel);
                                         var row = '<tr>' +
                                             '<td style="text-align:center">' + (index + 1) + '</td>' +
-                                            '<td style="text-align:center">' + item.SaleDocDate + '</td>' +
+                                            //'<td style="text-align:center">' + item.SaleDocDate + '</td>' +
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/fuel.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode +'" target="_blank">' + item.SaleDocDate + '</a></td>' +
                                             '<td style="text-align:center">' + item.SiteName + '</td>' +
                                             '<td style="text-align:right">' + item.TotalFuelSale + '</td>' +
                                             '<td style="text-align:right">' + item.TotalFuelVolume + '</td>' +
@@ -403,6 +417,93 @@
                 tblCStoreMonthlyReport.hide();
                 tblCStoreDayReport.show();
             }
+        }
+
+        function getCompantList() {
+            $.ajax({
+                type: 'POST',
+                url: 'FuelSaleReport.aspx/GetCompanyForDropdown',
+                data: {},
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateCompanyDropdown(data);
+                        }
+                        else {
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateCompanyDropdown(data) {
+            const dropdown = $('#ddlCompany');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.PayrollCompanyId,
+                    text: item.PayrollCompanyName
+                }));
+            });
+        }
+
+        function getSiteByCompany() {
+            var dataToSend = {
+                companyName: $('#ddlCompany option:selected').text() || ""
+            };
+            $.ajax({
+                type: 'POST',
+                url: 'FuelSaleReport.aspx/GetSiteByCompanyNameForDropdown',
+                data: JSON.stringify(dataToSend),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateSiteDropdown(data);
+                        }
+                        else {
+                            const dropdown = $('#ddlSite');
+                            dropdown.empty();
+                            dropdown.append($('<option>', {
+                                value: '',
+                                text: 'Select an option'
+                            }));
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateSiteDropdown(data) {
+            const dropdown = $('#ddlSite');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.SiteId,
+                    text: item.SiteName
+                }));
+            });
         }
     </script>
 </asp:Content>

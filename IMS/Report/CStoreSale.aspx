@@ -100,6 +100,15 @@
                                 <div class="row mb-3">
                                     <br />
                                     <div class="row mb-3 col-sm-3">
+                                        <label for="Company" title="Company" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Company</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlCompany">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 col-sm-3">
                                         <label for="Site" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
                                             <select class="form-control" id="ddlSite" onchange="bindTable()"></select>
@@ -207,7 +216,11 @@
         $(document).ready(function () {
             reset();
             showHideTables();
+            getCompantList();
             toggle_Report();
+        });        
+        $('#ddlCompany').change(function () {
+            getSiteByCompany();
         });
         function bindTable() {
             let isChecked = $("#chkToggle").is(':checked');
@@ -286,7 +299,8 @@
                                         GlbReport.Tax = parseFloat(GlbReport.Tax || 0) + parseFloat(item.Tax);
                                         var row = '<tr>' +
                                             '<td style="text-align:center">' + (index + 1) + '</td>' +
-                                            '<td style="text-align:center">' + item.SaleDocDate + '</td>' +
+                                            /*'<td style="text-align:center">' + item.SaleDocDate + '</td>' +*/
+                                            '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?dt=' + item.SaleDocDate + '&sid=' + item.SiteCode + '&tid=' + item.ID + '" target="_blank">' + item.SaleDocDate + '</a></td>' +
                                             '<td style="text-align:center">' + item.SiteName + '</td>' +
                                             '<td style="text-align:right">' + item.CStoreSale + '</td>' +
                                             '<td style="text-align:right">' + item.Tax + '</td>' +
@@ -343,6 +357,91 @@
                 tblCStoreMonthlyReport.hide();
                 tblCStoreDayReport.show();
             }
+        }
+        function getCompantList() {
+            $.ajax({
+                type: 'POST',
+                url: 'CStoreSale.aspx/GetCompanyForDropdown',
+                data: {},
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateCompanyDropdown(data);
+                        }
+                        else {
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateCompanyDropdown(data) {
+            const dropdown = $('#ddlCompany');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: 0,
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.PayrollCompanyId,
+                    text: item.PayrollCompanyName
+                }));
+            });
+        }
+        function getSiteByCompany() {
+            var dataToSend = {
+                companyName: $('#ddlCompany option:selected').val() || 0
+            };
+            $.ajax({
+                type: 'POST',
+                url: 'CStoreSale.aspx/GetSiteByCompanyNameForDropdown',
+                data: JSON.stringify(dataToSend),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        var data = response.d;
+                        data = $.parseJSON(data);
+                        if (data.length > 0) {
+                            populateSiteDropdown(data);
+                        }
+                        else {
+                            const dropdown = $('#ddlSite');
+                            dropdown.empty();
+                            dropdown.append($('<option>', {
+                                value: '',
+                                text: 'Select an option'
+                            }));
+                        }
+                    }
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        }
+        function populateSiteDropdown(data) {
+            const dropdown = $('#ddlSite');
+            dropdown.empty();
+            dropdown.append($('<option>', {
+                value: '',
+                text: 'Select an option'
+            }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.SiteId != null ? item.SiteId : item.SiteCode,
+                    text: item.SiteName
+                }));
+            });
         }
     </script>
 </asp:Content>

@@ -1,0 +1,317 @@
+﻿using IMS.Helper;
+using IMSCommon;
+using IMSDataProvider;
+using Microsoft.Practices.EnterpriseLibrary.Data.Sql;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Data_Access;
+using System.IO;
+
+namespace IMS.Audit
+{
+    public partial class AuditTenderDetailsNew : System.Web.UI.Page
+    {
+        SqlDatabase db; SqlConnection contran; SqlCommand cmd;
+        static ArrayList arr = new ArrayList();
+        String sql, field; DataSet ds; IDataReader DataReader = null;
+        bool _flag = false;
+        static string _SiteId = string.Empty;
+        string salesDocDate = "";
+        private static Random random = new Random();
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
+            if (!IsPostBack)
+            {
+                if (Session["mRoleID"] != null)
+                {
+                    if (Request.QueryString["vid"]!= null)
+                    {
+                        if (Session["DEODt"] != null)
+                            txtDate.Text = Session["DEODt"].ToString();
+                        else
+                            txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
+                        BindEODfile();
+                        string str = "T" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMddHHmmss") + "/";
+                        txtDocNo.Text = new TenderProvider().GenerateDocumentNoBySiteId(str);
+                        if (!string.IsNullOrEmpty(txtDate.Text))
+                            ViewState["_tenderDetailId"] = new TenderProvider().GetTenderIdByDate(txtDate.Text, Session["SId"].ToString());
+                        decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderId);
+                        FillTenderdataList();
+                    }
+
+                }
+                else { Response.Redirect("../default.aspx"); }
+            }
+        }
+        private void FillTenderdataList()
+        {
+            sql = "EXEC usp_GetTenderNewList '" + Session["SId"].ToString() + "'";
+            DataTable dt = Query.ShowResult.FetchDataTable(sql);
+            if (dt.Rows.Count > 0)
+            {
+                gdvTender.DataSource = dt;
+                gdvTender.DataBind();
+            }
+        }
+        private void FillTenderSettementdata(string ID)
+        {
+            sql = "EXEC usp_GetTenderNewDetails '" + ID + "','" + Session["SId"].ToString() + "'";
+            DataTable dt = Query.ShowResult.FetchDataTable(sql);
+            if (dt.Rows.Count > 0)
+            {
+                txtTotalPosSale.Text = dt.Rows[0]["TotalPosSale"].ToString();
+                txttaxes.Text = dt.Rows[0]["Taxes"].ToString();
+                txtServices.Text = dt.Rows[0]["Services"].ToString();
+                txtlottrywinners.Text = dt.Rows[0]["LotteryWinner"].ToString();
+                txtfuelsale.Text = dt.Rows[0]["FuelSale"].ToString();
+                txtcreditdebitcards.Text = dt.Rows[0]["CreditDebitCard"].ToString();
+                txtamcash.Text = dt.Rows[0]["AMCash"].ToString();
+                txtdaydiff.Text = dt.Rows[0]["DayDifference"].ToString();
+                txtCustomerInvoice.Text = dt.Rows[0]["CustomerInvoice"].ToString();
+                txtTfuelSale.Text = dt.Rows[0]["TFuelSale"].ToString();
+                txtcardreimbt.Text = dt.Rows[0]["CardReimbursement"].ToString();
+                txtOtherCredit.Text = dt.Rows[0]["OtherCredit"].ToString();
+                txtfairshare.Text = dt.Rows[0]["FairShare"].ToString();
+                txtotherdebit.Text = dt.Rows[0]["OtherDebit"].ToString();
+                txtSettlementCreditDebit.Text = dt.Rows[0]["SettlementDebitCredit"].ToString();
+                txtDate.Text = dt.Rows[0]["SaleDocDate"].ToString();
+                hdnTenderId.Value = dt.Rows[0]["TenderNewID"].ToString();
+                txtfinalSettlement.Text = dt.Rows[0]["FInalSettlement"].ToString();
+                txtDocNo.Text = dt.Rows[0]["TenderNewDocNo"].ToString();
+                txtsalediff.Text = dt.Rows[0]["SalesDifference"].ToString();
+                txtFuelSaleDiff.Text = dt.Rows[0]["FuelSaleDifference"].ToString();
+                txtCardDifference.Text = dt.Rows[0]["CardDifference"].ToString();
+                txtDiffInSettlement.Text = dt.Rows[0]["DifferenceInSettlement"].ToString();
+                txtInit.Text = dt.Rows[0]["DEOComment"].ToString();
+                fillDoc();
+            }
+        }
+        private void fillDoc()
+        {
+            DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
+            if (srch != null)
+            {
+                gvUpload.DataSource = srch;
+                gvUpload.DataBind();
+                srch.Dispose(); srch.Clear(); srch = null;
+            }
+            else
+            {
+                gvUpload.DataSource = null;
+                gvUpload.DataBind();
+            }
+        }
+        protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                sql = "EXEC [dbo].[usp_insertupdateTendernew] " + hdnTenderId.Value + ",'" + Session["SId"].ToString() + "','" + txtDocNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + txtTotalPosSale.Text + "','" + txttaxes.Text + "','" + txtServices.Text + "','" + txtlottrywinners.Text + "','" + txtfuelsale.Text + "','" + txtcreditdebitcards.Text + "','" + txtamcash.Text + "','" + txtdaydiff.Text + "','" + txtCustomerInvoice.Text + "','" + txtTfuelSale.Text + "','" + txtcardreimbt.Text + "','" + txtOtherCredit.Text + "','" + txtfairshare.Text + "','" + txtotherdebit.Text + "','" + txtSettlementCreditDebit.Text + "','" + txtfinalSettlement.Text + "','" + txtsalediff.Text + "'," + txtFuelSaleDiff.Text + ",'" + txtCardDifference.Text + "','" + txtDiffInSettlement.Text + "','" + txtInit.Text + "','" + Session["EId"].ToString() + "'";
+                Query.ShowResult.FetchDataTable(sql);
+                FillTenderdataList();
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);
+            }
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+        }
+        protected void gdvTender_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            try
+            {
+                if (e.CommandName == "select")
+                {
+                    string ID = e.CommandArgument.ToString();
+                    FillTenderSettementdata(ID);
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+        public void BindEODfile()
+        {
+            string saleType = "Sale";
+            List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            dlImg.DataSource = result;
+            dlImg.DataBind();
+        }
+        protected void DeleteCustomer(object sender, EventArgs e)
+        {
+            LinkButton lnkRemove = (LinkButton)sender;
+            Query.ShowResult.DMLanguage("DELETE FROM [tbl_EODlink] WHERE [SaleLink]='" + lnkRemove.CommandName.ToString() + "'");
+
+            DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
+            if (srch != null)
+            {
+                gvUpload.DataSource = srch;
+                gvUpload.DataBind();
+                srch.Dispose(); srch.Clear(); srch = null;
+            }
+            else
+            {
+                gvUpload.DataSource = null;
+                gvUpload.DataBind();
+
+            }
+        }
+
+        protected void txtTotalPosSale_TextChanged(object sender, EventArgs e)
+        {
+            SalesDiff();
+        }
+        protected void txttaxes_TextChanged(object sender, EventArgs e)
+        {
+            SalesDiff();
+        }
+        protected void txtServices_TextChanged(object sender, EventArgs e)
+        {
+            SalesDiff();
+        }
+        protected void txtlottrywinners_TextChanged(object sender, EventArgs e)
+        {
+            SalesDiff();
+        }
+
+        protected void txtfuelsale_TextChanged(object sender, EventArgs e)
+        {
+            FuelSaleDiff();
+        }
+
+        protected void txtcreditdebitcards_TextChanged(object sender, EventArgs e)
+        {
+            DayDiff();
+            CardSaleDiff();
+        }
+
+        protected void txtamcash_TextChanged(object sender, EventArgs e)
+        {
+            DayDiff();
+        }
+
+        protected void txtCustomerInvoice_TextChanged(object sender, EventArgs e)
+        {
+            FinalSettlement();
+            SalesDiff();
+        }
+
+        protected void txtTfuelSale_TextChanged(object sender, EventArgs e)
+        {
+            FinalSettlement();
+            FuelSaleDiff();
+        }
+
+        protected void txtcardreimbt_TextChanged(object sender, EventArgs e)
+        {
+            DayDiff();
+            FinalSettlement();
+            CardSaleDiff();
+        }
+
+        protected void txtOtherCredit_TextChanged(object sender, EventArgs e)
+        {
+            FinalSettlement();
+        }
+
+        protected void txtfairshare_TextChanged(object sender, EventArgs e)
+        {
+            FinalSettlement();
+        }
+
+        protected void txtotherdebit_TextChanged(object sender, EventArgs e)
+        {
+            FinalSettlement();
+        }
+
+        protected void txtSettlementCreditDebit_TextChanged(object sender, EventArgs e)
+        {
+            SettlementSaleDiff();
+        }
+        private void DayDiff()
+        {
+            txtdaydiff.Text = "0";
+            txtdaydiff.Text = (Convert.ToDecimal(txtcardreimbt.Text) - (Convert.ToDecimal(txtcreditdebitcards.Text) + Convert.ToDecimal(txtamcash.Text))).ToString();
+        }
+        private void FinalSettlement()
+        {
+            txtfinalSettlement.Text = "0";
+            txtfinalSettlement.Text = (Convert.ToDecimal(txtCustomerInvoice.Text) + Convert.ToDecimal(txtTfuelSale.Text) + Convert.ToDecimal(txtcardreimbt.Text) + Convert.ToDecimal(txtfairshare.Text) + Convert.ToDecimal(txtOtherCredit.Text) + Convert.ToDecimal(txtotherdebit.Text)).ToString();
+            SettlementSaleDiff();
+        }
+        private void SalesDiff()
+        {
+            txtsalediff.Text = "0";
+            txtsalediff.Text = (((Convert.ToDecimal(txtTotalPosSale.Text) + Convert.ToDecimal(txttaxes.Text)) - (Convert.ToDecimal(txtServices.Text) + Convert.ToDecimal(txtlottrywinners.Text))) - Convert.ToDecimal(txtCustomerInvoice.Text)).ToString();
+        }
+        private void FuelSaleDiff()
+        {
+            txtFuelSaleDiff.Text = "0";
+            txtFuelSaleDiff.Text = (Convert.ToDecimal(txtTfuelSale.Text) - Convert.ToDecimal(txtfuelsale.Text)).ToString();
+        }
+        private void CardSaleDiff()
+        {
+            txtCardDifference.Text = "0";
+            txtCardDifference.Text = (Convert.ToDecimal(txtcardreimbt.Text) - Convert.ToDecimal(txtcreditdebitcards.Text)).ToString();
+        }
+        private void SettlementSaleDiff()
+        {
+            txtDiffInSettlement.Text = "0";
+            txtDiffInSettlement.Text = (Convert.ToDecimal(txtfinalSettlement.Text) - Convert.ToDecimal(txtSettlementCreditDebit.Text)).ToString();
+        }
+        protected void btnUpload_Click(object sender, EventArgs e)
+        {
+            if (flUploadImage != null)
+            {
+                string filePath = null;
+                string file = "";
+                string fileName = null;
+                if (flUploadImage.PostedFile != null)
+                {
+                    if (flUploadImage.PostedFile.FileName != "" && flUploadImage.PostedFile.FileName != null)
+                    {
+                        string imgType = flUploadImage.PostedFile.ContentType;
+                        string imgName = flUploadImage.PostedFile.FileName.ToString();
+                        if (imgName != "" && flUploadImage.PostedFile.FileName != null)
+                        {
+                            if (imgType.Trim() == "image/jpeg" || imgType.Trim() == "image/jpg" || imgType.Trim() == "image/pjpeg" || imgType.Trim() == "application/msword" || imgType.Trim() == "text/plain" || imgType.Trim() == "application/vnd.ms-excel" || imgType.Trim() == "application/pdf" || imgType.Trim() == "image/png" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                            {
+
+                                fileName = flUploadImage.PostedFile.FileName.ToString().Substring(flUploadImage.PostedFile.FileName.ToString().LastIndexOf("\\") + 1);
+
+                                file = (txtDocNo.Text).Replace("/", " ") + "_" + fileName;
+                                filePath = Path.Combine(Server.MapPath("/FileUpload/".Trim()), file);
+                                if (File.Exists(filePath))
+                                    File.Delete(filePath);
+                                flUploadImage.PostedFile.SaveAs(filePath);
+                                Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODlink]([SaleDocId],[SaleDocDate],[SaleType],[SaleLink],[LinkName]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text + "','TenderNew','" + file + "','" + imgName + "')");
+                                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
+                                if (srch != null)
+                                {
+                                    gvUpload.DataSource = srch;
+                                    gvUpload.DataBind();
+                                    srch.Dispose(); srch.Clear(); srch = null;
+                                }
+                                else
+                                {
+                                    gvUpload.DataSource = null;
+                                    gvUpload.DataBind();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
