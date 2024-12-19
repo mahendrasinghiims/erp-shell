@@ -30,8 +30,8 @@ namespace IMS.Common
             //
             if (!IsPostBack)
             {
-                //Session["EODDt"] = null;
-                //Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
+                Session["EODDt"] = null;
+                Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["EId"] != null)
                 {
                     auditorPanel.Visible = false;
@@ -89,7 +89,7 @@ namespace IMS.Common
                     BindMonthlyFuelGrid();
                     BindWeeklySale();
                     BinSaleCount();
-                    if (Session["mRoleID"].ToString().Trim() == "1" || (Session["stype"]!=null && Session["stype"].ToString() == "1"))
+                    if (Session["mRoleID"].ToString().Trim() == "1" || (Session["stype"] != null && Session["stype"].ToString() == "1"))
                     {
                         ssvrPanel.Style["display"] = "visible";
                         DateTime date = DateTime.Now.Date;
@@ -134,7 +134,6 @@ namespace IMS.Common
                     {
                         lblFSDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
                     }
-                    //Bank Drops
                     sql = "";
                     sql = "SELECT [SaleLink]  FROM [tbl_EODFile] WHERE [SaleType]='Bank Drops' AND [InitDate]='" + DateTime.Now.ToString("dd-MMM-yyyy") + "' AND SiteId='" + Session["SId"].ToString() + "'";
                     dsresign = db.ExecuteDataSet(CommandType.Text, sql);
@@ -187,7 +186,7 @@ namespace IMS.Common
                     if (Session["mRoleID"].ToString().Trim() == "3")
                     {
                         auditorPanel.Visible = true;
-                        ssvrPanel.Visible = false;                       
+                        ssvrPanel.Visible = false;
                         BindInvoices();
                         dvEODLast.Visible = dvEOD.Visible = txtLastDate.Visible = txtdate.Visible = false;
                     }
@@ -203,7 +202,7 @@ namespace IMS.Common
                 {
                     Response.Redirect("../default.aspx");
                 }
-            }            
+            }
         }
 
         void BindReturnedCashpayout()
@@ -1238,7 +1237,8 @@ namespace IMS.Common
         {
             if (Session["mRoleID"].ToString().Trim() == "2")
             {
-                DataTable dtEnty = Query.ShowResult.FetchDataTable("SELECT [LastUpdatedDate],[InitDate] FROM [tbl_EntryDate] WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND [InitBy]='" + Session["EId"].ToString() + "'");
+                //DataTable dtEnty = Query.ShowResult.FetchDataTable("SELECT [LastUpdatedDate],[InitDate] FROM [tbl_EntryDate] WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND [InitBy]='" + Session["EId"].ToString() + "'");
+                DataTable dtEnty = Query.ShowResult.FetchDataTable("SELECT TOP(1) [LastUpdatedDate],[InitDate] FROM [tbl_EntryDate] WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND [InitBy]='" + Session["EId"].ToString() + "' and LastUpdatedDate is not null ORDER BY LastUpdatedDate DESC");
                 if (dtEnty != null)
                 {
                     if (dtEnty.Rows.Count > 0)

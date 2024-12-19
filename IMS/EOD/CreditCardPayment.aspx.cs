@@ -22,8 +22,10 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                if (Session["EODDt"].ToString() != string.Empty)
+                if (Session["EODDt"]!=null)
                     txtDate.Text = Session["EODDt"].ToString();
+                if (Session["DEODt"] != null)
+                    txtDate.Text = Session["DEODt"].ToString();
                 dtmax = Query.ShowResult.FetchDataTable("SELECT ISNULL(MAX(SNo)+1,1) AS SNo FROM [tbl_CrCardPay]");
                 txtVNo.Text = "CRP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/" + dtmax.Rows[0]["SNo"].ToString();
                 Query.FillDDNon(ddlBank, "SELECT [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
@@ -31,11 +33,39 @@ namespace IMS.EOD
                 Query.FillDDNon(ddlVendor, "SELECT [CrCardNm] FROM [CreditCardMaster] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [CrCardNm]", "CrCardNm", "CrCardNm");
                 ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 BindGridview();
+                if (Request.QueryString["sno"] != null)
+                {
+                    BindCreditCardPayment(Convert.ToInt32(Request.QueryString["sno"]));
+                }
             }
+        }
+        private void BindCreditCardPayment(int SNO)
+        {
+            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus] FROM [tbl_CrCardPay] WHERE [SiteId]='" + Session["SId"].ToString() + "' AND SNO='" +SNO+ "'");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
+            if(dtPayment.Rows.Count>0)
+            {
+                
+                Query.FillDDNon(ddlBank, "SELECT [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
+                ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
+                ddlBank.SelectedValue = dtPayment.Rows[0]["Bank"].ToString();
+                Query.FillDDNon(ddlVendor, "SELECT [CrCardNm] FROM [CreditCardMaster] WHERE [SiteId]='" + Session["SId"].ToString() + "' AND [Bank]='" + ddlBank.SelectedValue + "' ORDER BY [CrCardNm]", "CrCardNm", "CrCardNm");
+                ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
+                ddlVendor.SelectedValue = dtPayment.Rows[0]["CrCard"].ToString(); 
+
+                txtVNo.Text = dtPayment.Rows[0]["VoucherNo"].ToString(); 
+                txtDate.Text = dtPayment.Rows[0]["VoucherDate"].ToString(); 
+                txtCheque.Text = dtPayment.Rows[0]["ChequeNo"].ToString(); 
+                txtToDate.Text = dtPayment.Rows[0]["ChequeDate"].ToString(); 
+                txtAmount.Text = dtPayment.Rows[0]["Amount"].ToString();
+                txtParticular.Text = dtPayment.Rows[0]["Particular"].ToString();
+                btnCreate.Style["display"] = "none";
+                btnUpdate.Style["display"] = "none";
+                btnDelete.Style["display"] = "none";
+            }            
         }
         private void BindGridview()
         {
-            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus] FROM [tbl_CrCardPay] WHERE [CrCard]='" + ddlVendor.SelectedValue + "' ORDER BY [CreateDt]");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
+            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus] FROM [tbl_CrCardPay] WHERE [SiteId]='" + Session["SId"].ToString() + "' and VoucherDate='"+txtDate.Text+"' ORDER BY [CreateDt]");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
             
             gvVendor.DataSource = dtPayment;
             gvVendor.DataBind();
@@ -126,7 +156,7 @@ namespace IMS.EOD
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                       // txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_CrCardPay]");
@@ -147,7 +177,7 @@ namespace IMS.EOD
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                        //txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_CrCardPay]");
@@ -216,7 +246,7 @@ namespace IMS.EOD
                     ddlBank.SelectedIndex = 0;
                     ddlVendor.SelectedIndex = 0;
                     txtCheque.Text = "";
-                    txtToDate.Text = "";
+                    //txtToDate.Text = "";
                     txtParticular.Text = "";
                     txtAmount.Text = "0.00";
                     dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_CrCardPay]");
@@ -246,7 +276,7 @@ namespace IMS.EOD
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                        //txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_CrCardPay]");
@@ -266,7 +296,7 @@ namespace IMS.EOD
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                       // txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_CrCardPay]");

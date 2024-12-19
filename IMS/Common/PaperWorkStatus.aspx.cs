@@ -17,13 +17,13 @@ namespace IMS.Common
         {
             if (!IsPostBack)
             {
-                BindPaperStatus();
+               
             }
         }
         void BindPaperStatus()
         {
             string sql = "";
-            sql = "EXEC [dbo].[usp_GetAuditPaperStatusList] '" + Session["SId"].ToString() + "','',''";
+            sql = "EXEC [dbo].[usp_GetAuditPaperStatusList] '" + Session["SId"].ToString() + "','"+txtfromdate.Text+"','"+txttodate.Text+"'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -54,6 +54,11 @@ namespace IMS.Common
                 gvDeoEntryStatus.DataBind();
 
             }
+        }
+
+        protected void btnSearch_Click(object sender, EventArgs e)
+        {
+            BindPaperStatus();
         }
     }
 }

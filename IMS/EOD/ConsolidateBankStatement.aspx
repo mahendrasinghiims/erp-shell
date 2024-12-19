@@ -1,264 +1,291 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="ConsolidateBankStatement.aspx.cs" Inherits="IMS.EOD.ConsolidateBankStatement" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="ConsolidateBankStatement.aspx.cs" Inherits="IMS.EOD.ConsolidateBankStatement" MaintainScrollPositionOnPostback="true" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
-<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">    
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <link href="../dist/css/jquery-ui.css" rel="stylesheet" />
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="content-wrapper" style="min-height: 560px;">
-        <%-- <div class="box-header with-border">
-            <h5 class="box-title">
-                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a></h5>
-        </div>--%>
         <section class="content-header">
-      <h1>
-        <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
-        <%--<small>Preview</small>--%>
-      </h1>
-      <ol class="breadcrumb">
-        <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i> Home</a></li>
-        <%--<li><a href="#">Forms</a></li>--%>
-        <li class="active">Reconcile Bankstatement</li>
-      </ol>
-    </section>
+            <h1>
+                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
+            </h1>
+            <ol class="breadcrumb">
+                <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
+                <li class="active">Reconcile Bankstatement</li>
+            </ol>
+        </section>
         <section class="content">
-      <div class="row">
-      <div class="col-md-12">
-       <div class="box box-primary">
-            <div class="box-header with-border">
-              <h3 class="box-title">Consolidate Bank Statement</h3>
-                
-            </div>
-            <!-- /.box-header -->
-            <div class="box-body">            
-            <div class="col-md-12">
-                 <%--      <div class="card-header bg-primary text-uppercase text-white">
-                <h5>Import Excel File</h5>
-            </div>--%>
-                <div class="col-md-3">
-                    <div class="form-group">
-                    <div class="input-group" style="z-index:1;">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="box box-primary">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">Consolidate Bank Statement</h3>
+
+                        </div>
+                        <!-- /.box-header -->
+                        <div class="box-body">
+                            <div class="col-md-12">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div class="input-group" style="z-index: 1;">
                                             <span class="input-group-addon">Site</span>
                                             <asp:DropDownList ID="ddlSite" runat="server" Enabled="false" CssClass="form-control"></asp:DropDownList>
                                         </div>
-                </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group" style="z-index: 1;">
+                                        <div class="input-group">
+                                            <span class="input-group-addon">Type</span>
+                                            <asp:DropDownList ID="ddlType" runat="server" CssClass="form-control">
+                                                <asp:ListItem Selected="True">CSV Format</asp:ListItem>
+                                                <asp:ListItem>Excel Format</asp:ListItem>
+                                            </asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-3">
+                                    <div class="input-group date" style="z-index: 1;">
+                                        <span class="input-group-addon">From Date</span>
+                                        <asp:TextBox ID="txtDate" AutoCompleteType="Disabled" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="input-group date" style="z-index: 1;">
+                                        <span class="input-group-addon">To Date</span>
+                                        <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right"
+                                            ClientIDMode="Static" AutoCompleteType="Disabled" autocomplete="off">
+                                        </asp:TextBox>
+                                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <asp:Button ID="btnView" runat="server" class="btn btn-primary"
+                                        Text="View" OnClick="btnView_Click"></asp:Button>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="col-md-3">
+                                        <div class="input-group date" style="z-index: 1;">
+                                            <span class="input-group-addon">Amount</span>
+                                            <asp:TextBox ID="txtAmount" runat="server" class="form-control pull-right"></asp:TextBox>
+
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <asp:Button ID="btnSearch" runat="server" class="btn btn-primary"
+                                            Text="Search" OnClick="btnSearch_Click"></asp:Button>
+                                    </div>
+                                </div>
+                                <div style="width: 100%; overflow: scroll; max-height: 700px">
+                                    
+                                    <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="False" BackColor="White" BorderColor="#CCCCCC" BorderStyle="None" BorderWidth="1px" CellPadding="3">
+                                        <EmptyDataTemplate>
+                                            <div class="text-center">No record found</div>
+                                        </EmptyDataTemplate>
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="SNo" HeaderStyle-Width="50px">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                </ItemTemplate>
+
+                                                <HeaderStyle Width="50px"></HeaderStyle>
+                                            </asp:TemplateField>
+                                            <asp:BoundField HeaderText="Bank Name" DataField="Bank" ItemStyle-Width="50px">
+                                                <ItemStyle Width="50px"></ItemStyle>
+                                            </asp:BoundField>
+                                            <asp:TemplateField HeaderText="Transaction Date">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTrnDate" runat="server" Text='<%# Eval("TransactionDate") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Description" HeaderStyle-Width="100px">
+                                                <ItemTemplate>
+                                                    <asp:TextBox ID="txtDescript" runat="server" CssClass="form-control" Text='<%# Eval("Description") %>'></asp:TextBox>
+                                                    <i class="fa fa-edit" id="iDescp" style="cursor: default; color: green;">Update</i>
+                                                </ItemTemplate>
+
+                                                <HeaderStyle Width="100px"></HeaderStyle>
+                                            </asp:TemplateField>
+                                            <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false">
+                                                <FooterStyle Wrap="False"></FooterStyle>
+
+                                                <HeaderStyle Wrap="False"></HeaderStyle>
+
+                                                <ItemStyle Wrap="False"></ItemStyle>
+                                            </asp:BoundField>
+                                            <asp:BoundField HeaderText="Debit" DataField="BDebit" />
+                                            <asp:BoundField HeaderText="Credit" DataField="BCredit" />
+                                            <asp:BoundField HeaderText="Cheque No" DataField="BCheque" />
+                                            <asp:TemplateField HeaderText="Bank Drops">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iBankDrop"></i>
+                                                    <asp:Label ID="lblBDrop" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Vendor Payment">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iBankPay"></i>
+                                                    <asp:Label ID="lblVPayment" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="CC(Bank Payment)">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iCreditPay"></i>
+                                                    <asp:Label ID="lblCrPayment" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="From Bank">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iFrBank"></i>
+                                                    <asp:Label ID="lblFrBank" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="To Bank">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iToBank"></i>
+                                                    <asp:Label ID="lblToBank" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Settlement">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iSattlement"></i>
+                                                    <asp:Label ID="lblSattlement" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Direct Reconcile">
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" id="iDiReconcile"></i>
+                                                    <asp:Label ID="lblDiReconcile" runat="server"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Reconcile Amount">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblReConcAmt" runat="server" Text='<%# Eval("TotalAmt") %>'></asp:Label>
+                                                    <i class="fa fa-edit" id="iReAmount" style="cursor: default;">Clear</i>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                        <FooterStyle BackColor="White" ForeColor="#000066" />
+                                        <HeaderStyle BackColor="#006699" Font-Bold="True" ForeColor="White" />
+                                        <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
+                                        <RowStyle ForeColor="#000066" />
+                                        <SelectedRowStyle BackColor="#669999" Font-Bold="True" ForeColor="White" />
+                                        <SortedAscendingCellStyle BackColor="#F1F1F1" />
+                                        <SortedAscendingHeaderStyle BackColor="#007DBB" />
+                                        <SortedDescendingCellStyle BackColor="#CAC9C9" />
+                                        <SortedDescendingHeaderStyle BackColor="#00547E" />
+                                    </asp:GridView>
+                                </div>
+                                <div>
+                                    <asp:Button ID="btnReconsile" runat="server" CssClass="btn btn-primary" Text="Reconcile" OnClick="btnReconsile_Click"></asp:Button>
+                                    <asp:Button ID="btnCreate" runat="server" CssClass="btn btn-success" Text="Create Reconcile No" OnClick="btnCreate_Click" Style="display: none"></asp:Button>
+                                </div>
+                                <div>
+                                    <asp:Label ID="lblReConcile" runat="server" Text=":: Reconciled Records ::" Style="font-size: 18px; color: #367FA9; font-weight: bold;"></asp:Label>
+                                </div>
+                                <div>
+                                    <div style="width: 100%; overflow: scroll; max-height: 700px">
+                                        <asp:GridView ID="gvRecon2" Width="600px" Height="150px" ShowHeader="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
+                                            <EmptyDataTemplate>
+                                                <div class="text-center">No record found</div>
+                                            </EmptyDataTemplate>
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="SNo">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Bank Name" DataField="Bank" />
+                                                <asp:BoundField HeaderText="Transaction Date" DataField="TransactionDate" />
+                                                <asp:BoundField HeaderText="Description" DataField="Description" />
+                                                <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false" />
+                                                <asp:BoundField HeaderText="Debit" DataField="BDebit" />
+                                                <asp:BoundField HeaderText="Credit" DataField="BCredit" />
+                                                <asp:BoundField HeaderText="Cheque No" DataField="BCheque" />
+                                                <asp:TemplateField HeaderText="Bank Drop Id">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReConBankDropId" runat="server" Text='<%# Eval("BankDropId") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Invoice Id">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReConInvId" runat="server" Text='<%# Eval("InvoiceId") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Invoice Return Id">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReConInvReturnId" runat="server" Text='<%# Eval("InvoiceReturnId") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="CC(Bank Payment)">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReConCrCard" runat="server" Text='<%# Eval("CreditCardSNo") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="From Bank">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReFrBank" runat="server" Text='<%# Eval("FrBank") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="To Bank">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("ToBank") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Settlement">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("SattlementNo") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="Direct Reconcile">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("DirConcile") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Reconcile Amount" DataField="TotalAmt" />
+                                                <asp:TemplateField HeaderText="Action">
+                                                    <ItemTemplate>
+                                                        <i class="fa fa-remove" id="iClearBank"></i>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="hfSNoRe" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="dialog" style="display: none; z-index: 2; background-color: lightblue;">
+                                <table id="tbl_rpt" class="table scrolltable">
+                                    <thead>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
                     </div>
 
-               <%-- <div class="col-md-4">
-                    <div class="form-group" style="z-index:1;">
-                    <div class="input-group">
-                                            <span class="input-group-addon">Type</span>
-                                            <asp:DropDownList ID="ddlType" runat="server" CssClass="form-control" ></asp:DropDownList>
-                                        </div>
                 </div>
-                </div>--%>
-                
-                
-                <div class="col-md-4">
-                    <div class="input-group date" style="z-index:1;">
-                <span class="input-group-addon">From Date</span>
-                  <asp:TextBox ID="txtDate"  AutoCompleteType="Disabled" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
-                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-              </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="input-group date" style="z-index:1;">
-                <span class="input-group-addon">To Date</span>
-                  <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right"
-                      ClientIDMode="Static" AutoCompleteType="Disabled" autocomplete="off">
-                  </asp:TextBox>
-                        <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-              </div>
-                </div>
-                <div class="col-md-1">
-                    <asp:Button ID="btnView" runat="server" class="btn btn-primary"
-                                                Text="View" OnClick="btnView_Click"></asp:Button>
-                </div>
-                
-           <div style="width:100%;overflow:scroll;max-height:700px">
-               <asp:GridView ID="GridView1" Width="600px" Height="150px" ShowHeader="true"  runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
-                    <EmptyDataTemplate>
-                        <div class="text-center">No record found</div>
-                    </EmptyDataTemplate>
-                    <Columns>
-                        <asp:TemplateField HeaderText="SNo">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:BoundField HeaderText="Bank Name" DataField="Bank"/>
-                        <%--<asp:BoundField HeaderText="Transaction Date" DataField="TransactionDate"/>--%>
-                        <asp:TemplateField HeaderText="Transaction Date">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblTrnDate" runat="server" Text='<%# Eval("TransactionDate") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Description">
-                                        <ItemTemplate>
-                                            <asp:TextBox ID="txtDescript" runat="server" CssClass="form-control" Text='<%# Eval("Description") %>' style="width:200px;"></asp:TextBox>                                            
-                                            <i class="fa fa-edit" id="iDescp" style="cursor:default;color:green;">Update</i>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false"/>
-                        <asp:BoundField HeaderText="Debit" DataField="BDebit"/>
-                        <asp:BoundField HeaderText="Credit" DataField="BCredit"/>
-                        <asp:BoundField HeaderText="Cheque No" DataField="BCheque"/>
-                        <asp:TemplateField HeaderText="Bank Drops">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iBankDrop"></i>
-                                            <asp:Label ID="lblBDrop" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Vendor Payment">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iBankPay"></i>
-                                            <asp:Label ID="lblVPayment" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="CC(Bank Payment)">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iCreditPay"></i>
-                                            <asp:Label ID="lblCrPayment" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="From Bank">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iFrBank"></i>
-                                            <asp:Label ID="lblFrBank" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="To Bank">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iToBank"></i>
-                                            <asp:Label ID="lblToBank" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Settlement">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iSattlement"></i>
-                                            <asp:Label ID="lblSattlement" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Direct Reconcile">
-                                        <ItemTemplate>
-                                            <i class="fa fa-edit" id="iDiReconcile"></i>
-                                            <asp:Label ID="lblDiReconcile" runat="server"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Reconcile Amount">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReConcAmt" runat="server" Text='<%# Eval("TotalAmt") %>'></asp:Label>
-                                            <i class="fa fa-edit" id="iReAmount" style="cursor:default;">Clear</i>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="">
-                                        <ItemTemplate>
-                                            <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                    </Columns>
-                </asp:GridView>
-           </div>
-                <div>
-                    <asp:Button ID="btnReconsile" runat="server" CssClass="btn btn-primary" Text="Reconcile" OnClick="btnReconsile_Click"></asp:Button>
-                    <asp:Button ID="btnCreate" runat="server" CssClass="btn btn-success" Text="Create Reconcile No" OnClick="btnCreate_Click" Style="display:none"></asp:Button>
-                </div>
-                <div>
-                    <asp:Label ID="lblReConcile" runat="server" Text=":: Reconciled Records ::" style="font-size:18px;color:#367FA9;font-weight:bold;"></asp:Label>
-                </div>
-                <div>
-                    <div style="width:100%;overflow:scroll;max-height:700px">
-               <asp:GridView ID="gvRecon2" Width="600px" Height="150px" ShowHeader="true"  runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
-                    <EmptyDataTemplate>
-                        <div class="text-center">No record found</div>
-                    </EmptyDataTemplate>
-                    <Columns>
-                        <asp:TemplateField HeaderText="SNo">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:BoundField HeaderText="Bank Name" DataField="Bank"/>
-                        <asp:BoundField HeaderText="Transaction Date" DataField="TransactionDate"/>
-                        <asp:BoundField HeaderText="Description" DataField="Description"/>
-                        <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false"/>
-                        <asp:BoundField HeaderText="Debit" DataField="BDebit"/>
-                        <asp:BoundField HeaderText="Credit" DataField="BCredit"/>
-                        <asp:BoundField HeaderText="Cheque No" DataField="BCheque"/> 
-                         <asp:TemplateField HeaderText="Bank Drop Id">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReConBankDropId" runat="server" Text='<%# Eval("BankDropId") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                         <asp:TemplateField HeaderText="Invoice Id">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReConInvId" runat="server" Text='<%# Eval("InvoiceId") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                         <asp:TemplateField HeaderText="Invoice Return Id">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReConInvReturnId" runat="server" Text='<%# Eval("InvoiceReturnId") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="CC(Bank Payment)">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReConCrCard" runat="server" Text='<%# Eval("CreditCardSNo") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>                        
-                        <asp:TemplateField HeaderText="From Bank">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReFrBank" runat="server" Text='<%# Eval("FrBank") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>                        
-                        <asp:TemplateField HeaderText="To Bank">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("ToBank") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Settlement">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("SattlementNo") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Direct Reconcile">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("DirConcile") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:BoundField HeaderText="Reconcile Amount" DataField="TotalAmt"/>
-                        <asp:TemplateField HeaderText="Action">
-                                        <ItemTemplate>
-                                            <i class="fa fa-remove" id="iClearBank"></i>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                        <asp:TemplateField HeaderText="">
-                                        <ItemTemplate>
-                                            <asp:Label ID="hfSNoRe" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                    </Columns>
-                </asp:GridView>
-           </div>
-                </div>
-                </div> 
-                <div id="dialog" style="display: none;z-index:2;background-color:lightblue;"> 
-        <table id="tbl_rpt" class="table scrolltable">
-                            <thead>
-                            </thead>
-                            <tbody>
-                            </tbody>
-                        </table>
+            </div>
+        </section>
 
-        </div>
-                </div>
-                 </div>
+    </div>
 
-      </div>      
-    </div>
-            </section>
-        
-    </div>
-    
     <script type="text/javascript">
         $(function () {
             $(".select2").select2();
@@ -275,11 +302,16 @@
     </script>
     <script type="text/javascript">
         $(document).on("click", "[id*=iBankDrop]", function (ele) {
+            if ($("#divamt").length) {
+                $("#divamt").hide();
+            }
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
             var frdt = $("#txtDate").val();
             var todt = row.find("td").eq(2).find("span").eq(0).html();
-            var eid = eids + "|" + frdt + "|" + todt;
+            var eid = eids + "|" + frdt + "|" + todt + "|" + siteid;
             $.ajax({
                 type: "POST",
                 url: "/EOD/ConsolidateBankStatement.aspx/GetBankDrop",
@@ -291,8 +323,7 @@
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
                     $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Bank Drop Date</label></th><th><label style="font-size:16px;">Bank</label></th><th><label style="font-size:16px;">Particular</label></th><th><label style="font-size:16px;">Amount</label></th><th><label style="font-size:16px;">BankDropId</label></th></tr>');
-                    row = "";
-                    row1 = "";
+                    var row1 = "";
                     var flag = 1;
                     for (var key in data) {
                         row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
@@ -301,6 +332,17 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
+                    // Add Search Box if it doesn't exist
+                    if ($('#searchInput').length === 0) {
+                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
+                    }
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
+
                     $("#dialog").dialog({
                         title: "Bank Drop Details",
                         maxWidth: 720,
@@ -315,6 +357,7 @@
                                     var amt = 0.00;
                                     var bdid = "";
                                     $("#tbl_rpt input[type=checkbox]:checked").each(function () {
+                                        debugger;
                                         var this_row = $(this).closest("tr")[0];
                                         var _TrnDate = this_row.cells[1].innerHTML;
                                         var _Bank = this_row.cells[2].innerHTML;
@@ -324,8 +367,7 @@
                                         amt = parseFloat(amt) + parseFloat(_Amt);
                                         if (bdid == "") {
                                             bdid = _bid;
-                                        }
-                                        else {
+                                        } else {
                                             bdid = bdid + "," + _bid;
                                         }
                                     });
@@ -337,9 +379,9 @@
                                             contentType: "application/json; charset=utf-8",
                                             dataType: "Json",
                                             success: function (response) {
-                                                $("#dialog").dialog("close");                                                
+                                                window.location.reload();
                                                 alert('This Record Successfully Reconciled');
-                                                location.reload();
+
                                             },
                                             failure: function (response) {
                                                 alert(response.responseText);
@@ -368,14 +410,17 @@
                     alert(response.responseText);
                 }
             });
+        });
 
-        }); 
-        $(document).on("click", "[id*=iBankPay]", function (ele) {
+       $(document).on("click", "[id*=iBankPay]", function (ele) {
             var row = $(this).closest("tr");
+            var ddlSite = $("[id*=ddlSite]");
+            var selectedText = ddlSite.find("option:selected").text();
+            var siteid = ddlSite.val();
             var eids = row.find("td").eq(16).find("span").eq(0).html();
             var frdt = $("#txtDate").val();
             var todt = row.find("td").eq(2).find("span").eq(0).html();
-            var eid = eids + "|" + frdt + "|" + todt;
+            var eid = eids + "|" + frdt + "|" + todt + "|" + siteid;
             $.ajax({
                 type: "POST",
                 url: "/EOD/ConsolidateBankStatement.aspx/GetVendorPay",
@@ -397,6 +442,15 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
+                    if ($('#searchInput').length === 0) {
+                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
+                    }
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
                     $("#dialog").dialog({
                         title: "Invoice Details",
                         maxWidth: 720,
@@ -558,7 +612,7 @@
                 }
             });
 
-        }); 
+        });
         $(document).on("click", "[id*=iReAmount]", function (ele) {
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(16).find("span").eq(0).html();
@@ -598,7 +652,7 @@
                 dataType: "Json",
                 success: function (response) {
                     alert('This Record Successfully Unreconciled');
-                    location.reload();                    
+                    location.reload();
                 },
                 failure: function (response) {
                     alert(response.responseText);
@@ -622,7 +676,7 @@
                 dataType: "Json",
                 success: function (response) {
                     alert('Update Description Successfully.');
-                    location.reload();
+                    //location.reload();
                 },
                 failure: function (response) {
                     alert(response.responseText);
@@ -786,57 +840,6 @@
             });
 
         });
-        //$(document).on("click", "[id*=lblReConCrCard]", function (ele) {
-        //    var row = $(this).closest("tr");
-        //    var eid = row.find("td").eq(11).find("span").eq(0).html();
-        //    $.ajax({
-        //        type: "POST",
-        //        url: "/EOD/ConsolidateBankStatement.aspx/GetBDropCrCardDetail",
-        //        data: '{eid: "' + eid + '" }',
-        //        contentType: "application/json; charset=utf-8",
-        //        dataType: "Json",
-        //        success: function (response) {
-        //            $('#tbl_rpt thead').empty();
-        //            $('#tbl_rpt tbody').empty();
-        //            var data = JSON.parse(response.d);
-        //            $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Transaction Date</label></th><th><label style="font-size:16px;">Bank</label></th><th><label style="font-size:16px;">Description</label></th><th><label style="font-size:16px;">Amount</label></th><th><label style="font-size:16px;">Sr. Id</label></th></tr>');
-        //            row = "";
-        //            row1 = "";
-        //            var flag = 1;
-        //            for (var key in data) {
-        //                row1 = "<tr>";
-        //                for (var k in data[key]) {
-        //                    row1 = row1 + '</td><td>' + data[key][k] + '</td>';
-        //                }
-        //                $('#tbl_rpt tbody').append(row1 + '</tr>');
-        //            }
-        //            $("#dialog").dialog({
-        //                title: "Credit Card Details",
-        //                maxWidth: 720,
-        //                maxHeight: 400,
-        //                width: 720,
-        //                height: 400,
-        //                buttons: {
-        //                    "Ok": {
-        //                        text: 'Ok',
-        //                        class: 'btn btn-default',
-        //                        click: function () {
-        //                            $(this).dialog("close");
-        //                        }
-        //                    }
-        //                },
-        //                modal: true
-        //            });
-        //        },
-        //        failure: function (response) {
-        //            alert(response.responseText);
-        //        },
-        //        error: function (response) {
-        //            alert(response.responseText);
-        //        }
-        //    });
-
-        //});
         $(document).on("click", "[id*=iToBank]", function (ele) {
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(16).find("span").eq(0).html();
@@ -861,6 +864,15 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
+                    if ($('#searchInput').length === 0) {
+                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
+                    }
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
                     $("#dialog").dialog({
                         title: "Bank Name",
                         maxWidth: 720,
@@ -876,9 +888,9 @@
                                     $("#tbl_rpt input[type=radio]:checked").each(function () {
                                         var this_row = $(this).closest("tr")[0];
                                         bdid = this_row.cells[1].innerHTML;
-                                        bdid +="|"+ this_row.cells[2].innerHTML;
+                                        bdid += "|" + this_row.cells[2].innerHTML;
                                     });
-                                    eids = eid +"|"+bdid,
+                                    eids = eid + "|" + bdid,
                                         $.ajax({
                                             type: "POST",
                                             url: "/EOD/ConsolidateBankStatement.aspx/ConsoToBank",
@@ -918,7 +930,7 @@
                 }
             });
 
-        }); 
+        });
         $(document).on("click", "[id*=iFrBank]", function (ele) {
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(16).find("span").eq(0).html();
@@ -943,6 +955,15 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
+                    if ($('#searchInput').length === 0) {
+                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
+                    }
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        });
+                    });
                     $("#dialog").dialog({
                         title: "Bank Name",
                         maxWidth: 720,
@@ -1003,30 +1024,33 @@
         });
         $(document).on("click", "[id*=iDiReconcile]", function (ele) {
             var row = $(this).closest("tr");
-            var eid = row.find("td").eq(16).find("span").eq(0).html();            
-                    $.ajax({
-                        type: "POST",
-                        url: "/EOD/ConsolidateBankStatement.aspx/DiReconcile",
-                        data: '{eid: "' + eid + '" }',
-                        contentType: "application/json; charset=utf-8",
-                        dataType: "Json",
-                        success: function (response) {
-                            //$("#dialog").dialog("close");
-                            alert('This Record Successfully Reconciled');
-                            location.reload();
-                        },
-                        failure: function (response) {
-                            alert(response.responseText);
-                        },
-                        error: function (response) {
-                            alert(response.responseText);
-                        }
-                    });
-        }); 
+            if ($("#divamt").length) {
+                $("#divamt").hide();
+            }           
+            var eid = row.find("td").eq(16).find("span").eq(0).html();
+            $.ajax({
+                type: "POST",
+                url: "/EOD/ConsolidateBankStatement.aspx/DiReconcile",
+                data: '{eid: "' + eid + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "Json",
+                success: function (response) {
+                    //$("#dialog").dialog("close");
+                    alert('This Record Successfully Reconciled');
+                    location.reload();
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
         $(document).on("click", "[id*=iSattlement]", function (ele) {
+            $("#divamt").hide();
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
-            //var frdt = $("#txtDate").val();
             var todt = row.find("td").eq(2).find("span").eq(0).html();
             var eid = eids + "|" + todt;
             $.ajax({
@@ -1039,14 +1063,13 @@
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
-                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site</label></th><th><label style="font-size:16px;">Settlement Date</label></th><th><label style="font-size:16px;">Settlement Amount</label></th><th><label style="font-size:16px;">Settlement Id</label></th></tr>');
-                    row = "";
-                    row1 = "";
-                    var flag = 1;
+                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Settlement Date</label></th><th><label style="font-size:16px;">Settlement Amount</label></th><th><label style="font-size:16px;">Site</label></th><th><label style="font-size:16px;">Settlement Id</label></th></tr>');
+                    var row = "";
+                    var row1 = "";
                     for (var key in data) {
-                        row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
+                        row1 = "<tr><td><input type='checkbox' id='chk1' onclick='calculateAmount()'></td>";
                         for (var k in data[key]) {
-                            row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            row1 = row1 + '<td>' + data[key][k] + '</td>';
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -1056,8 +1079,12 @@
                         maxHeight: 400,
                         width: 720,
                         height: 400,
-                        buttons: {
-                            "Save": {
+                        create: function () {
+                            $(this).closest(".ui-dialog").find(".ui-dialog-buttonpane")
+                                .prepend('<div style="float:left; padding: 10px;" id=divamt>Total Amount: $<span id="lbltotalamount">0.00</span></div>');
+                        },
+                        buttons: [
+                            {
                                 text: 'Match',
                                 class: 'btn btn-primary',
                                 click: function () {
@@ -1067,13 +1094,12 @@
                                         var this_row = $(this).closest("tr")[0];
                                         var _Site = this_row.cells[1].innerHTML;
                                         var _VNo = this_row.cells[2].innerHTML;
-                                        var _Amt = this_row.cells[3].innerHTML;
+                                        var _Amt = this_row.cells[2].innerHTML;
                                         var _bid = this_row.cells[4].innerHTML;
                                         amt = parseFloat(amt) + parseFloat(_Amt);
                                         if (bdid == "") {
                                             bdid = _bid;
-                                        }
-                                        else {
+                                        } else {
                                             bdid = bdid + "," + _bid;
                                         }
                                     });
@@ -1098,14 +1124,14 @@
                                         });
                                 }
                             },
-                            "Cancel": {
+                            {
                                 text: 'Cancel',
                                 class: 'btn btn-default',
                                 click: function () {
                                     $(this).dialog("close");
                                 }
                             }
-                        },
+                        ],
                         modal: true
                     });
                 },
@@ -1116,6 +1142,69 @@
                     alert(response.responseText);
                 }
             });
-        }); 
-</script>
+        });
+
+        function calculateAmount() {
+            var amt = 0.00;
+            $("#divamt").show();
+            $("#tbl_rpt input[type=checkbox]:checked").each(function () {
+                var this_row = $(this).closest("tr")[0];
+                var _Amt = this_row.cells[2].innerHTML;
+                amt = parseFloat(amt) + parseFloat(_Amt);
+            });
+            $('#lbltotalamount').text(amt.toFixed(2));
+        }
+    </script>
+    <script type="text/javascript">
+        var GridId = "<%=GridView1.ClientID %>";
+        var ScrollHeight = 300;
+        window.onload = function () {
+            var grid = document.getElementById(GridId);
+            var gridWidth = grid.offsetWidth;
+            var gridHeight = grid.offsetHeight;
+            var headerCellWidths = new Array();
+            for (var i = 0; i < grid.getElementsByTagName("TH").length; i++) {
+                headerCellWidths[i] = grid.getElementsByTagName("TH")[i].offsetWidth;
+            }
+            grid.parentNode.appendChild(document.createElement("div"));
+            var parentDiv = grid.parentNode;
+
+            var table = document.createElement("table");
+            for (i = 0; i < grid.attributes.length; i++) {
+                if (grid.attributes[i].specified && grid.attributes[i].name != "id") {
+                    table.setAttribute(grid.attributes[i].name, grid.attributes[i].value);
+                }
+            }
+            table.style.cssText = grid.style.cssText;
+            table.style.width = gridWidth + "px";
+            table.appendChild(document.createElement("tbody"));
+            table.getElementsByTagName("tbody")[0].appendChild(grid.getElementsByTagName("TR")[0]);
+            var cells = table.getElementsByTagName("TH");
+
+            var gridRow = grid.getElementsByTagName("TR")[0];
+            for (var i = 0; i < cells.length; i++) {
+                var width;
+                if (headerCellWidths[i] > gridRow.getElementsByTagName("TD")[i].offsetWidth) {
+                    width = headerCellWidths[i];
+                }
+                else {
+                    width = gridRow.getElementsByTagName("TD")[i].offsetWidth;
+                }
+                cells[i].style.width = parseInt(width - 3) + "px";
+                gridRow.getElementsByTagName("TD")[i].style.width = parseInt(width - 3) + "px";
+            }
+            parentDiv.removeChild(grid);
+
+            var dummyHeader = document.createElement("div");
+            dummyHeader.appendChild(table);
+            parentDiv.appendChild(dummyHeader);
+            var scrollableDiv = document.createElement("div");
+            if (parseInt(gridHeight) > ScrollHeight) {
+                gridWidth = parseInt(gridWidth) + 17;
+            }
+            scrollableDiv.style.cssText = "overflow:auto;height:" + ScrollHeight + "px;width:" + gridWidth + "px";
+            scrollableDiv.appendChild(grid);
+            parentDiv.appendChild(scrollableDiv);
+        }
+    </script>
 </asp:Content>

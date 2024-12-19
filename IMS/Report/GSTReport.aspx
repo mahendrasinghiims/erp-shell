@@ -446,7 +446,7 @@
                                             //'<td class="tableAmount">' + parseFloat(item.TotalGSTReceivedOnSale).toFixed(2) + '</td>' +
                                             //'<td class="tableAmount">' + parseFloat(item.TotalGSTReceivedOnFuelCommission).toFixed(2) + '</td>' +
                                             //'<td class="tableAmount">' + parseFloat(item.TotalGSTPaidOnInvoice).toFixed(2) + '</td>' +
-                                            '<td style="text-align:center"><a id="aid" href="../EOD/Invoice.aspx?EODDt=' + item.StrDate + '&VId=' + item.InvoiceID + '&SId=' + item.SiteCode + '" target="_blank">' + parseFloat(item.TotalGSTPaidOnInvoice).toFixed(2)+ '</a></td>' +
+                                            '<td style="text-align:center"><a id="aid" href="Invoice.aspx?EODDt=' + item.StrDate + '&VId=' + item.InvoiceID + '&SId=' + item.SiteCode + '" target="_blank">' + parseFloat(item.TotalGSTPaidOnInvoice).toFixed(2)+ '</a></td>' +
                                             //'<td class="tableAmount">' + parseFloat(item.TotalGSTPaidOnRent).toFixed(2) + '</td>' +
                                             '<td class="tableAmount">' + parseFloat(item.TotalGSTPaid).toFixed(2) + '</td>' +
                                             '<td class="tableAmount">' + parseFloat(item.TotalGSTReceived).toFixed(2) + '</td>' +

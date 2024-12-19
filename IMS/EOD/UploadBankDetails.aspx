@@ -57,7 +57,7 @@
                     <div class="form-group">
                     <div class="input-group">
                                             <span class="input-group-addon">Bank</span>
-                                            <asp:DropDownList ID="ddlBank" runat="server" CssClass="form-control"></asp:DropDownList>
+                                            <asp:DropDownList ID="ddlBank" runat="server" CssClass="form-control" AutoPostBack="True" OnSelectedIndexChanged="ddlBank_SelectedIndexChanged"></asp:DropDownList>
                                         </div>
                 </div>
                 </div>
@@ -125,7 +125,7 @@
                 </div>
                 <div class="col-md-12">
            <div style="width:100%;overflow:scroll;max-height:700px">
-               <asp:GridView ID="GridView1" Width="600px" Height="150px" ShowHeader="true"  runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
+               <asp:GridView ID="GridView1" Width="100%" Height="150px" ShowHeader="true"  runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
                     <EmptyDataTemplate>
                         <div class="text-center">No record found</div>
                     </EmptyDataTemplate>

@@ -16,7 +16,7 @@
     </asp:ScriptManager>--%>
     <%--<asp:UpdatePanel ID="pnl" runat="server">
         <ContentTemplate>--%>
-            <div class="content-wrapper" style="min-height: 560px;"  id="form" runat="server">
+            <div class="content-wrapper" style="min-height: 560px;" >
                 <section class="content-header">
                     <h1>
                         <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
@@ -64,7 +64,7 @@
 
                                 </div>
                                 <!-- /.box-header -->
-                                <div class="box-body">
+                                <div class="box-body"  id="form" runat="server">
                                     <div class="col-md-4">
                                         <div class="input-group">
                                             <span class="input-group-addon"><i>Bank</i></span>
@@ -109,7 +109,7 @@
                                                         <asp:TextBox ID="txtChequeBankName" runat="server" class="form-control"></asp:TextBox>
                                                     </FooterTemplate>
                                                 </asp:TemplateField>
-                                                <asp:TemplateField HeaderText="Invoice No" HeaderStyle-HorizontalAlign="Center">
+                                                <asp:TemplateField HeaderText="Invoice No" HeaderStyle-HorizontalAlign="Center" Visible="false">
                                                     <ItemTemplate>
                                                         <asp:Label ID="lblInvoiceNo" runat="server" Text='<%# Eval("InvoiceNo") %>'></asp:Label>
                                                     </ItemTemplate>

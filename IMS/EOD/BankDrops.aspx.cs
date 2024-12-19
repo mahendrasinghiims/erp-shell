@@ -71,8 +71,9 @@ namespace IMS.EOD
 
                     if (Request.QueryString["vid"] != null)
                     {
-                        //_BankDropId = Convert.ToDecimal(Request.QueryString["vid"]);
+                        ViewState["BankDropId"] = Convert.ToDecimal(Request.QueryString["vid"]);
                         PopulateRecordForStatus();
+                        BindEODfile();
                     }
                     DisableEnable();
                 }
@@ -140,8 +141,6 @@ namespace IMS.EOD
                     gvCash.DataSource = dtBlank;
                     gvCash.DataBind();
                 }
-                //txtCashPaidToEmp.Text = result.CashPaidToEmp.ToString();
-                //ddlThirdPartyEmp.SelectedValue = result.CashPaidToEmpNm;
                 txtInit.Text = result.InitiateComment;
                 bool isApproved = new AuditProvider().GetStatusByCashPayoutId(Convert.ToInt32(ViewState["BankDropId"]), Session["SId"].ToString());
                 if (!isApproved && Session["mRoleID"].ToString() == "3")
@@ -163,7 +162,16 @@ namespace IMS.EOD
         {
             if (Convert.ToInt32(ViewState["BankDropId"]) > 0M)
             {
-                var result = new BankDropProvider().GetBankDropDetailsForBankDropStatusById(Convert.ToInt32(ViewState["BankDropId"]), Session["SId"].ToString());
+                string siteCode = "";
+                if(Request.QueryString["vid"]!=null)
+                {
+                    siteCode = Request.QueryString["SId"];
+                }
+                else
+                {
+                    siteCode = Session["SId"].ToString();
+                }
+                var result = new BankDropProvider().GetBankDropDetailsForBankDropStatusById(Convert.ToInt32(ViewState["BankDropId"]), siteCode);
                 ddlBank.SelectedValue = result.Bank;
                 txtDocDate.Text = result.SaleDocDate.ToString("dd-MMM-yyyy");
                 txtDocNo.Text = result.SaleDocId;
@@ -211,7 +219,7 @@ namespace IMS.EOD
                     btnSubmit.Text = "Update";
                 }
             }
-        }
+        }        
         public void BindInvoiceDropdown()
         {
             var result = new BankDropProvider().GetInvoiceNoForDropdown(_TransactionDocDate, Session["SId"].ToString());

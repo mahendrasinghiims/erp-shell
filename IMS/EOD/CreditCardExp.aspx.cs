@@ -18,8 +18,10 @@ namespace IMS.EOD
         {
             if (!IsPostBack)
             {
-                if (Session["EODDt"].ToString() != string.Empty)
+                if (Session["EODDt"] != null)
                     txtDate.Text = Session["EODDt"].ToString();
+                if (Session["DEODt"] != null)
+                    txtDate.Text = Session["DEODt"].ToString();
                 Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
                 ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
                 if (Session["SId"].ToString() != string.Empty)
@@ -53,8 +55,41 @@ namespace IMS.EOD
                     ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 }
                 BindGridview();
+                if (Request.QueryString["sno"] != null)
+                {
+                    GetCreditCardExpDetail(Convert.ToInt32(Request.QueryString["sno"]));
+                }
                 //ddlSite.Enabled = false;
             }
+        }
+        private void GetCreditCardExpDetail(int sno)
+        {
+            dtCard = Query.ShowResult.FetchDataTable("SELECT [SNo],[Company],[dbo].[udf_Site]([SiteId]) AS [SiteId],[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],[CrCardNm],[CrCardNo],[dbo].[udf_Vendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[NetAmt],[Particular],[CreateDt],[CardStatus],[ReconcileStatus],[EXPLink] FROM [CreditCardExp] WHERE sno='" + sno + "' ");
+            if (dtCard != null)
+            {
+                ddlSite.SelectedValue = dtCard.Rows[0]["SiteId"].ToString();
+                Query.FillDDNon(ddlVendor, "SELECT [VendorCode],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + ddlSite.SelectedValue + "' ORDER BY [VendorName]", "VendorName", "VendorCode");
+                ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
+                ddlVendor.SelectedValue = dtCard.Rows[0]["Vendors"].ToString();
+                //hfSNo.Value = (gvCrCard.SelectedRow.FindControl("hfgSNo") as HiddenField).Value;
+                txtTransDate.Text = dtCard.Rows[0]["TransDate"].ToString(); 
+                Query.FillDDNon(ddlCrCard, "SELECT [CrCardNm],[CrCardNm] AS [crCode] FROM [CreditCardMaster] WHERE [SiteId]='" + ddlSite.SelectedValue + "' ORDER BY [CrCardNm]", "CrCardNm", "crCode");
+                ddlCrCard.Items.Insert(0, new ListItem("---Select---", "0"));
+                ddlCrCard.SelectedValue = dtCard.Rows[0]["CrCardNm"].ToString();
+                txtCrCardNo.Text = dtCard.Rows[0]["CrCardNo"].ToString();
+                txtVNo.Text = dtCard.Rows[0]["VoucherNo"].ToString(); 
+                txtDate.Text = dtCard.Rows[0]["VoucherDate"].ToString();
+                txtVDocNo.Text = dtCard.Rows[0]["VendorDocNo"].ToString();
+                txtTransAmount.Text = dtCard.Rows[0]["TransAmt"].ToString();
+                txtGST.Text = dtCard.Rows[0]["GST"].ToString(); 
+                txtPST.Text = dtCard.Rows[0]["PST"].ToString();
+                txtNetAmt.Text = dtCard.Rows[0]["NetAmt"].ToString();
+                txtParticular.Text = dtCard.Rows[0]["Particular"].ToString();
+                btnCreate.Style["display"] = "none";
+                btnUpdate.Style["display"] = "none";
+                btnDelete.Style["display"] = "none";
+            }
+            
         }
         private void BindGridview()
         {
@@ -129,6 +164,10 @@ namespace IMS.EOD
                 {
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please Enter Mandatory Fields.');", true);
                 }
+            }
+            else
+            {
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please Enter Mandatory Fields.');", true);
             }
         }
         protected void ddlSite_SelectedIndexChanged(object sender, EventArgs e)

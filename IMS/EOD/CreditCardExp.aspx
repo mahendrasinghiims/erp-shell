@@ -21,14 +21,14 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group date">
-                                    <span class="input-group-addon">Voucher Date</span>
-                                    <asp:TextBox ID="txtDate" AutoCompleteType="Disabled" autocomplete="off" runat="server" ReadOnly="true" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                                    <span class="input-group-addon">Voucher Date<span style="color:red">*</span></span>
+                                    <asp:TextBox ID="txtDate" AutoCompleteType="Disabled" autocomplete="off" Enabled="false" runat="server" ReadOnly="true" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
                                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                         <div class="input-group date">                                            
-                                    <span class="input-group-addon">Trans. Date</span>
+                                    <span class="input-group-addon">Trans. Date<span style="color:red">*</span></span>
                                     <asp:TextBox ID="txtTransDate" AutoCompleteType="Disabled" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
                                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                         </div>
@@ -37,19 +37,19 @@
                             <div class="col-md-12" style="padding-top:4px;">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Site</i></span>
+                                    <span class="input-group-addon"><i>Site<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlSite" runat="server" class="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlSite_SelectedIndexChanged"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Credit Card</i></span>
+                                    <span class="input-group-addon"><i>Credit Card<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlCrCard" runat="server" class="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlCrCard_SelectedIndexChanged"></asp:DropDownList>
                                 </div>
                             </div>
                                  <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Credit Card No</i></span>
+                                    <span class="input-group-addon"><i>Credit Card No<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtCrCardNo" runat="server" class="form-control" ReadOnly="true"></asp:TextBox>
                                 </div>
                             </div>                                                           
@@ -57,19 +57,19 @@
                                 <div class="col-md-12" style="padding-top:4px;">
                                     <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Vendor</i></span>
+                                    <span class="input-group-addon"><i>Vendor<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlVendor" runat="server" class="form-control"></asp:DropDownList>
                                 </div>
                             </div> 
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Vendor Doc. No</i></span>
+                                    <span class="input-group-addon"><i>Vendor Doc. No<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtVDocNo" runat="server" class="form-control"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Trans. Amount</i></span>
+                                    <span class="input-group-addon"><i>Trans. Amount<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtTransAmount" runat="server" class="form-control" Text="0.00" style="text-align:right;padding-right:10px;" AutoPostBack="true" OnTextChanged="txtTransAmount_TextChanged"></asp:TextBox>
                                 </div>
                             </div>
@@ -77,19 +77,19 @@
                         <div class="col-md-12" style="padding-top:4px;">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>GST</i></span>
+                                    <span class="input-group-addon"><i>GST<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtGST" runat="server" class="form-control" Text="0.00" style="text-align:right;padding-right:10px;" AutoPostBack="true" OnTextChanged="txtTransAmount_TextChanged"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>PST</i></span>
+                                    <span class="input-group-addon"><i>PST<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtPST" runat="server" class="form-control" Text="0.00" style="text-align:right;padding-right:10px;" AutoPostBack="true" OnTextChanged="txtTransAmount_TextChanged"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Net Amount</i></span>
+                                    <span class="input-group-addon"><i>Net Amount<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtNetAmt" runat="server" class="form-control" Text="0.00" style="text-align:right;padding-right:10px;" ReadOnly="true"></asp:TextBox>
                                 </div>
                             </div>                            
@@ -97,7 +97,7 @@
                         <div class="col-md-12" style="padding-top:4px;">
                             <div class="col-md-12">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Particular</i></span>
+                                    <span class="input-group-addon"><i>Particular<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtParticular" runat="server" class="form-control"></asp:TextBox>
                                 </div>
                             </div>
@@ -105,7 +105,7 @@
                         <div class="col-md-12" style="padding-top:4px;">
                             <div class="col-md-12">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Upload File</i></span>
+                                    <span class="input-group-addon"><i>Upload File<span style="color:red">*</span></i></span>
                                     <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
                                 </div>
                             </div>

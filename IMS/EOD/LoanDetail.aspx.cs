@@ -31,6 +31,19 @@ namespace IMS.EOD
         }
         protected void gvClintList_RowCommand(object sender, GridViewCommandEventArgs e)
         {
+            ddlConsultantName_SelectedIndexChanged(null, null);
+            int row = Convert.ToInt32(e.CommandArgument);
+            Label lblLoanId = (Label)gvClintList.Rows[row].FindControl("lblLoanId");
+            Label lblMODID = (Label)gvClintList.Rows[row].FindControl("lblMODID");
+            Label lblConsultantId = (Label)gvClintList.Rows[row].FindControl("lblConsultantId");
+            Label lblClientID = (Label)gvClintList.Rows[row].FindControl("lblClientID");
+            ddlClient.SelectedValue = lblClientID.Text;
+            ddlConsultantName.SelectedValue = lblConsultantId.Text;
+            ddlmode.SelectedValue = lblMODID.Text;
+            txtAmount.Text= ((Label)gvClintList.Rows[row].FindControl("lblPaymentAmount")).Text;
+            txtPaidTo.Text = ((Label)gvClintList.Rows[row].FindControl("lblPaidTo")).Text;
+            txtDate.Text = ((Label)gvClintList.Rows[row].FindControl("lblTransactionDate")).Text;
+
         }
 
         private void FillCLientlist()
@@ -134,7 +147,7 @@ namespace IMS.EOD
             {
                 if (filedata.PostedFile.FileName != "" && filedata.PostedFile.FileName != null)
                 {
-                    string filedir =Server.MapPath("/FileUpload/LoanDetail/"+Session["sid"]+"/");
+                    string filedir = Server.MapPath("/FileUpload/LoanDetail/" + Session["sid"] + "/");
                     if (!Directory.Exists(filedir))
                     {
                         Directory.CreateDirectory(filedir);
@@ -152,12 +165,12 @@ namespace IMS.EOD
                         if (imgType.Trim() == "image/jpeg" || imgType.Trim() == "image/jpg" || imgType.Trim() == "image/pjpeg" || imgType.Trim() == "application/msword" || imgType.Trim() == "text/plain" || imgType.Trim() == "application/vnd.ms-excel" || imgType.Trim() == "application/pdf" || imgType.Trim() == "image/png" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                         {
                             fileName = filedata.PostedFile.FileName.ToString().Substring(filedata.PostedFile.FileName.ToString().LastIndexOf("\\") + 1);
-                           
+
                             filePath = Path.Combine((filedir), fileName);
                             if (File.Exists(filePath))
                                 File.Delete(filePath);
                             filedata.PostedFile.SaveAs(filePath);
-                            
+
                         }
                     }
                 }

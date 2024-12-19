@@ -20,21 +20,25 @@ namespace IMS.EOD
         DataTable dtmax = new DataTable();
         protected void Page_Load(object sender, EventArgs e)
         {
-            if(!IsPostBack)
+            if (!IsPostBack)
             {
-                if (Session["EODDt"]!=null)
+                if (Session["EODDt"] != null)
                     txtDate.Text = Session["EODDt"].ToString();
-                else if(Session["DEODt"]!=null)
+                else if (Session["DEODt"] != null)
                 {
                     txtDate.Text = Session["DEODt"].ToString();
                 }
-                dtmax =Query.ShowResult.FetchDataTable("SELECT ISNULL(MAX(SNo)+1,1) AS SNo FROM [tbl_VendorPayment]");
-                txtVNo.Text = "VNDP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/"+ dtmax.Rows[0]["SNo"].ToString();
-                Query.FillDDNon(ddlBank, "SELECT [BankId],[BankName] FROM [tbl_Bank] ORDER BY [BankName]", "BankName", "BankName");
+                dtmax = Query.ShowResult.FetchDataTable("SELECT ISNULL(MAX(SNo)+1,1) AS SNo FROM [tbl_VendorPayment]");
+                txtVNo.Text = "VNDP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/" + dtmax.Rows[0]["SNo"].ToString();
+                Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank]WHERE SiteId='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
                 ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
-                Query.FillDDNon(ddlVendor, "SELECT [VendorId],[VendorName] FROM [tbl_Vendor] ORDER BY [VendorName]", "VendorName", "VendorId");
+                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE SiteId='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
                 ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 BindGridview();
+                if (Request.QueryString["sno"] != null)
+                {
+                    FillDetails(Convert.ToInt32(Request.QueryString["sno"]));
+                }
             }
         }
         private void BindGridview()
@@ -42,11 +46,11 @@ namespace IMS.EOD
             //dtlstInv = Query.ShowResult.FetchDataTable("SELECT [InvoiceNo],CONVERT(VARCHAR(20),[InvoiceDate],106) AS [InvoiceDate],[InvoiceTotalAmount] FROM [tbl_Invoice] WHERE [VendorID]='" + ddlVendor.SelectedValue + "' ");
             //dlforms.DataSource = dtlstInv;
             //dlforms.DataBind();
-            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[dbo].[udf_VendorById](Vendor) AS [VendorNm],[Vendor],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink] FROM [tbl_VendorPayment] WHERE [Vendor]='" + ddlVendor.SelectedValue+ "' ORDER BY [CreateDt]");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
-            
+            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[dbo].[udf_VendorById](Vendor) AS [VendorNm],[Vendor],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],GST,PST,NetAmount FROM [tbl_VendorPayment] WHERE [SiteId]='" + Session["SId"].ToString() + "' and VoucherDate='" + txtDate.Text + "' ORDER BY [CreateDt]");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
+
             gvVendor.DataSource = dtPayment;
             gvVendor.DataBind();
-            foreach(GridViewRow rw in gvVendor.Rows)
+            foreach (GridViewRow rw in gvVendor.Rows)
             {
                 //HtmlAnchor fulink = (HtmlAnchor)rw.FindControl("fulink");
                 Label lblFileName = (Label)rw.FindControl("lblFileName");
@@ -58,7 +62,39 @@ namespace IMS.EOD
                     lblFileName.Text = "";
                 }
             }
-            
+
+        }
+        private void FillDetails(int sno)
+        {
+            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[dbo].[udf_VendorById](Vendor) AS [VendorNm],[Vendor],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],GST,PST,NetAmount FROM [tbl_VendorPayment] WHERE [SiteId]='" + Session["SId"].ToString() + "' and SNO='" +sno+ "'");
+            if (dtPayment.Rows.Count > 0)
+            {
+                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
+                ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
+                Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
+                ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
+                ddlBank.SelectedValue = dtPayment.Rows[0]["Bank"].ToString();
+                txtVNo.Text = dtPayment.Rows[0]["VoucherNo"].ToString(); 
+                txtDate.Text = dtPayment.Rows[0]["VoucherDate"].ToString();
+                txtCheque.Text = dtPayment.Rows[0]["ChequeNo"].ToString(); 
+                txtToDate.Text = dtPayment.Rows[0]["ChequeDate"].ToString();
+                txtAmount.Text = dtPayment.Rows[0]["Amount"].ToString(); 
+                txtParticular.Text = dtPayment.Rows[0]["Particular"].ToString();
+                txtGST.Text = dtPayment.Rows[0]["GST"].ToString();
+                txtPST.Text = dtPayment.Rows[0]["PST"].ToString();
+                txtNetAmt.Text = dtPayment.Rows[0]["NetAmount"].ToString(); 
+                try
+                {
+                    ddlVendor.SelectedValue = dtPayment.Rows[0]["Vendor"].ToString(); //(gvVendor.SelectedRow.FindControl("hfVendor") as HiddenField).Value;
+
+                }
+                catch (Exception)
+                {
+                }
+                btnCreate.Style["display"] = "none";
+                btnUpdate.Style["display"] = "none";
+                btnDelete.Style["display"] = "none";
+            }
         }
 
         protected void ddlVendor_SelectedIndexChanged(object sender, EventArgs e)
@@ -84,11 +120,11 @@ namespace IMS.EOD
                     txtAmount.Text = (Convert.ToDouble(txtAmount.Text) + Convert.ToDouble(lblCAmount.Text)).ToString("0.00");
                     if (ViewState["strInv"].ToString().Trim() != "")
                     {
-                        ViewState["strInv"] = ViewState["strInv"].ToString() + ","+ chkRow.Text;
+                        ViewState["strInv"] = ViewState["strInv"].ToString() + "," + chkRow.Text;
                     }
                     else
                     {
-                        ViewState["strInv"]= chkRow.Text;
+                        ViewState["strInv"] = chkRow.Text;
                     }
                 }
             }
@@ -96,7 +132,7 @@ namespace IMS.EOD
 
         protected void btnCreate_Click(object sender, EventArgs e)
         {
-            if(txtVNo.Text.Trim()!="" && txtDate.Text.Trim()!="" && ddlBank.SelectedIndex>0 && ddlVendor.SelectedIndex>0 && txtCheque.Text.Trim()!="" && txtCheque.Text.Trim()!="" && txtAmount.Text.Trim()!="0.00" && txtParticular.Text.Trim() != "")
+            if (txtVNo.Text.Trim() != "" && txtDate.Text.Trim() != "" && ddlBank.SelectedIndex > 0 && ddlVendor.SelectedIndex > 0 && txtCheque.Text.Trim() != "" && txtCheque.Text.Trim() != "" && txtAmount.Text.Trim() != "0.00" && txtParticular.Text.Trim() != "")
             {
                 string filePath = "";
                 string file = "";
@@ -127,14 +163,14 @@ namespace IMS.EOD
                 }
                 if (txtToDate.Text.Trim() != "")
                 {
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [tbl_VendorPayment]([SiteId],[VoucherNo],[VoucherDate],[Bank],[Vendor],[ChequeNo],[ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink]) VALUES('" + Session["SId"].ToString() + "','" + txtVNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + ddlBank.SelectedItem + "','" + ddlVendor.SelectedValue + "','" + txtCheque.Text + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + txtAmount.Text + "','" + txtParticular.Text + "','" + "" + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + "BPayments/" + file + "')")) //ViewState["strInv"].ToString()
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [tbl_VendorPayment]([SiteId],[VoucherNo],[VoucherDate],[Bank],[Vendor],[ChequeNo],[ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],TransactionType,GST,PST,NetAmount) VALUES('" + Session["SId"].ToString() + "','" + txtVNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + ddlBank.SelectedItem + "','" + ddlVendor.SelectedValue + "','" + txtCheque.Text + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + txtAmount.Text + "','" + txtParticular.Text + "','" + "" + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + "BPayments/" + file + "','" + ddlBank.SelectedItem + "','" + txtGST.Text + "','" + txtPST.Text + "','" + txtNetAmt.Text + "')")) //ViewState["strInv"].ToString()
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Create Payment Successfully...!');", true);
                         txtDate.Text = "";
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                        //txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_VendorPayment]");
@@ -148,14 +184,14 @@ namespace IMS.EOD
                 }
                 else
                 {
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [tbl_VendorPayment]([SiteId],[VoucherNo],[VoucherDate],[Bank],[Vendor],[ChequeNo],[ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink]) VALUES('" + Session["SId"].ToString() + "','" + txtVNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + ddlBank.SelectedItem + "','" + ddlVendor.SelectedValue + "','" + txtCheque.Text + "',NULL,'" + txtAmount.Text + "','" + txtParticular.Text + "','" + "" + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + "BPayments/" + file + "')")) //ViewState["strInv"].ToString()
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [tbl_VendorPayment]([SiteId],[VoucherNo],[VoucherDate],[Bank],[Vendor],[ChequeNo],[ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],TransactionType,GST,PST,NetAmount) VALUES('" + Session["SId"].ToString() + "','" + txtVNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + ddlBank.SelectedItem + "','" + ddlVendor.SelectedValue + "','" + txtCheque.Text + "',NULL,'" + txtAmount.Text + "','" + txtParticular.Text + "','" + "" + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + "BPayments/" + file + "','" + ddlBank.SelectedItem + "','"+txtGST.Text+"','"+txtPST.Text+"','"+txtNetAmt.Text+"')")) //ViewState["strInv"].ToString()
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Create Payment Successfully...!');", true);
                         txtDate.Text = "";
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                       // txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_VendorPayment]");
@@ -177,19 +213,30 @@ namespace IMS.EOD
         protected void gvVendor_SelectedIndexChanged(object sender, EventArgs e)
         {
             string gvsiteId = (gvVendor.SelectedRow.FindControl("hfSite") as HiddenField).Value;
-            Query.FillDDNon(ddlVendor, "SELECT [VendorId],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [VendorName]", "VendorName", "VendorId");
+            Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [VendorName]", "VendorName", "VendorId");
             ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
-            ddlVendor.SelectedValue = (gvVendor.SelectedRow.FindControl("hfVendor") as HiddenField).Value;
             hfSNo2.Value = (gvVendor.SelectedRow.FindControl("hfSNo") as HiddenField).Value;
-            Query.FillDDNon(ddlBank, "SELECT [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [BankName]", "BankName", "BankName");
+            Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [BankName]", "BankName", "BankName");
             ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
             ddlBank.SelectedValue = (gvVendor.SelectedRow.FindControl("lblVBank") as Label).Text;
             txtVNo.Text = (gvVendor.SelectedRow.FindControl("lblVNo") as Label).Text;
             txtDate.Text = (gvVendor.SelectedRow.FindControl("lblVDate") as Label).Text.Replace(" ", "-");
-            txtCheque.Text = (gvVendor.SelectedRow.FindControl("lblChequeNo") as Label).Text; 
+            txtCheque.Text = (gvVendor.SelectedRow.FindControl("lblChequeNo") as Label).Text;
             txtToDate.Text = (gvVendor.SelectedRow.FindControl("lblChequeDate") as Label).Text.Replace(" ", "-");
             txtAmount.Text = (gvVendor.SelectedRow.FindControl("lblChequeAmt") as Label).Text;
             txtParticular.Text = (gvVendor.SelectedRow.FindControl("lblVParti") as Label).Text;
+            txtGST.Text = (gvVendor.SelectedRow.FindControl("lblgGst") as Label).Text;
+            txtPST.Text = (gvVendor.SelectedRow.FindControl("lblgPst") as Label).Text;
+            txtNetAmt.Text = (gvVendor.SelectedRow.FindControl("lblgNetAmt") as Label).Text;
+            try
+            {
+                ddlVendor.SelectedValue = (gvVendor.SelectedRow.FindControl("hfVendor") as HiddenField).Value;
+
+            }
+            catch (Exception)
+            {
+            }
+
             btnCreate.Style["display"] = "none";
             btnUpdate.Style["display"] = "inline-block";
             btnDelete.Style["display"] = "inline-block";
@@ -206,7 +253,7 @@ namespace IMS.EOD
                     ddlBank.SelectedIndex = 0;
                     ddlVendor.SelectedIndex = 0;
                     txtCheque.Text = "";
-                    txtToDate.Text = "";
+                    //txtToDate.Text = "";
                     txtParticular.Text = "";
                     txtAmount.Text = "0.00";
                     dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_VendorPayment]");
@@ -225,18 +272,18 @@ namespace IMS.EOD
 
         protected void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (txtVNo.Text.Trim() != "" && txtDate.Text.Trim() != "" && ddlBank.SelectedIndex > 0 && ddlVendor.SelectedIndex > 0 && txtAmount.Text.Trim() != "" && txtParticular.Text.Trim() != "" )
+            if (txtVNo.Text.Trim() != "" && txtDate.Text.Trim() != "" && ddlBank.SelectedIndex > 0 && ddlVendor.SelectedIndex > 0 && txtAmount.Text.Trim() != "" && txtParticular.Text.Trim() != "")
             {
                 if (txtToDate.Text.Trim() != "")
                 {
-                    if (Query.ShowResult.DMLanguage("UPDATE [tbl_VendorPayment] SET [Bank]='" + ddlBank.SelectedValue + "',[Vendor]='" + ddlVendor.SelectedValue + "',[ChequeNo]='" + txtCheque.Text + "',[ChequeDate]='" + txtToDate.Text + "',[Amount]='" + txtAmount.Text + "',[Particular]='" + txtParticular.Text + "' WHERE [SNo]='" + hfSNo2.Value + "'"))
+                    if (Query.ShowResult.DMLanguage("UPDATE [tbl_VendorPayment] SET [Bank]='" + ddlBank.SelectedValue + "',[Vendor]='" + ddlVendor.SelectedValue + "',[ChequeNo]='" + txtCheque.Text + "',[ChequeDate]='" + txtToDate.Text + "',[Amount]='" + txtAmount.Text + "',GST='" + txtGST.Text + "',PST='" + txtPST.Text + "',NetAmount='" + txtNetAmt.Text + "',[Particular]='" + txtParticular.Text + "' WHERE [SNo]='" + hfSNo2.Value + "'"))
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Update Successfully.');", true);
                         txtDate.Text = "";
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                       //txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_VendorPayment]");
@@ -256,7 +303,7 @@ namespace IMS.EOD
                         ddlBank.SelectedIndex = 0;
                         ddlVendor.SelectedIndex = 0;
                         txtCheque.Text = "";
-                        txtToDate.Text = "";
+                        //txtToDate.Text = "";
                         txtParticular.Text = "";
                         txtAmount.Text = "0.00";
                         dtmax = Query.ShowResult.FetchDataTable("SELECT MAX(SNo)+1 AS SNo FROM [tbl_VendorPayment]");
@@ -273,6 +320,23 @@ namespace IMS.EOD
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please Enter Mandatory Fields.');", true);
             }
 
+        }
+        protected void txtAmount_TextChanged(object sender, EventArgs e)
+        {
+            //double trnsAmt = 0.00,GSTAmts=0.00,PSTAmt=0.00;
+            if (txtAmount.Text.Trim() == "")
+            {
+                txtAmount.Text = "0.00";
+            }
+            if (txtGST.Text.Trim() == "")
+            {
+                txtGST.Text = "0.00";
+            }
+            if (txtPST.Text.Trim() == "")
+            {
+                txtPST.Text = "0.00";
+            }
+            txtNetAmt.Text = (Convert.ToDouble(txtAmount.Text) + Convert.ToDouble(txtGST.Text) + Convert.ToDouble(txtPST.Text)).ToString("0.00");
         }
 
     }

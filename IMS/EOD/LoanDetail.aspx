@@ -169,7 +169,9 @@
                                         <ItemTemplate>
                                             <asp:Label ID="lblconsultantName" runat="server" Text='<%# Eval("ConsultantName") %>'></asp:Label>
                                             <asp:Label ID="lblLoanId" runat="server" Text='<%# Eval("LoanId") %>' Visible="false"></asp:Label>
-                                            <asp:Label ID="lblMODID" runat="server" Text='<%# Eval("MODID") %>' Visible="false"></asp:Label>                                            
+                                            <asp:Label ID="lblMODID" runat="server" Text='<%# Eval("MODID") %>' Visible="false"></asp:Label>  
+                                            <asp:Label ID="lblConsultantId" runat="server" Text='<%# Eval("ConsultantId") %>' Visible="false"></asp:Label>  
+                                            <asp:Label ID="lblClientID" runat="server" Text='<%# Eval("ClientID") %>' Visible="false"></asp:Label>  
                                         </ItemTemplate>
                                     </asp:TemplateField>     
                                      <asp:TemplateField HeaderText="Client First Name">

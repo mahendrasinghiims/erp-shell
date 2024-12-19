@@ -32,10 +32,14 @@ namespace IMS.EOD
             {
                 if (Session["mRoleID"] != null)
                 {
+                    DateTime now = DateTime.Now;
+                    DateTime firstDate = new DateTime(now.Year, now.Month, 1);
+                    txtFromdate.Text = new DateTime(now.Year, now.Month, 1).ToString();
+                    txtToDate.Text = firstDate.AddMonths(1).AddDays(-1).ToString();
                     if (Request.QueryString["dt"] != null && Request.QueryString["tid"] != null)
                     {
                         txtDate.Text = Request.QueryString["dt"].ToString();
-                        FillTenderSettementdata(Request.QueryString["tid"].ToString(),Request.QueryString["sid"].ToString());
+                        FillTenderSettementdata(Request.QueryString["tid"].ToString(), Request.QueryString["sid"].ToString());
                         DisableEnable();
                         btnSubmit.Visible = false;
                     }
@@ -45,17 +49,17 @@ namespace IMS.EOD
                             txtDate.Text = Session["DEODt"].ToString();
                         else
                             txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
-                        BindEODfile();
                         string str = "T" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMddHHmmss") + "/";
                         txtDocNo.Text = new TenderProvider().GenerateDocumentNoBySiteId(str);
                         if (!string.IsNullOrEmpty(txtDate.Text))
                             ViewState["_tenderDetailId"] = new TenderProvider().GetTenderIdByDate(txtDate.Text, Session["SId"].ToString());
                         decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderId);
+
                         FillTenderdataList();
                         DisableEnable();
+
                     }
-                    
-                    
+                    BindEODfile();
                 }
                 else { Response.Redirect("../default.aspx"); }
             }
@@ -77,7 +81,7 @@ namespace IMS.EOD
         }
         private void FillTenderdataList()
         {
-            sql = "EXEC usp_GetTenderNewList '" + Session["SId"].ToString() + "'";
+            sql = "EXEC usp_GetTenderNewList '" + Session["SId"].ToString() + "','" + Convert.ToDateTime(txtFromdate.Text).ToString("yyyy-MM-dd") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -85,7 +89,7 @@ namespace IMS.EOD
                 gdvTender.DataBind();
             }
         }
-        private void FillTenderSettementdata(string ID,string siteId)
+        private void FillTenderSettementdata(string ID, string siteId)
         {
             sql = "EXEC usp_GetTenderNewDetails '" + ID + "','" + siteId + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
@@ -114,7 +118,16 @@ namespace IMS.EOD
                 txtFuelSaleDiff.Text = dt.Rows[0]["FuelSaleDifference"].ToString();
                 txtCardDifference.Text = dt.Rows[0]["CardDifference"].ToString();
                 txtDiffInSettlement.Text = dt.Rows[0]["DifferenceInSettlement"].ToString();
-                txtInit.Text= dt.Rows[0]["DEOComment"].ToString();
+                txtInit.Text = dt.Rows[0]["DEOComment"].ToString();
+                txtTobaccosale.Text = dt.Rows[0]["TobaccoSale"].ToString();
+                txtTotalStore.Text = dt.Rows[0]["TotalStoreSaleTax"].ToString();
+                txtTobaccoSaleWeeklyInv.Text = dt.Rows[0]["TobaccoSaleWeeklyInv"].ToString();
+                txtPushPull.Text = dt.Rows[0]["PushPull"].ToString();
+                txtTotalPOS.Text = dt.Rows[0]["TotalPOSDept"].ToString();
+                txtcollagepark.Text = dt.Rows[0]["ShellCollage"].ToString();
+                txtShellWeaver.Text = dt.Rows[0]["ShellWeaver"].ToString();
+                txtShellWest.Text = dt.Rows[0]["ShellWest"].ToString();
+                TotalSettlement();
                 fillDoc();
             }
         }
@@ -136,8 +149,8 @@ namespace IMS.EOD
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
             try
-            {                
-                sql = "EXEC [dbo].[usp_insertupdateTendernew] "+hdnTenderId.Value+",'" + Session["SId"].ToString() + "','"+txtDocNo.Text+"','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + txtTotalPosSale.Text + "','" + txttaxes.Text + "','" + txtServices.Text + "','" + txtlottrywinners.Text + "','" + txtfuelsale.Text + "','" + txtcreditdebitcards.Text + "','" + txtamcash.Text + "','" + txtdaydiff.Text + "','" + txtCustomerInvoice.Text + "','" + txtTfuelSale.Text + "','" + txtcardreimbt.Text + "','" + txtOtherCredit.Text + "','" + txtfairshare.Text + "','" + txtotherdebit.Text + "','" + txtSettlementCreditDebit.Text + "','" + txtfinalSettlement.Text + "','" +txtsalediff.Text+ "'," +txtFuelSaleDiff.Text+ ",'" + txtCardDifference.Text + "','"+txtDiffInSettlement.Text+"','"+ txtInit.Text+ "','" + Session["EId"].ToString() + "'";
+            {
+                sql = "EXEC [dbo].[usp_insertupdateTendernew] " + hdnTenderId.Value + ",'" + Session["SId"].ToString() + "','" + txtDocNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + txtTotalPosSale.Text + "','" + txttaxes.Text + "','" + txtServices.Text + "','" + txtlottrywinners.Text + "','" + txtfuelsale.Text + "','" + txtcreditdebitcards.Text + "','" + txtamcash.Text + "','" + txtdaydiff.Text + "','" + txtCustomerInvoice.Text + "','" + txtTfuelSale.Text + "','" + txtcardreimbt.Text + "','" + txtOtherCredit.Text + "','" + txtfairshare.Text + "','" + txtotherdebit.Text + "','" + txtSettlementCreditDebit.Text + "','" + txtfinalSettlement.Text + "','" + txtsalediff.Text + "'," + txtFuelSaleDiff.Text + ",'" + txtCardDifference.Text + "','" + txtDiffInSettlement.Text + "','" + txtInit.Text + "','" + Session["EId"].ToString() + "','" + txtTobaccosale.Text + "','" + txtTotalStore.Text + "','" + txtTobaccoSaleWeeklyInv.Text + "','" + txtPushPull.Text + "','" + txtTotalPOS.Text + "','" + txtShellWest.Text + "','" + txtcollagepark.Text + "','" + txtShellWeaver.Text + "'";
                 Query.ShowResult.FetchDataTable(sql);
                 FillTenderdataList();
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);
@@ -194,23 +207,34 @@ namespace IMS.EOD
         protected void txtTotalPosSale_TextChanged(object sender, EventArgs e)
         {
             SalesDiff();
+            CalTotalStoreSale();
+        }
+        protected void txtTobaccosale_TextChanged(object sender, EventArgs e)
+        {
+            SalesDiff();
+            CalTotalStoreSale();
+            txtTobaccoSaleWeeklyInv.Text = (Convert.ToDecimal(txtTobaccosale.Text) * 27 / 100).ToString();
         }
         protected void txttaxes_TextChanged(object sender, EventArgs e)
         {
             SalesDiff();
+            CalTotalStoreSale();
         }
         protected void txtServices_TextChanged(object sender, EventArgs e)
         {
             SalesDiff();
+            CalTotalStoreSale();
         }
         protected void txtlottrywinners_TextChanged(object sender, EventArgs e)
         {
             SalesDiff();
+            CalTotalStoreSale();
         }
 
         protected void txtfuelsale_TextChanged(object sender, EventArgs e)
         {
             FuelSaleDiff();
+            CalPushPull();
         }
 
         protected void txtcreditdebitcards_TextChanged(object sender, EventArgs e)
@@ -227,13 +251,15 @@ namespace IMS.EOD
         protected void txtCustomerInvoice_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
-            SalesDiff();
+            SalesDiff();            
+            CalPushPull();
         }
 
         protected void txtTfuelSale_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
             FuelSaleDiff();
+            CalPushPull();
         }
 
         protected void txtcardreimbt_TextChanged(object sender, EventArgs e)
@@ -241,42 +267,48 @@ namespace IMS.EOD
             DayDiff();
             FinalSettlement();
             CardSaleDiff();
+            CalPushPull();
         }
 
         protected void txtOtherCredit_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
+            CalPushPull();
         }
 
         protected void txtfairshare_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
+            CalPushPull();
         }
 
         protected void txtotherdebit_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
+            CalPushPull();
         }
 
         protected void txtSettlementCreditDebit_TextChanged(object sender, EventArgs e)
         {
             SettlementSaleDiff();
+            CalPushPull();
         }
         private void DayDiff()
         {
             txtdaydiff.Text = "0";
-            txtdaydiff.Text = (Convert.ToDecimal(txtcardreimbt.Text) - (Convert.ToDecimal(txtcreditdebitcards.Text) + Convert.ToDecimal(txtamcash.Text))).ToString();
+            //txtdaydiff.Text = (Convert.ToDecimal(txtcardreimbt.Text) - (Convert.ToDecimal(txtcreditdebitcards.Text) + Convert.ToDecimal(txtamcash.Text))).ToString();
+            txtdaydiff.Text = (Convert.ToDecimal(txtcardreimbt.Text) - Convert.ToDecimal(txtcreditdebitcards.Text)).ToString();
         }
         private void FinalSettlement()
         {
             txtfinalSettlement.Text = "0";
-            txtfinalSettlement.Text = (Convert.ToDecimal(txtCustomerInvoice.Text) + Convert.ToDecimal(txtTfuelSale.Text) + Convert.ToDecimal(txtcardreimbt.Text) + Convert.ToDecimal(txtfairshare.Text) + Convert.ToDecimal(txtOtherCredit.Text) + Convert.ToDecimal(txtotherdebit.Text)).ToString();
+            txtfinalSettlement.Text = (Convert.ToDecimal(txtCustomerInvoice.Text) + Convert.ToDecimal(txtTfuelSale.Text) - Convert.ToDecimal(txtcardreimbt.Text) + Convert.ToDecimal(txtfairshare.Text) + Convert.ToDecimal(txtOtherCredit.Text) + Convert.ToDecimal(txtotherdebit.Text)).ToString();
             SettlementSaleDiff();
         }
         private void SalesDiff()
         {
-            txtsalediff.Text ="0";
-              txtsalediff.Text = (((Convert.ToDecimal(txtTotalPosSale.Text) + Convert.ToDecimal(txttaxes.Text)) - (Convert.ToDecimal(txtServices.Text) + Convert.ToDecimal(txtlottrywinners.Text))) - Convert.ToDecimal(txtCustomerInvoice.Text)).ToString();
+            txtsalediff.Text = "0";
+            txtsalediff.Text = (((Convert.ToDecimal(txtTotalPosSale.Text) + Convert.ToDecimal(txttaxes.Text)) - (Convert.ToDecimal(txtServices.Text) + Convert.ToDecimal(txtlottrywinners.Text))) - Convert.ToDecimal(txtCustomerInvoice.Text)).ToString();
         }
         private void FuelSaleDiff()
         {
@@ -286,13 +318,19 @@ namespace IMS.EOD
         private void CardSaleDiff()
         {
             txtCardDifference.Text = "0";
-            txtCardDifference.Text = (Convert.ToDecimal(txtcardreimbt.Text) - Convert.ToDecimal(txtcreditdebitcards.Text)).ToString();
+            txtCardDifference.Text = (Convert.ToDecimal(txtcardreimbt.Text) + Convert.ToDecimal(txtcreditdebitcards.Text)).ToString();
         }
         private void SettlementSaleDiff()
         {
             txtDiffInSettlement.Text = "0";
             txtDiffInSettlement.Text = (Convert.ToDecimal(txtfinalSettlement.Text) - Convert.ToDecimal(txtSettlementCreditDebit.Text)).ToString();
         }
+
+        protected void btnSearch_Click(object sender, EventArgs e)
+        {
+            FillTenderdataList();
+        }
+
         protected void btnUpload_Click(object sender, EventArgs e)
         {
             if (flUploadImage != null)
@@ -336,6 +374,33 @@ namespace IMS.EOD
                     }
                 }
             }
+        }
+        private void CalTotalStoreSale()
+        {
+            double totalC = (Convert.ToDouble(txtTotalPosSale.Text) + Convert.ToDouble(txttaxes.Text)) - (Convert.ToDouble(txtServices.Text) + Convert.ToDouble(txtlottrywinners.Text));
+            txtTotalStore.Text = (totalC - Convert.ToDouble(txtTobaccosale.Text) + Convert.ToDouble(txtTobaccosale.Text) * .73).ToString();
+            txtTotalPOS.Text = totalC.ToString();
+            CalPushPull();
+        }
+        private void CalPushPull()
+        {
+            txtPushPull.Text = ((Convert.ToDecimal(txtCustomerInvoice.Text) + Convert.ToDecimal(txtTfuelSale.Text) + Convert.ToDecimal(txtotherdebit.Text)) - (Convert.ToDecimal(txtcardreimbt.Text) + Convert.ToDecimal(txtfairshare.Text) + Convert.ToDecimal(txtOtherCredit.Text))).ToString();
+        }
+        protected void txtShellWeaver_TextChanged(object sender, EventArgs e)
+        {
+            TotalSettlement();
+        }
+        protected void txtcollagepark_TextChanged(object sender, EventArgs e)
+        {
+            TotalSettlement();
+        }
+        protected void txtShellWest_TextChanged(object sender, EventArgs e)
+        {
+            TotalSettlement();
+        }
+        private void TotalSettlement()
+        {
+            txtTotal.Text = (Convert.ToDecimal(txtShellWeaver.Text) + Convert.ToDecimal(txtShellWest.Text) + Convert.ToDecimal(txtcollagepark.Text)).ToString();
         }
     }
 }

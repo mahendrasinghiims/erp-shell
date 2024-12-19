@@ -172,7 +172,7 @@ namespace IMSCommon
         public decimal SumOfTotalSettlement { get; set; }
         public decimal SumOfTotalDifferenceInSettlement { get; set; }
         public int ID { get; set; }
-        public string  SiteCode { get; set; }
+        public string SiteCode { get; set; }
     }
     public class CarWashSalesReportModel
     {
@@ -195,6 +195,42 @@ namespace IMSCommon
         public string VoucherDate { get; set; }
         public decimal GSTPaidOnRent { get; set; }
         public decimal NetRent { get; set; }
+    }
+    public class CreditCadExpReportModel
+    {
+        public string SiteName { get; set; }
+        public int YearNumber { get; set; }
+        public decimal SumOfNetRent { get; set; }
+        public decimal SumOfGSTPaidOnRent { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string VoucherDate { get; set; }
+        public decimal GSTPaidOnRent { get; set; }
+        public decimal NetRent { get; set; }
+
+        public string Company { get; set; }
+        public string SiteId { get; set; }
+        public string VoucherNo { get; set; }
+        public string TransDate { get; set; }
+        public string CrCardNm { get; set; }
+        public string CrCardNo { get; set; }
+        public string Vendor { get; set; }
+        public string VendorDocNo { get; set; }
+        public decimal TransAmt { get; set; }
+        public decimal GST { get; set; }
+        public decimal PST { get; set; }
+        public decimal NetAmt { get; set; }
+        public string Particular { get; set; }
+        public string CreateDt { get; set; }
+        public string CardStatus { get; set; }
+        public string ReconcileStatus { get; set; }
+        public string CrCardSNo { get; set; }
+        public string EXPLink { get; set; }
+        public string Bank { get; set; }
+        public string ChequeNo { get; set; }
+        public string InvNo { get; set; }
+        public int SNO { get; set; }
+        public string BankId { get; set; }
     }
     public class FuelSaleReportModel
     {
@@ -528,6 +564,98 @@ namespace IMSCommon
         public decimal Balance { get; set; }
         public string SiteCode { get; set; }
     }
+    public class BankRecReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public decimal usdReceive { get; set; }
+        public decimal usdDeposit { get; set; }
+        public decimal Balance { get; set; }
+        public string SiteCode { get; set; }
+
+        public DateTime TransactionDate { get; set; }
+        public string Description { get; set; }
+        public string VendorDesc { get; set; }
+        public decimal BDebit { get; set; }
+        public decimal BCredit { get; set; }
+        public string BCheque { get; set; }
+        public string SiteId { get; set; }
+        public string Bank { get; set; }
+        public DateTime FromDt { get; set; }
+        public DateTime ToDt { get; set; }
+        public DateTime CreateDt { get; set; }
+        public string BankTranSNo { get; set; }
+        public string BankDropId { get; set; }
+        public string BStatus { get; set; }
+        public decimal TotalAmt { get; set; }
+        public string TransactionType { get; set; }
+        public string CreditCardSNo { get; set; }
+        public string BankVoucherNo { get; set; }
+        public string FrBank { get; set; }
+        public string ToBank { get; set; }
+        public string ToSiteId { get; set; }
+        public string FrSiteId { get; set; }
+        public string CCSiteId { get; set; }
+        public string SattlementNo { get; set; }
+        public string DirConcile { get; set; }
+        public string InvoiceId { get; set; }
+    }
+    public class CreditCardRecReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public decimal usdReceive { get; set; }
+        public decimal usdDeposit { get; set; }
+        public decimal Balance { get; set; }
+        public string SiteCode { get; set; }
+
+        public DateTime TransactionDate { get; set; }
+        public string Description { get; set; }
+        public string VendorDesc { get; set; }
+        public decimal BDebit { get; set; }
+        public decimal BCredit { get; set; }
+        public string BCheque { get; set; }
+        public string SiteId { get; set; }
+        public string Bank { get; set; }
+        public DateTime FromDt { get; set; }
+        public DateTime ToDt { get; set; }
+        public DateTime CreateDt { get; set; }
+        public string BankTranSNo { get; set; }
+        public string BankDropId { get; set; }
+        public string BStatus { get; set; }
+        public decimal TotalAmt { get; set; }
+        public string TransactionType { get; set; }
+        public string CreditCardSNo { get; set; }
+        public string BankVoucherNo { get; set; }
+        public string FrBank { get; set; }
+        public string ToBank { get; set; }
+        public string ToSiteId { get; set; }
+        public string FrSiteId { get; set; }
+        public string CCSiteId { get; set; }
+        public string SattlementNo { get; set; }
+        public string DirConcile { get; set; }
+        public string InvoiceId { get; set; }
+    }
+    public class BankReceiveReportModel
+    {
+        public int YearNumber { get; set; }
+        public int MonthNumber { get; set; }
+        public string MonthName { get; set; }
+        public string SiteName { get; set; }
+        public string StrTransactionDate { get; set; }
+        public string Bank { get; set; }
+        public decimal ActualBankDropAmount { get; set; }
+        public decimal usdDeposit { get; set; }
+        public decimal Balance { get; set; }
+        public string SiteCode { get; set; }
+        public string BankDropID { get; set; }
+    }
     public class LoanAccountReportModel
     {
         public string ConsultantName { get; set; }
@@ -634,6 +762,5 @@ namespace IMSCommon
         public decimal SumOfTotalGSTCollected { get; set; }
         public string SaleDocDate { get; set; }
         public string CarWash { get; set; }
-    }
-
+    }    
 }

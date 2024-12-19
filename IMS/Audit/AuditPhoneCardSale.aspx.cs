@@ -78,8 +78,12 @@ namespace IMS.Audit
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
             string GiftCard = "Gift Card";
             List<EODFileModel> resultGiftCard = new SalesDocProvider().GetEodFileLinksByDate(GiftCard, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            var final = result.Concat(resultGiftCard);
-            dlImg.DataSource = final;
+
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).Concat(resultGiftCard).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         private void GenerateDocNo()

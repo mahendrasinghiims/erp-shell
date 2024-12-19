@@ -104,6 +104,7 @@
                                                 <asp:Label ID="lblFuelSFName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label>
                                             </ItemTemplate>
                                             <FooterTemplate>
+                                                <asp:CheckBox ID="chksame" runat="server" Text="Save Old Doc" />
                                             </FooterTemplate>
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">

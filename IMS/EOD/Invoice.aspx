@@ -12,7 +12,7 @@
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
     <asp:UpdatePanel ID="pnl" runat="server">
         <ContentTemplate>
-            <div class="content-wrapper" style="min-height: 560px;" id="form" runat="server">
+            <div class="content-wrapper" style="min-height: 560px;">
                 <section class="content-header">
                     <h1>
                         <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
@@ -47,7 +47,7 @@
                                     </asp:Panel>
                                 </div>
                                 <!-- /.box-header -->
-                                <div class="box-body">
+                                <div class="box-body" id="form" runat="server">
                                     <div class="col-md-6">
                                         <div class="input-group">
                                             <span class="input-group-addon">&nbsp;Receipt No<span style="color:red">*</span></span>

@@ -21,6 +21,23 @@
                 input.value = parts[0] + '.' + parts[1].slice(0, 2);
             }
         }
+        function validateDecimalWithNeg(input) {
+            // Replace any non-digit or non-minus characters with an empty string
+            input.value = input.value.replace(/[^0-9.-]/g, '');
+
+            // Split the value by decimal point
+            let parts = input.value.split('.');
+
+            // Check if there are more than one decimal points
+            if (parts.length > 2) {
+                input.value = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            // Check if the number has more than two decimal places
+            if (parts.length === 2 && parts[1].length > 2) {
+                input.value = parts[0] + '.' + parts[1].slice(0, 2);
+            }
+        }
     </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
@@ -143,7 +160,7 @@
                                                         <span>Card Reimbursements</span>
                                                     </td>
                                                     <td style="text-align: right;">
-                                                        <asp:TextBox ID="txtcardreimbt" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtcardreimbt_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                        <asp:TextBox ID="txtcardreimbt" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtcardreimbt_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -151,7 +168,7 @@
                                                         <span>Other Credit</span>
                                                     </td>
                                                     <td style="text-align: right;">
-                                                        <asp:TextBox ID="txtOtherCredit" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtOtherCredit_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                        <asp:TextBox ID="txtOtherCredit" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtOtherCredit_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -159,7 +176,7 @@
                                                         <span>Fair Share</span>
                                                     </td>
                                                     <td style="text-align: right;">
-                                                        <asp:TextBox ID="txtfairshare" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtfairshare_TextChanged" oninput="validateDecimal(this)"></asp:TextBox>
+                                                        <asp:TextBox ID="txtfairshare" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtfairshare_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>

@@ -38,7 +38,7 @@ namespace IMS.Audit
                             txtDate.Text = Session["DEODt"].ToString();
                         else
                             txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
-                        BindEODfile();
+                        
                         string str = "T" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMddHHmmss") + "/";
                         txtDocNo.Text = new TenderProvider().GenerateDocumentNoBySiteId(str);
                         if (!string.IsNullOrEmpty(txtDate.Text))
@@ -46,7 +46,7 @@ namespace IMS.Audit
                         decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderId);
                         FillTenderdataList();
                     }
-
+                    BindEODfile();
                 }
                 else { Response.Redirect("../default.aspx"); }
             }

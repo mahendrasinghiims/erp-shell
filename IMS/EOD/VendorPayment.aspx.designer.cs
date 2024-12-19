@@ -96,6 +96,33 @@ namespace IMS.EOD
         protected global::System.Web.UI.WebControls.TextBox txtParticular;
 
         /// <summary>
+        /// txtGST control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtGST;
+
+        /// <summary>
+        /// txtPST control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtPST;
+
+        /// <summary>
+        /// txtNetAmt control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtNetAmt;
+
+        /// <summary>
         /// flUploadImage control.
         /// </summary>
         /// <remarks>

@@ -51,7 +51,19 @@ namespace IMSCommon
         GSTPayableMonthlyReport = 99,
         GSTPayableQuaterlyReport = 98,
         TenderDailyReport = 101,
-        TenderMonthlyReport = 102,        
+        TenderMonthlyReport = 102,
+        BankDropDailyReport = 103,
+        BankDropMonthlyReport = 104,
+        BankRecReport = 105,
+        PendingBankRecReport = 106,
+        CreditCardRecReport = 107,
+        PendingCreditCardRecReport = 108,
+        CreditCardExpMonthlyReport=109,
+        CreditCardExpDailyReport = 110,
+        VendorExpMonthlyReport = 111,
+        VendorExpDailyReport = 112,
+        CCExpMonthlyReport = 113,
+        CCExpDailyReport = 114,
     }
     public enum SkipUberDoordashReportTypeEnum
     {

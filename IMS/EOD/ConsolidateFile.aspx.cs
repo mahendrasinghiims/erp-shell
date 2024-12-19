@@ -211,6 +211,10 @@ namespace IMS.EOD
 
         //    }
         //}
+        private void UpdateLastEntry()
+        {
+            Query.ShowResult.DMLanguage("INSERT INTO [tbl_EntryDate]([CompId],[SiteId],[InitDate],[InitBy]) VALUES('" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "','" + Session["EId"].ToString() + "')");
+        }
         public void FillAttendanceStatus()
         {
             try
@@ -687,6 +691,7 @@ namespace IMS.EOD
                     consolidateModel.App2 = arr[1].ToString();
                     consolidateModel.App3 = arr[2].ToString();
                     var msgCode = new ConsolidateProvider().SaveUpdateConsolidateFile(consolidateModel);
+                    UpdateLastEntry();
                     Response.Write("<script>alert('" + ScreenMessage.GetScreenMessage(msgCode) + " & forwarded to next level!!" + "')</script>");
                     btnSubmit.Style["display"] = "none";
                 }

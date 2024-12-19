@@ -21,14 +21,14 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group date">
-                                    <span class="input-group-addon">Voucher Date</span>
-                                    <asp:TextBox ID="txtDate" AutoCompleteType="Disabled" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                                    <span class="input-group-addon">Voucher Date<span style="color:red">*</span></span>
+                                    <asp:TextBox ID="txtDate" AutoCompleteType="Disabled" Enabled="false" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
                                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Bank</i></span>
+                                    <span class="input-group-addon"><i>Bank<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlBank" runat="server" class="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlBank_SelectedIndexChanged"></asp:DropDownList>
                                 </div>
                             </div>
@@ -36,19 +36,19 @@
                             <div class="col-md-12">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Credit Card</i></span>
+                                    <span class="input-group-addon"><i>Credit Card<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlVendor" runat="server" class="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlVendor_SelectedIndexChanged"></asp:DropDownList>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Cheque No</i></span>
+                                    <span class="input-group-addon"><i>Cheque No<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtCheque" runat="server" class="form-control"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon">Cheque Date</span>
+                                    <span class="input-group-addon">Cheque Date<span style="color:red">*</span></span>
                                     <asp:TextBox ID="txtToDate" AutoCompleteType="Disabled" autocomplete="off" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
                                     <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                 </div>
@@ -76,13 +76,13 @@
                                 <div class="col-md-12">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Amount</i></span>
+                                    <span class="input-group-addon"><i>Amount<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtAmount" runat="server" class="form-control" Text="0.00" style="text-align:right;padding-right:10px;"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="col-md-8">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Particular</i></span>
+                                    <span class="input-group-addon"><i>Particular<span style="color:red">*</span></i></span>
                                     <asp:TextBox ID="txtParticular" runat="server" class="form-control"></asp:TextBox>
                                 </div>
                             </div>                            
@@ -90,7 +90,7 @@
                         <div class="col-md-12" style="padding-top:4px;">
                             <div class="col-md-12">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Upload File</i></span>
+                                    <span class="input-group-addon"><i>Upload File<span style="color:red">*</span></i></span>
                                     <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
                                 </div>
                             </div>

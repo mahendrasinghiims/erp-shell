@@ -5,6 +5,7 @@ using IMSDataProvider;
 using Microsoft.Practices.EnterpriseLibrary.Data.Sql;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -157,11 +158,23 @@ namespace IMS.Audit
                         dlImg.DataBind();
                         srch.Dispose(); srch.Clear(); srch = null;
                     }
+                    BindEODfile();
                     FillConversation();
                     GetCurrentStatusOfTransaction();
                 }
                 else { Response.Redirect("../default.aspx"); }
             }
+        }
+        public void BindEODfile()
+        {
+            string saleType = "WWF";
+            List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+            List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).ToList();
+
+            dlImg.DataSource = combinedResult;
+            dlImg.DataBind();
         }
         void gvbind()
         {

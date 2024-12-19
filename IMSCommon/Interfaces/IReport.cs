@@ -41,10 +41,15 @@ namespace IMSCommon.Interfaces
         List<CashReceivingReportModel> GetCashReceivingReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<SiteCommonModel> GetSiteByCompanyId(int companyId = 0);
         List<USDReceiveReportModel> GetUSDReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<BankRecReportModel> GetBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<BankRecReportModel> GetPendingBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<CreditCardRecReportModel> GetCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<CreditCardRecReportModel> GetPendingCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+
         List<LoanAccountReportModel> GetLoanAccountReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<InventoryReportModel> GetInventoryReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string category="",int storePoint=0);
         TimesheetReportModel GetSiteHoursReport(string siteCode,int year = 0, int month = 0, string empId = "");
-
+        List<BankReceiveReportModel> GetBankReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         #region [Get Company Report]
         /// <summary>
         /// Get Company Report
@@ -93,5 +98,12 @@ namespace IMSCommon.Interfaces
         List<CarWashModel> GetCarWashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
 
         string GetSiteNameByCode(string code);
+
+        List<CreditCadExpReportModel> GetCreditCardExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="");
+
+        List<CreditCadExpReportModel> GetVendorPaymentExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string bank="");
+        List<CreditCadExpReportModel> GetCCPaymentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="");
+        List<CreditCadExpReportModel> GetCreditCardForDropdown(string SiteCode = "");
+        List<CreditCadExpReportModel> GetBankForDropdown(string SiteCode = "");
     }
 }

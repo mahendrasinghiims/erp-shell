@@ -39,6 +39,20 @@ namespace IMSDataProvider
             var _proc = @"sp_Report @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate";
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
+        private List<T> ExecuteCreditCommonReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",
+                                                       DateTime? fromDate = null, DateTime? toDate = null,string creditcard="") where T : class
+        {
+            var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
+                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode},
+                          new SqlParameter {ParameterName="@EmployeeId",Value=empId},
+                          new SqlParameter {ParameterName="@FromDate",Value=fromDate},
+                          new SqlParameter {ParameterName="@ToDate",Value=toDate},
+                          new SqlParameter {ParameterName="@Filter",Value=creditcard}
+                    };
+            var _proc = @"sp_ReportCredit @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@Filter";
+            return ExecuteSQLQueryToList<T>(_proc, sqlparams);
+        }
         #endregion
         #region [Execute Common Report Procedure]
         /// <summary>
@@ -276,6 +290,99 @@ namespace IMSDataProvider
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<RentReportModel>(); }
+        }
+        #endregion
+
+        #region [Get Rent Report]
+        /// <summary>
+        /// Data Provider - Get Rent Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<CreditCadExpReportModel> GetCreditCardExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="")
+        {
+            try
+            {
+                List<CreditCadExpReportModel> lst = new List<CreditCadExpReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Rent Mothly Report
+                    if (reportType == ReportTypeEnum.CreditCardExpMonthlyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, creditcard);
+
+                    // This code will send Rent Daily Report
+                    if (reportType == ReportTypeEnum.CreditCardExpDailyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, creditcard);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCadExpReportModel>(); }
+        }
+        #endregion
+
+        #region [Get Rent Report]
+        /// <summary>
+        /// Data Provider - Get Rent Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<CreditCadExpReportModel> GetVendorPaymentExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string bank="")
+        {
+            try
+            {
+                List<CreditCadExpReportModel> lst = new List<CreditCadExpReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Rent Mothly Report
+                    if (reportType == ReportTypeEnum.VendorExpMonthlyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, bank);
+
+                    // This code will send Rent Daily Report
+                    if (reportType == ReportTypeEnum.VendorExpDailyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate,bank);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCadExpReportModel>(); }
+        }
+        #endregion
+
+        #region [Get Rent Report]
+        /// <summary>
+        /// Data Provider - Get Rent Report
+        /// </summary>
+        /// <param name="reportType"></param>
+        /// <param name="siteCode"></param>
+        /// <param name="fromDate"></param>
+        /// <param name="toDate"></param>
+        /// <returns></returns>
+        public List<CreditCadExpReportModel> GetCCPaymentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="")
+        {
+            try
+            {
+                List<CreditCadExpReportModel> lst = new List<CreditCadExpReportModel>();
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    // This code will send Rent Mothly Report
+                    if (reportType == ReportTypeEnum.VendorExpMonthlyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, creditcard);
+
+                    // This code will send Rent Daily Report
+                    if (reportType == ReportTypeEnum.VendorExpDailyReport)
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, creditcard);
+                    return lst;
+                }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCadExpReportModel>(); }
         }
         #endregion
 
@@ -673,6 +780,47 @@ namespace IMSDataProvider
                 }
             }
         }
+        public List<CreditCadExpReportModel> GetCreditCardForDropdown(string SiteCode = "")
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                try
+                {
+                    List<CreditCadExpReportModel> result = db.CreditCardMasters.Where(cc => cc.SiteId == SiteCode || SiteCode == "")
+                                .Select(cc => new CreditCadExpReportModel
+                                {
+                                    CrCardNm = cc.CrCardNm,
+                                    CrCardNo = cc.CrCardNo
+                                }).ToList();
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    return new List<CreditCadExpReportModel>();
+                }
+            }
+        }
+
+        public List<CreditCadExpReportModel> GetBankForDropdown(string SiteCode = "")
+        {
+            using (RetailERPEntities db = new RetailERPEntities())
+            {
+                try
+                {
+                    List<CreditCadExpReportModel> result = db.tbl_Bank.Where(cc => cc.SiteId == SiteCode || SiteCode == "")
+                                .Select(cc => new CreditCadExpReportModel
+                                {
+                                    Bank = cc.BankName,
+                                    BankId = cc.BankId
+                                }).ToList();
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    return new List<CreditCadExpReportModel>();
+                }
+            }
+        }
         public List<EmployeeModelDropdown> GetEmployeeFromClockin(int companyId, string siteCode)
         {
             try
@@ -779,8 +927,70 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<USDReceiveReportModel>(); }
         }
+        public List<BankRecReportModel> GetBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                var result = new List<BankRecReportModel>();                
+                result = ExecuteCommonReportProcedure<BankRecReportModel>(ReportTypeEnum.BankRecReport, siteCode, "", fromDate, toDate);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
+        }
+        public List<BankRecReportModel> GetPendingBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                var result = new List<BankRecReportModel>();               
+                result = ExecuteCommonReportProcedure<BankRecReportModel>(ReportTypeEnum.PendingBankRecReport, siteCode, "", fromDate, toDate);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
+        }
+        public List<CreditCardRecReportModel> GetCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                var result = new List<CreditCardRecReportModel>();
+                result = ExecuteCommonReportProcedure<CreditCardRecReportModel>(ReportTypeEnum.CreditCardRecReport, siteCode, "", fromDate, toDate);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCardRecReportModel>(); }
+        }
+        public List<CreditCardRecReportModel> GetPendingCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                var result = new List<CreditCardRecReportModel>();
+                result = ExecuteCommonReportProcedure<CreditCardRecReportModel>(ReportTypeEnum.PendingCreditCardRecReport, siteCode, "", fromDate, toDate);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCardRecReportModel>(); }
+        }
         #endregion
 
+        public List<BankReceiveReportModel> GetBankReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                var result = new List<BankReceiveReportModel>();
+                // This code will get USD Receive Monthly Report
+                if (reportType == ReportTypeEnum.BankDropMonthlyReport)
+                {
+                    result = ExecuteCommonReportProcedure<BankReceiveReportModel>(reportType, siteCode, "", fromDate, toDate);
+                    return result;
+                }
+                // This code will get USD Receive Daily Report
+                result = ExecuteCommonReportProcedure<BankReceiveReportModel>(ReportTypeEnum.BankDropDailyReport, siteCode, "", fromDate, toDate);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<BankReceiveReportModel>(); }
+        }
         #region [Get Loan Account Report]
         /// <summary>
         /// Data Provider -Get Loan Account Report

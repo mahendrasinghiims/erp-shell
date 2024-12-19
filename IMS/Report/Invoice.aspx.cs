@@ -31,6 +31,12 @@ namespace IMS.Report
                     Query.FillDDNon(ddlVendor, "SELECT [VendorId],[VendorName] FROM [tbl_Vendor] ORDER BY [VendorName]", "VendorName", "VendorId");
                     ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 }
+                if(Request.QueryString["EODDt"]!=null)
+                {
+                    txtDate.Text = Request.QueryString["EODDt"];
+                    txtToDate.Text = Request.QueryString["EODDt"];
+                    btnView_Click(null,null);
+                }
             }
         }
 

@@ -260,7 +260,7 @@ namespace IMS.EOD
             });
 
             //item category binding for Inventory Items
-            ddlItemCat.DataSource = result;
+            ddlItemCat.DataSource = result.OrderBy(cc => cc.ItemCategoryName);
             ddlItemCat.DataTextField = "ItemCategoryName";
             ddlItemCat.DataValueField = "ItemCategoryId";
             ddlItemCat.SelectedIndex = 0;
@@ -278,7 +278,7 @@ namespace IMS.EOD
             int categoryId = 0;
             int.TryParse(ddlItemCat.SelectedValue, out categoryId);
             List<ItemCategoryModel> lstSubCategory = new SubCategoryProvider().GetSubCategoryForGrid()
-                                                      .Where(cc => cc.ItemCategoryId == categoryId).ToList();
+                                                      .Where(cc => cc.ItemCategoryId == categoryId).OrderBy(cc => cc.ItemSubCategoryName).ToList();
             lstSubCategory.Insert(0, new ItemCategoryModel
             {
                 ItemSubCategoryId = 0,
@@ -833,7 +833,7 @@ namespace IMS.EOD
             //item item binding for Inventory Items
             if (result.Count > 0)
             {
-                ddInventoryItemList.DataSource = result;
+                ddInventoryItemList.DataSource = result.OrderBy(item => item.Item).ToList();
                 ddInventoryItemList.DataTextField = "Item";
                 ddInventoryItemList.DataValueField = "Pk_ItemId";
                 ddInventoryItemList.DataBind();
