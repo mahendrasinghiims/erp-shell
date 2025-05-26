@@ -141,7 +141,7 @@
                                                 <asp:BoundField HeaderText="Vendor Name" DataField="VendorName" />
                                                 <asp:TemplateField HeaderText="&nbsp;&nbsp;Status" HeaderStyle-Width="100">
                                                     <ItemTemplate>
-                                                        <a href='../Audit/AuditInvoice.aspx?vid=<%# Eval("InvoiceID") %>&Date=<%# Eval("ReceiptDate") %>&Siteid=<%# Eval("Siteid") %>'>
+                                                        <a href='../Audit/AuditInvoiceNew.aspx?vid=<%# Eval("InvoiceID") %>&Date=<%# Eval("ReceiptDate") %>&Siteid=<%# Eval("Siteid") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("Status") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>

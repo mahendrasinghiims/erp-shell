@@ -56,8 +56,7 @@ namespace IMS.Audit
                         //{
                         //    BindSalesDocVoucherDetais();
                         //}
-                    }
-                    GetCurrentStatusOfTransaction();
+                    }                    
                     FillConversation();
                 }
                 else { Response.Redirect("../default.aspx"); }
@@ -195,7 +194,7 @@ namespace IMS.Audit
                     //tenderDetailModel.CigaretteSales = CigaretteSales;
                     msgCode = new TenderProvider().SaveUpdateTenderDetail(tenderDetailModel);
 
-                    UpdateSalesStatus();
+                    //UpdateSalesStatus();
                     string msg = ScreenMessage.GetScreenMessage(msgCode);
                     Response.Write(msg);
                     //ClearScreen();
@@ -256,6 +255,7 @@ namespace IMS.Audit
             txtGiftCardActivation.Text = model.ActivationFee.ToString();
             txtCarWash.Text = model.CarWash.ToString();
             txtInit.Text = "";
+            GetCurrentStatusOfTransaction(model.IsApproved);
         }
         private void UpdateSalesStatus()
         {
@@ -273,8 +273,7 @@ namespace IMS.Audit
                 InsertConversation(1, "ATD", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Tender Detail is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -306,8 +305,7 @@ namespace IMS.Audit
                 InsertConversation(77, "ATD", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Tender Detail is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -341,9 +339,7 @@ namespace IMS.Audit
                 InsertConversation(0, "ATD", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Tender Detail is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch
             {
@@ -388,80 +384,51 @@ namespace IMS.Audit
             txtCarWash.Enabled = false;
 
         }
-        private void GetCurrentStatusOfTransaction()
+        private void GetCurrentStatusOfTransaction(bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2,App3,App4,App5 FROM TenderDetail WHERE TenderID=" + ViewState["_tenderDetailId"];
+                sql = "EXEC usp_GetTransactionCurrentStatus " + ViewState["_tenderDetailId"] + ",'ATD'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt != null)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
                             btnForwardToManagement.Visible = true;
-                            //txtInit.Enabled = false;
-                            btnSubmit.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnSubmit.Visible = false;
-                            //txtInit.Enabled = false;
-                            btnForwardToManagement.Visible = false;
-                            DisableControl();
-                        }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            //txtInit.Enabled = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
                             btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            //txtInit.Enabled = true;
-
                         }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            //txtInit.Enabled = false;
-                            DisableControl();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        //txtInit.Enabled = false;
-                        DisableControl();
                     }
-
                 }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnSubmit.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
+                }
+
             }
             catch (Exception ex)
             {
@@ -485,9 +452,7 @@ namespace IMS.Audit
                 InsertConversation(2, "ATD", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Tender Details is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -509,7 +474,6 @@ namespace IMS.Audit
                     if (txtInit.Enabled == true)
                     { Remark = txtInit.Text; }
                     sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
                     sql = "EXEC [dbo].[usp_InsertConversation]  " + ViewState["_tenderDetailId"] + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','ATD'";
                     bool val = Query.ShowResult.DMLanguage(sql);
 
@@ -539,6 +503,12 @@ namespace IMS.Audit
 
                 throw;
             }
+        }
+        private void disable()
+        {
+            btnForwardToManagement.Visible = false;
+            btnApproved.Visible = false;
+            btnSubmit.Visible = false;
         }
     }
 }

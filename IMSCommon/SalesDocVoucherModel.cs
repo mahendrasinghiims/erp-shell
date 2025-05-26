@@ -97,5 +97,16 @@ namespace IMSCommon
 
         public decimal TotalLottoSold { get; set; }
         public decimal ScratchWinQty { get; set; }
+
+        public decimal YesterdaySold { get; set; }
+        public decimal YesterdayPayout { get; set; }
+        public decimal NextdaySold { get; set; }
+        public decimal NextdayPayout { get; set; }
+        public decimal CutOffRpt1 { get; set; }
+        public decimal CutOffRpt2 { get; set; }
+        public string Remark { get; set; }
+        public bool IsApproved { get; set; }
+        public decimal PurchaseQty { get; set; }
+
     }
 }

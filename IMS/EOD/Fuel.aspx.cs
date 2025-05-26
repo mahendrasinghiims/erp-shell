@@ -549,7 +549,10 @@ namespace IMS.EOD
             
             List<EODFileModel> resultSurvey = new SalesDocProvider().GetEodFileLinksByDateSurveyShift("PDI Merchandise Sales Report", Convert.ToDateTime(datepicker.Text), Session["SId"].ToString());
 
-            List<EODFileModel> combinedResult = result.Concat(resultSurvey).ToList();
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(datepicker.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(resultSurvey).Concat(result1).ToList();
 
             dlImg.DataSource = combinedResult;
             dlImg.DataBind();

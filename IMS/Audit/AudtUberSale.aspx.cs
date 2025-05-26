@@ -40,7 +40,7 @@ namespace IMS.Audit
                 }
                 FillUberSaleList();
                 BindEODfile();
-                GetCurrentStatusOfTransaction();
+                
                 FillConversation();
             }
         }
@@ -76,6 +76,7 @@ namespace IMS.Audit
                 txtUberSettlement.Text = dt.Rows[0]["UberSettlement"].ToString();
                 txtDiffInsettlement.Text = dt.Rows[0]["DiffSettlement"].ToString();
                 txtEntryDate.Text = dt.Rows[0]["TransactionDate"].ToString();
+                GetCurrentStatusOfTransaction(Convert.ToBoolean(dt.Rows[0]["IsApproved"]));
             }
         }
 
@@ -153,9 +154,7 @@ namespace IMS.Audit
                 InsertConversation(77, "AUS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Uber sales is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch (Exception ex)
             {
@@ -188,9 +187,7 @@ namespace IMS.Audit
                 InsertConversation(0, "AUS", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch
             {
@@ -215,9 +212,7 @@ namespace IMS.Audit
                 InsertConversation(1, "AUS", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -234,70 +229,42 @@ namespace IMS.Audit
             txtUberSettlement.ReadOnly = true;
             txtDiffInsettlement.ReadOnly = true;
         }
-        private void GetCurrentStatusOfTransaction()
+        private void GetCurrentStatusOfTransaction(bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2 FROM tbl_UberSale WHERE UberID=" + Convert.ToDecimal(Request.QueryString["VId"]) + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + Request.QueryString["vid"] + ",'AUS'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnForwardToManagement.Visible = true;
-                            //txtInit.Enabled = false;                          
-                            btnSubmit.Visible = false;
-                            DisableControl();
+                            btnForwardToManagement.Visible = true; btnSubmit.Visible = true;
                         }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnSubmit.Visible = false;
-                            //txtInit.Enabled = false;                           
-                            btnForwardToManagement.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
-                            btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-
-                        }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            //txtInit.Enabled = false;                           
-                            DisableControl();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        //txtInit.Enabled = false;                      
-                        DisableControl();
                     }
-
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnSubmit.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
                 }
             }
             catch (Exception ex)
@@ -307,6 +274,12 @@ namespace IMS.Audit
             }
         }
 
+        private void disable()
+        {
+            btnSubmit.Visible = false;
+            btnForwardToManagement.Visible = false;
+            btnApproved.Visible = false;
+        }
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
             string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
@@ -323,9 +296,7 @@ namespace IMS.Audit
                 InsertConversation(2, "AUS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Uber sales is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -347,7 +318,6 @@ namespace IMS.Audit
                     if (txtInit.Enabled == true)
                     { Remark = txtInit.Text; }
                     sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
                     sql = "EXEC [dbo].[usp_InsertConversation]  " + Convert.ToDecimal(Request.QueryString["VId"]) + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','AUS'";
                     bool val = Query.ShowResult.DMLanguage(sql);
 

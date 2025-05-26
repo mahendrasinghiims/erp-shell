@@ -99,32 +99,64 @@ namespace IMSDataProvider
                     tbl_physicalInventory.App5Comment = physicalInventoryModel.App5Comment;
 
                     tbl_physicalInventory.ItemCategoryID = itemCategoryId;
+                    tbl_physicalInventory.Status = physicalInventoryModel.Status;
                     if (physicalInventoryModel.FrontOfficePhysicalInventoryId == 0)
                     {
                         tbl_physicalInventory.CreatedDate = DateTime.Now;
                         tbl_physicalInventory.CreatedBy = 2;
                         db.Tbl_FrontOfficePhysicalInventory.AddObject(tbl_physicalInventory);
                     }
-                    if (physicalInventoryModel.FrontOfficePhysicalInventoryId > 0)
-                    {
-                        // Deleting Existing Records.
-                        var physicalInvDocDtlList = db.Tbl_FrontOfficePhysicalInventoryDetail.Where(cc => cc.FrontOfficePhysicalInventoryID == physicalInventoryModel.FrontOfficePhysicalInventoryId).ToList();
-                        foreach (var phyDocDtl in physicalInvDocDtlList)
-                        {
-                            db.Tbl_FrontOfficePhysicalInventoryDetail.DeleteObject(phyDocDtl);
-                            db.SaveChanges();
-                        }
-                    }
+                    //if (physicalInventoryModel.FrontOfficePhysicalInventoryId > 0)
+                    //{
+                    //    // Deleting Existing Records.
+                    //    var physicalInvDocDtlList = db.Tbl_FrontOfficePhysicalInventoryDetail.Where(cc => cc.FrontOfficePhysicalInventoryID == physicalInventoryModel.FrontOfficePhysicalInventoryId).ToList();
+                    //    foreach (var phyDocDtl in physicalInvDocDtlList)
+                    //    {
+                    //        db.Tbl_FrontOfficePhysicalInventoryDetail.DeleteObject(phyDocDtl);
+                    //        db.SaveChanges();
+                    //    }
+                    //}
+                    //foreach (var phyDocDetailModel in physicalInventoryModel.FrontOfficePhysicalInventoryVoucherDetailModelList)
+                    //{
+                    //    tbl_PhysicalInventoryDetail = new Tbl_FrontOfficePhysicalInventoryDetail();
+                    //    tbl_PhysicalInventoryDetail.Tbl_FrontOfficePhysicalInventory = tbl_physicalInventory;
+                    //    tbl_PhysicalInventoryDetail.ItemSubCategoryID = phyDocDetailModel.ItemSubCategoryId;
+                    //    tbl_PhysicalInventoryDetail.Quantity = phyDocDetailModel.Quantity;
+                    //    tbl_PhysicalInventoryDetail.DifferenceQuantity = phyDocDetailModel.DifferenceQuantity;
+                    //    tbl_PhysicalInventoryDetail.PhysicalInventoryDocDate = physicalInventoryModel.PhysicalInventoryDocDate;
+                    //    tbl_PhysicalInventoryDetail.ReturnQuantity = phyDocDetailModel.ReturnQuantity;
+                    //    db.Tbl_FrontOfficePhysicalInventoryDetail.AddObject(tbl_PhysicalInventoryDetail);
+                    //}
                     foreach (var phyDocDetailModel in physicalInventoryModel.FrontOfficePhysicalInventoryVoucherDetailModelList)
                     {
-                        tbl_PhysicalInventoryDetail = new Tbl_FrontOfficePhysicalInventoryDetail();
-                        tbl_PhysicalInventoryDetail.Tbl_FrontOfficePhysicalInventory = tbl_physicalInventory;
-                        tbl_PhysicalInventoryDetail.ItemSubCategoryID = phyDocDetailModel.ItemSubCategoryId;
-                        tbl_PhysicalInventoryDetail.Quantity = phyDocDetailModel.Quantity;
-                        tbl_PhysicalInventoryDetail.DifferenceQuantity = phyDocDetailModel.DifferenceQuantity;
-                        tbl_PhysicalInventoryDetail.PhysicalInventoryDocDate = physicalInventoryModel.PhysicalInventoryDocDate;
-                        tbl_PhysicalInventoryDetail.ReturnQuantity = phyDocDetailModel.ReturnQuantity;
-                        db.Tbl_FrontOfficePhysicalInventoryDetail.AddObject(tbl_PhysicalInventoryDetail);
+                        var existingRecord = db.Tbl_FrontOfficePhysicalInventoryDetail
+                            .FirstOrDefault(d =>
+                                d.FrontOfficePhysicalInventoryID == physicalInventoryModel.FrontOfficePhysicalInventoryId &&
+                                d.ItemSubCategoryID == phyDocDetailModel.ItemSubCategoryId);
+
+                        if (existingRecord != null)
+                        {
+                            // Update the existing record
+                            existingRecord.Quantity = phyDocDetailModel.Quantity;
+                            existingRecord.DifferenceQuantity = phyDocDetailModel.DifferenceQuantity;
+                            existingRecord.PhysicalInventoryDocDate = physicalInventoryModel.PhysicalInventoryDocDate;
+                            existingRecord.ReturnQuantity = phyDocDetailModel.ReturnQuantity;
+                        }
+                        else
+                        {
+                            // Add a new record
+                            var Tbl_FrontOfficePhysicalInventoryDetail = new Tbl_FrontOfficePhysicalInventoryDetail
+                            {
+                                FrontOfficePhysicalInventoryID = physicalInventoryModel.FrontOfficePhysicalInventoryId, // Set the foreign key
+                                ItemSubCategoryID = phyDocDetailModel.ItemSubCategoryId,
+                                Quantity = phyDocDetailModel.Quantity,
+                                DifferenceQuantity = phyDocDetailModel.DifferenceQuantity,
+                                PhysicalInventoryDocDate = physicalInventoryModel.PhysicalInventoryDocDate,
+                                ReturnQuantity = phyDocDetailModel.ReturnQuantity
+                            };
+
+                            db.Tbl_FrontOfficePhysicalInventoryDetail.AddObject(Tbl_FrontOfficePhysicalInventoryDetail);
+                        }
                     }
                     db.SaveChanges();
                     return (int)ScreenMessageEnum.RecordSavedSuccessfully;
@@ -173,6 +205,7 @@ namespace IMSDataProvider
                                                                                               CreatedDate = cc.CreatedDate,
                                                                                               InitiateComment=cc.InitiateComment,
                                                                                               CreatedBy = 1,
+                                                                                              IsApproved = cc.IsApproved ?? false,
                                                                                               FrontOfficePhysicalInventoryVoucherDetailModelList = cc.Tbl_FrontOfficePhysicalInventoryDetail
                                                                                               .Select(dd => new FrontOfficePhysicalInventoryDetailModel
                                                                                               {

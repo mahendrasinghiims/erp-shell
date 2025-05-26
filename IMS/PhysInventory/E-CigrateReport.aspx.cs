@@ -58,7 +58,7 @@ namespace IMS.PhysInventory
                     Label lblFTobaccoDifferenceQuantity = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTobaccoDifferenceQuantity");
                     Label lblFTobaccoLastDayInventory = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTobaccoLastDayInventory");
                     Label lblFTransferredQuantity = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTransferredQuantity");
-                    Label lblFSoldQuantity = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFTobaccoDifferenceQuantity");
+                    Label lblFSoldQuantity = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFSoldQuantity");
                     Label lblFBalanceQuantity = (Label)gvFrontendTobaccoInventory.FooterRow.FindControl("lblFBalanceQuantity");
                     decimal TobaccoLastDayInventory = 0M, TransferredQuantity = 0M, SoldQuantity = 0M, ReturnQuantity = 0M, Volume = 0M, TobaccoDifferenceQuantity = 0M, BalanceQuantity = 0M;
                     foreach (GridViewRow row in gvFrontendTobaccoInventory.Rows)
@@ -70,12 +70,13 @@ namespace IMS.PhysInventory
                         Label txtVolume = (Label)row.FindControl("txtVolume");
                         Label lblTobaccoDifferenceQuantity = (Label)row.FindControl("lblTobaccoDifferenceQuantity");
                         Label lblBalanceQuantity = (Label)row.FindControl("lblBalanceQuantity");
-                        TransferredQuantity = Convert.ToDecimal(lblTransferredQuantity.Text);
-                        SoldQuantity += Convert.ToDecimal(lblSoldQuantity.Text);
-                        ReturnQuantity += Convert.ToDecimal(txtReturnQuantity.Text);
-                        Volume += Convert.ToDecimal(txtVolume.Text);
-                        TobaccoDifferenceQuantity += Convert.ToDecimal(lblTobaccoDifferenceQuantity.Text);
-                        TobaccoLastDayInventory += Convert.ToDecimal(lblTobaccoLastDayInventory.Text);
+                        TransferredQuantity = TransferredQuantity + Convert.ToDecimal(lblTransferredQuantity.Text);
+                        SoldQuantity = Convert.ToDecimal(lblSoldQuantity.Text) + SoldQuantity;
+                        ReturnQuantity = ReturnQuantity + Convert.ToDecimal(txtReturnQuantity.Text);
+                        Volume = Volume + Convert.ToDecimal(txtVolume.Text);
+                        TobaccoDifferenceQuantity = TobaccoDifferenceQuantity + Convert.ToDecimal(lblTobaccoDifferenceQuantity.Text);
+                        TobaccoLastDayInventory = TobaccoLastDayInventory + Convert.ToDecimal(lblTobaccoLastDayInventory.Text);
+                        BalanceQuantity = BalanceQuantity + Convert.ToDecimal(lblBalanceQuantity.Text);
                     }
                     lblTReturnQty.Text = ReturnQuantity.ToString();
                     lblFTobaccoDifferenceQuantity.Text = TobaccoDifferenceQuantity.ToString();
@@ -83,6 +84,8 @@ namespace IMS.PhysInventory
                     lblFTobaccoLastDayInventory.Text = TobaccoLastDayInventory.ToString();
                     lblFBalanceQuantity.Text = BalanceQuantity.ToString();
                     lblFTobaccoLastDayInventory.Text = TobaccoLastDayInventory.ToString();
+                    lblFTransferredQuantity.Text = TransferredQuantity.ToString();
+                    lblFSoldQuantity.Text = SoldQuantity.ToString();
                 }
             }
             catch (Exception ex)

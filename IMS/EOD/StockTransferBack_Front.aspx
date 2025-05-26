@@ -76,14 +76,14 @@
               <div class="input-group">
                 <span class="input-group-addon">&nbsp;From</span>
               <asp:DropDownList ID="ddlFrom" runat="server" AutoPostBack="true"
-                      class="select2 form-control custom-select"></asp:DropDownList>
+                      class="select2 form-control custom-select" OnSelectedIndexChanged="ddlFrom_SelectedIndexChanged"></asp:DropDownList>
             </div>
             </div>
             <div class="col-md-4">
               <div class="input-group">
                 <span class="input-group-addon">&nbsp;To</span>
               <asp:DropDownList ID="ddlTo" runat="server" AutoPostBack="true"
-                      class="select2 form-control custom-select"></asp:DropDownList>
+                      class="select2 form-control custom-select" OnSelectedIndexChanged="ddlTo_SelectedIndexChanged"></asp:DropDownList>
             </div>
             </div>
                 </div>
@@ -155,7 +155,7 @@
                                     </asp:TemplateField>
                                          <asp:TemplateField HeaderText="Quantity" ItemStyle-Width="280">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="lblTransferredQuantity" runat="server" class="form-control" Text='<%# Eval("TransferredQuantity") %>'></asp:TextBox>
+                                            <asp:TextBox ID="lblTransferredQuantity" runat="server" oninput="highlightRow(this)"  class="form-control" Text='<%# Eval("TransferredQuantity") %>'></asp:TextBox>
                                         </ItemTemplate>
                                     </asp:TemplateField>
                                 </Columns>
@@ -179,4 +179,18 @@
             });
         });
     </script>
+    <script type="text/javascript">
+        function highlightRow(element) {
+            // Get the parent row of the textbox
+            var row = element.closest('tr');
+            // Check if the value is not empty
+            if (element.value.trim() !== "") {
+                // Change the background color of the row
+                row.style.backgroundColor = "#ffcccc"; // Light red
+            } else {
+                // Reset the background color if empty
+                row.style.backgroundColor = "";
+            }
+        }
+</script>
 </asp:Content>

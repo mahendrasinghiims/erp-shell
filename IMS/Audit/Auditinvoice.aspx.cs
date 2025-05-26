@@ -427,6 +427,7 @@ namespace IMS.Audit
                     gvInventoryItems.DataSource = invoiceDetailList;
                     gvInventoryItems.DataBind();
                     btnUpdate.Style["display"] = "none";
+
                     UpdateStatus();
 
                 }
@@ -466,8 +467,7 @@ namespace IMS.Audit
 
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invoice is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -501,8 +501,7 @@ namespace IMS.Audit
                 InsertConversation(0, "AI", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invoice is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch
@@ -928,9 +927,8 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 InsertConversation(2, "AI", Session["EID"].ToString()); //Forward to management
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invoice inventory is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invoice inventory is forward to next level.');", true);
+                disable();
 
             }
             catch (Exception ex)
@@ -1049,8 +1047,7 @@ namespace IMS.Audit
                 InsertConversation(0, "AI", Session["EID"].ToString()); //Forward to Audit
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invoice is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -1076,6 +1073,12 @@ namespace IMS.Audit
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Oops Error Occurred , Please Contact Administrator !'); window.location='" + Request.ApplicationPath + "EOD/Invoice.aspx';", true);
                 }
             }
+        }
+        private void disable()
+        {
+            btnUpdate.Visible = true;
+            btnApproved.Visible = false;
+            btnForwardToManagement.Visible = false;
         }
     }
 }

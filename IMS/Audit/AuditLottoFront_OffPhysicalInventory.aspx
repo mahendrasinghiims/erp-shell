@@ -17,16 +17,16 @@
                      Ftotal = Number($(this).val()) + Ftotal;
                  });
                  var currow = $(this).closest('tr');
-                 balanceQty = Number(currow.find('td:eq(6)').text());
+                 balanceQty = Number(currow.find('td:eq(7)').text());
                  physicalQty = Number($(this).val());
                  differenceQty = physicalQty - balanceQty;
                  $('.txtFVolume').val(Ftotal.toFixed(3));
                  $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
-                 $(currow.find('td:eq(8)').html(differenceQty));
+                 $(currow.find('td:eq(9)').html(differenceQty));
 
                  var sumOfColumn8 = 0;
                  $('table tr').each(function () {
-                     var value = parseFloat($(this).find('td:eq(8)').text());
+                     var value = parseFloat($(this).find('td:eq(9)').text());
                      if (!isNaN(value)) {
                          sumOfColumn8 += value;
                      }
@@ -45,9 +45,9 @@
              });
          });
          function CalculateDiff() {
-             var sumOfColumn8 = 0; sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn6 = 0; var Ftotal = 0; var totalReturn = 0;
+             var sumOfColumn8 = 0; sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn6 = 0, sumOfColumn7 = 0; var Ftotal = 0; var totalReturn = 0;
              $('table tr').each(function () {
-                 var value = parseFloat($(this).find('td:eq(8)').text());
+                 var value = parseFloat($(this).find('td:eq(9)').text());
                  if (!isNaN(value)) {
                      sumOfColumn8 += value;
                  }
@@ -68,13 +68,18 @@
                  if (!isNaN(value)) {
                      sumOfColumn6 += value;
                  }
+
+                 var value = parseFloat($(this).find('td:eq(7)').text());
+                 if (!isNaN(value)) {
+                     sumOfColumn7 += value;
+                 }
              });
              $('.txtFVolumeDiff').val(sumOfColumn8.toFixed(3));
 
              //$('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
              //$('.lblTrannQuantity').val(sumOfColumn3.toFixed(3));
              //$('.lblSoldQuantity').val(sumOfColumn4.toFixed(3));
-             $('.lblBalanceQuantity').val(sumOfColumn6.toFixed(3));
+             $('.lblBalanceQuantity').val(sumOfColumn7.toFixed(3));
 
              $('.txtVolume').each(function () {
                  Ftotal = Number($(this).val()) + Ftotal;
@@ -237,6 +242,14 @@
                                             <asp:TextBox ID="lblTLastDayInventory" runat="server" CssClass="lblLastDayInventory" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Received Quantity">
+                                        <ItemTemplate>
+                                            <asp:Label ID="lblReceivedStock" CssClass="lblReceivedStock" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("ReceivedStock") %>'></asp:Label>
+                                        </ItemTemplate>
+                                        <FooterTemplate>
+                                            <asp:TextBox ID="lblTReceivedStock" runat="server" CssClass="lblReceivedStock" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
+                                        </FooterTemplate>
+                                    </asp:TemplateField>
                                    <asp:TemplateField HeaderText="Transferred Quantity">
                                         <ItemTemplate>
                                             <asp:Label ID="lblSoldQuantity" CssClass="lblSoldQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
@@ -307,14 +320,14 @@
                                             <asp:Label ID="lblInit" runat="server" Text="Store Supervisor"></asp:Label>
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
-                                        <div>
+                                       <%-- <div>
                                             <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
                                             <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
                                         <div>
                                             <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
                                             <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
-                                        </div>
+                                        </div>--%>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -355,6 +368,13 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                        <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <br />
+                                <div class="col-md-6">
                                     <div class="box-header with-border" style="color: #00C0EF">
                                         <h3 class="box-title">Conversation On Physical Inventory</h3>
                                     </div>
@@ -377,7 +397,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="box-footer">
+                        <%--<div class="box-footer">
                             <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
                                 Text="Re Submit" OnClick="btnSubmit_Click" Visible="false"></asp:Button>
                             <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
@@ -389,6 +409,16 @@
                             &nbsp;
                             <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
                                 Text="Forward To Management" Visible="false" OnClick="btnForwardToManagement_Click"></asp:Button>
+
+                            <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
+                        </div>--%>
+                        <div class="box-footer">
+                            <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
+                                Text="Save And Update" OnClick="btnSubmit_Click" Visible="false"></asp:Button>
+                            <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
+                                Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;                         
+                            <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
+                                Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
 
                             <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
                         </div>

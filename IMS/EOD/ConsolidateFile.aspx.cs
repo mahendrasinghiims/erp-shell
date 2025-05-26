@@ -193,8 +193,8 @@ namespace IMS.EOD
                         }
                     }
                     //BindPendingInvoices();
+                    //PhysicalInventoryStatus();
                 }
-
                 else { Response.Redirect("../default.aspx"); }
             }
         }
@@ -446,7 +446,22 @@ namespace IMS.EOD
             //if (ViewState["maketable"] != null)
             //{
             ConsolidateModel consolidateModel = new ConsolidateModel();
-
+            string str = PhysicalInventoryStatus();
+            if (str != "")
+            {
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('" + str + "');", true);
+                return;
+            }
+            if (gvCS3.Rows.Count == 0)
+            {
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please Save Cashpayout Details');", true);
+                return;
+            }
+            if (gvCS2.Rows.Count == 0)
+            {
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please Save BankDrop Details');", true);
+                return;
+            }
             if (txtDate.Text.Trim() != "")
             {
                 if (gvCS4.Rows.Count > 0)
@@ -470,9 +485,8 @@ namespace IMS.EOD
                     {
                         ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Approval authority details not filled. Contact Administrator.');", true);
                         return;
-                    }
+                    }                   
                     DataReader.Close();
-
                     consolidateModel.ConsolidateFileId = _ConsolidateFileId;
                     contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                     contran.Open();
@@ -696,7 +710,7 @@ namespace IMS.EOD
                     btnSubmit.Style["display"] = "none";
                 }
                 else
-                {                    
+                {
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please save attendance before consolidate');", true);
                 }
                 //sql = "";
@@ -911,7 +925,7 @@ namespace IMS.EOD
 
             srchdt = Data_Access.Query.ShowResult.FetchDataTable("EXEC usp_GetPhysicalInventoryStatus '" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
             if (srchdt != null)
-            {                
+            {
                 //if (srchdt.Rows.Count < 8) { btnSubmit.Visible = false; }
                 //else
                 //{ btnSubmit.Visible = true; }
@@ -987,7 +1001,7 @@ namespace IMS.EOD
                         //dvOk.Style["display"] = "inline-block";
                         //row++;
                     }
-                    else if ( lblDocNm.Text == "Tobacco Front")
+                    else if (lblDocNm.Text == "Tobacco Front")
                     {
                         for (int i = 0; i < srchdt.Rows.Count; i++)
                         {
@@ -1011,6 +1025,31 @@ namespace IMS.EOD
 
                 }
             }
+        }
+        private string PhysicalInventoryStatus()
+        {
+            string str = "";
+            DataTable srchdt = Data_Access.Query.ShowResult.FetchDataTable("EXEC usp_GetPhysicalInventoryStatus '" + Session["SId"].ToString() + "','" + txtDate.Text + "'");
+            if (srchdt.Rows.Count > 0)
+            {
+                string[] itemsToCheck = { "CigBack", "CigFront", "LottoBack", "LottoFront", "Tobacco_Backoff", "Tobacco_FontOffice", "Milk", "WWF" };
+                foreach (string item in itemsToCheck)
+                {
+                    bool itemFound = srchdt.AsEnumerable()
+                                              .Any(row => row.Field<string>("Status") == item);
+                    if (!itemFound)
+                    {
+                     
+                        str += "Please Save Physical Inventory Of " + item;
+                        return str;
+                    }
+                }
+            }
+            else
+            {
+                str = "Please Save Physical Inventory Data";
+            }
+            return str;
         }
     }
 }

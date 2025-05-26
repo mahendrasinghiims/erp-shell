@@ -408,6 +408,7 @@ namespace IMSCommon
 
     public class TimesheetReportModel
     {
+        public string ShiftName { get; set; }
         public string CompanyName { get; set; }
         public string SiteCode { get; set; }
         public string SiteName { get; set; }
@@ -417,16 +418,16 @@ namespace IMSCommon
         public string StrDate { get; set; }
         public string Day { get; set; }
         public string Timings { get; set; }
-        public int Hours { get; set; }
+        public decimal Hours { get; set; }
         public int NumOfDaysInMonth { get; set; }
         public Int64 RowRank { get; set; }
 
         public string Remark { get; set; }
         public TimeSpan OpeningTime { get; set; }
         public TimeSpan ClosingTime { get; set; }
-        public int BusinessHours { get; set; }
+        public decimal BusinessHours { get; set; }
 
-        public string ShiftName { get; set; }
+
         public List<TimesheetEmployeeModel> EmployeeList { get; set; } = new List<TimesheetEmployeeModel>();
         public List<TimesheetDetailReportModel> TimesheetDetail { get; set; } = new List<TimesheetDetailReportModel>();
     }
@@ -455,17 +456,18 @@ namespace IMSCommon
     }
     public class TimesheetDetailReportModel
     {
+        public string ShiftName { get; set; }
         public string EmployeeId { get; set; }
         public string EmployeeName { get; set; }
         public DateTime Date { get; set; }
         public string Day { get; set; }
         public string StrDate { get; set; }
         public string Timings { get; set; }
-        public int Hours { get; set; }
+        public decimal Hours { get; set; }
         public string StrHours { get; set; }
         public long RowRank { get; set; }
         public int RowDateRank { get; set; }
-        public int WorkingHours { get; set; }
+        public decimal WorkingHours { get; set; }
 
 
         public string Remark { get; set; }
@@ -473,9 +475,8 @@ namespace IMSCommon
         public string CompanyName { get; set; }
         public TimeSpan OpeningTime { get; set; }
         public TimeSpan ClosingTime { get; set; }
-        public int BusinessHours { get; set; }
-        public int HoursDifference { get; set; }
-        public string ShiftName { get; set; }
+        public decimal BusinessHours { get; set; }
+        public decimal HoursDifference { get; set; }
 
     }
     public class PayrollCompanyModel
@@ -602,6 +603,9 @@ namespace IMSCommon
         public string SattlementNo { get; set; }
         public string DirConcile { get; set; }
         public string InvoiceId { get; set; }
+        public decimal gstCollect { get; set; }
+        public decimal gstPaid { get; set; }
+
     }
     public class CreditCardRecReportModel
     {
@@ -762,5 +766,13 @@ namespace IMSCommon
         public decimal SumOfTotalGSTCollected { get; set; }
         public string SaleDocDate { get; set; }
         public string CarWash { get; set; }
-    }    
+    }  
+    public class AccountModel
+    {
+        public int ID { get; set; }
+        public string SiteId { get; set; }
+        public string AccountNo { get; set; }
+        public DateTime AccountOpeningDate { get; set; }
+        public decimal AccountOpeningBalance { get; set; }        
+    }
 }

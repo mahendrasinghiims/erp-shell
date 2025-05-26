@@ -65,9 +65,9 @@ namespace IMS.Audit
                         //{
                         if (Session["mRoleID"] == null)
                             Response.Redirect("~/Default.aspx");
-                        if (Session["mRoleID"].ToString().Trim() == "1") txtApp1.ReadOnly = false;
+                        if (Session["mRoleID"].ToString().Trim() == "1")
 
-                        BindSubCategory();
+                            BindSubCategory();
                         BindSubSubCategory();
                         //btnSubmit.Style["display"] = "inline-block";                            
                         lblMsg.Text = "";
@@ -90,12 +90,13 @@ namespace IMS.Audit
                             //Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [DEO]='" + Session["EId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
                             Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
                             ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
-                            ddlSite.SelectedValue = Session["SId"].ToString();
+                            
                         }
                         else
                         {
                             Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [SiteCode]='" + Session["SId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
                         }
+                        ddlSite.SelectedValue = Session["SId"].ToString();
                         bool _flag = false;
                         if (voucherRecord.SalesDocVoucherDetailModelList.Count > 0)
                         {
@@ -108,8 +109,8 @@ namespace IMS.Audit
                             gvbind();
                         }
                         BindUploadedEODfile();
-                        GetCurrentStatusOfTransaction();
                         FillConversation();
+                        fillForwardTo();
                     }
                     else
                     {
@@ -122,7 +123,20 @@ namespace IMS.Audit
             { throw ex; }
         }
         #endregion
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
 
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
+            }
+        }
         private void GetCashPayoutFromTill(DateTime dt)
         {
             decimal amount = new SalesDocProvider().GetLottoPayoutFromTill(dt, Session["SId"].ToString());
@@ -153,6 +167,50 @@ namespace IMS.Audit
         /// <param name="dt"></param>
         /// <param name="subCategoryId"></param>
         /// <param name="subSubCategoryId"></param>
+        //private void BindLottoGrid(DateTime dt, int subCategoryId = 0, int subSubCategoryId = 0)
+        //{
+        //    try
+        //    {
+        //        dt = dt.Date;
+        //        var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(txtDate.Text, ItemCategoryEnum.Lotto, Session["SId"].ToString());
+        //        Pk_SalesDocId = voucherRecord.SalesDocId;
+        //        _SiteId = voucherRecord.SiteId;
+        //        ddlSite.SelectedValue = _SiteId;
+        //        List<string> lstBrandName = voucherRecord.SalesDocVoucherItemList.Where(cc => !string.IsNullOrEmpty(cc.Brand)).Select(cc => cc.Brand).ToList();
+        //        lstBrandName.Insert(0, "--Select--");
+        //        BindBrandDropdown(lstBrandName);
+        //        gvTLotto.DataSource = voucherRecord.SalesDocVoucherItemList.Where(cc => (cc.SubCategoryId == subCategoryId || subCategoryId == 0)
+        //                                              && (cc.SubSubCategoryId == subSubCategoryId || subSubCategoryId == 0)).ToList();
+        //        gvTLotto.DataBind();
+        //        GetCurrentStatusOfTransaction(voucherRecord.IsApproved);
+        //        Pk_SalesDocId = voucherRecord.SalesDocId;
+        //        TextBox txtFStockInhand = (TextBox)gvTLotto.FooterRow.FindControl("lblFStockInhand");
+        //        TextBox txtFBalanceStock = (TextBox)gvTLotto.FooterRow.FindControl("lblFBalanceStock");
+        //        txtFStockInhand.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.StockInHand).ToString();
+        //        txtFBalanceStock.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.BalanceQuantity).ToString();
+        //        //txtApp1.Text = voucherRecord.App1Comment;
+        //        if (voucherRecord.SalesDocVoucherItemList.Count > 0)
+        //        {
+        //            TextBox txtFSoldQty = (TextBox)gvTLotto.FooterRow.FindControl("txtFSoldQty");
+        //            TextBox lblFSoldAmt = (TextBox)gvTLotto.FooterRow.FindControl("lblFSoldAmt");
+        //            foreach (GridViewRow rw in gvTLotto.Rows)
+        //            {
+        //                TextBox txtVolume = (TextBox)rw.FindControl("txtVolume");
+        //                TextBox txtValueSold = (TextBox)rw.FindControl("txtValueSold");
+        //                txtFSoldQty.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.Quantity).ToString();
+        //                lblFSoldAmt.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount).ToString();
+        //            }
+        //        }
+        //        //txtApp1.Text = voucherRecord.App1Comment;
+        //        //txtApp2.Text = voucherRecord.App2Comment;
+        //        txtInit.Text = voucherRecord.InitiateComment;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        string errorMsg = ex.Message;
+        //        lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.SomethingWentWorng);
+        //    }
+        //}
         private void BindLottoGrid(DateTime dt, int subCategoryId = 0, int subSubCategoryId = 0)
         {
             try
@@ -168,15 +226,17 @@ namespace IMS.Audit
                 gvTLotto.DataSource = voucherRecord.SalesDocVoucherItemList.Where(cc => (cc.SubCategoryId == subCategoryId || subCategoryId == 0)
                                                       && (cc.SubSubCategoryId == subSubCategoryId || subSubCategoryId == 0)).ToList();
                 gvTLotto.DataBind();
+                GetCurrentStatusOfTransaction(voucherRecord.IsApproved);
                 Pk_SalesDocId = voucherRecord.SalesDocId;
                 TextBox txtFStockInhand = (TextBox)gvTLotto.FooterRow.FindControl("lblFStockInhand");
                 TextBox txtFBalanceStock = (TextBox)gvTLotto.FooterRow.FindControl("lblFBalanceStock");
                 txtFStockInhand.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.StockInHand).ToString();
                 txtFBalanceStock.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.BalanceQuantity).ToString();
-                txtApp1.Text = voucherRecord.App1Comment;
+                txtInit.Text = voucherRecord.App1Comment;
+                DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + txtDate.Text + "','" + Session["SId"].ToString() + "'");
                 if (voucherRecord.SalesDocVoucherItemList.Count > 0)
                 {
-                    TextBox txtFSoldQty = (TextBox)gvTLotto.FooterRow.FindControl("txtFSoldQty");
+                    TextBox txtFSoldQty = (TextBox)gvTLotto.FooterRow.FindControl("lblFValueSold");
                     TextBox lblFSoldAmt = (TextBox)gvTLotto.FooterRow.FindControl("lblFSoldAmt");
                     foreach (GridViewRow rw in gvTLotto.Rows)
                     {
@@ -184,11 +244,23 @@ namespace IMS.Audit
                         TextBox txtValueSold = (TextBox)rw.FindControl("txtValueSold");
                         txtFSoldQty.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.Quantity).ToString();
                         lblFSoldAmt.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount).ToString();
+                        //if (Session["mRoleID"].ToString() != "8")
+                        //{
+                        //    if (dtCon.Rows[0][0].ToString() != "0")
+                        //    {
+                        //        ((TextBox)rw.FindControl("txtStockInhand")).Enabled = false;
+                        //        ((TextBox)rw.FindControl("txtValueSold")).Enabled = false;
+                        //        txtLottoReport.Enabled = false;
+                        //        txtLottoReportPayout.Enabled = false;
+                        //        txtBackOffice.Enabled = false;
+                        //        txtBackOfficePayout.Enabled = false;
+                        //        txtCancelled.Enabled = false;
+                        //        txtCancelledPayout.Enabled = false;
+                        //    }
+                        //}
                     }
+
                 }
-                txtApp1.Text = voucherRecord.App1Comment;
-                txtApp2.Text = voucherRecord.App2Comment;
-                txtInit.Text = voucherRecord.InitiateComment;
             }
             catch (Exception ex)
             {
@@ -197,6 +269,23 @@ namespace IMS.Audit
             }
         }
         #endregion
+        //void BindOnlineLotoSaleDetails()
+        //{
+        //    SalesDocVoucherModel model = new LottoryProvider().GetOnlineLottoDetails(Pk_SalesDocId);
+        //    if (model != null)
+        //    {
+        //        txtBackOffice.Text = model.BackOfficeSold.ToString("0.00");
+        //        txtBackOfficePayout.Text = model.BackOfficePayout.ToString("0.00");
+        //        txtCancelled.Text = model.CancelledSold.ToString("0.00");
+        //        txtCancelledPayout.Text = model.CancelledPayout.ToString("0.00");
+        //        txtLottoReport.Text = model.OnlineLottoSold.ToString("0.00");
+        //        txtLottoReportPayout.Text = model.OnlineLottoPayout.ToString("0.00");
+        //        txtShiftDiff.Text = model.ShiftDiffSold.ToString("0.00");
+        //        txtShiftPayout.Text = model.ShiftDiffPayout.ToString("0.00");
+        //        txtTotalSold.Text = model.TotalSold.ToString("0.00");
+        //        txtTotalPayout.Text = model.TotalPayout.ToString("0.00");
+        //    }
+        //}
         void BindOnlineLotoSaleDetails()
         {
             SalesDocVoucherModel model = new LottoryProvider().GetOnlineLottoDetails(Pk_SalesDocId);
@@ -212,6 +301,31 @@ namespace IMS.Audit
                 txtShiftPayout.Text = model.ShiftDiffPayout.ToString("0.00");
                 txtTotalSold.Text = model.TotalSold.ToString("0.00");
                 txtTotalPayout.Text = model.TotalPayout.ToString("0.00");
+                txtTotalLotto.Text = model.TotalLottoSold.ToString("0.00");
+                txtScratchWin.Text = model.ScratchWinQty.ToString("0.00");
+                HfOnlineLottoSaleID.Value = model.OnlineLottoSaleId.ToString();
+                //txtyesterdaySold.Text = model.YesterdaySold.ToString("0.00");
+                //txtYesterdayPayout.Text = model.YesterdayPayout.ToString("0.00");
+                txtnextdaysold.Text = model.NextdaySold.ToString("0.00");
+                txtnextdaypayout.Text = model.NextdayPayout.ToString("0.00");
+                txtCut1.Text = model.NextdayPayout.ToString("0.00");
+                txtCut2.Text = model.NextdayPayout.ToString("0.00");
+                txtremark.Text = model.Remark.ToString();
+                CalculationOnlineLotto();
+                GetNextDayRecord();
+            }
+            else
+            { GetCashPayoutFromTill(Convert.ToDateTime(txtDate.Text)); }
+        }
+        private void GetNextDayRecord()
+        {
+            var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(Convert.ToDateTime(txtDate.Text).AddDays(-1).ToString("dd-MMM-yyyy"), ItemCategoryEnum.Lotto, Session["SId"].ToString());
+            decimal Pk_SalesDocIdNext = voucherRecord.SalesDocId;
+            SalesDocVoucherModel model = new LottoryProvider().GetOnlineLottoDetails(Pk_SalesDocIdNext);
+            if (model != null)
+            {
+                txtyesterdaySold.Text = model.YesterdaySold.ToString("0.00");
+                txtYesterdayPayout.Text = model.YesterdayPayout.ToString("0.00");
             }
         }
         void BindSalesDocVoucherDetais()
@@ -293,7 +407,10 @@ namespace IMS.Audit
             saleType = "Pay In Pay Out";
             List<EODFileModel> resultPayout = new SalesDocProvider().GetEodFileLinksBySurveyShift(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
 
-            var combined = result.Concat(resultSale).Concat(resultPayout);
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            var combined = result.Concat(resultSale).Concat(resultPayout).Concat(result1);
 
             dlImg.DataSource = combined;
             dlImg.DataBind();
@@ -305,12 +422,178 @@ namespace IMS.Audit
             gvUpload.DataSource = result;
             gvUpload.DataBind();
         }
+        //protected void btnSubmit_Click(object sender, EventArgs e)
+        //{
+        //    SalesDocVoucherModel salesDocVoucherModel = new SalesDocVoucherModel();
+        //    salesDocVoucherModel.SalesDocId = Pk_SalesDocId;
+        //    sql = "";
+        //    sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Lotto Sale' and [FromAmount]>='0' and [TOAmount] >='500000'";
+        //    DataReader = db.ExecuteReader(CommandType.Text, sql);
+        //    if (DataReader.Read())
+        //    {
+        //        arr.Add(DataReader.GetValue(5).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(6).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(7).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(8).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(9).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(10).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(14).ToString().Trim());
+        //        arr.Add(DataReader.GetValue(15).ToString().Trim());
+
+        //    }
+        //    else
+        //    {
+        //        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Approval authority details not filled. Contact Administrator.');", true);
+        //        return;
+        //    }
+        //    DataReader.Close();
+
+        //    salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
+        //    //salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
+
+        //    contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
+        //    contran.Open();
+        //    SqlTransaction tran = contran.BeginTransaction("mytran");
+        //    try
+        //    {
+        //        decimal onlineLottoSold = 0M, onlineLottoPayout = 0M, backOfficeSold = 0M,
+        //        backOfficePayout = 0M, cancelledSold = 0M, cancelledPayout = 0M, totalSold = 0M, totalPayout = 0M,
+        //        shiftDiffSold = 0M, shiftDiffPayout = 0M;
+        //        string txtFValueSold = ((TextBox)gvTLotto.FooterRow.FindControl("lblFSoldAmt")).Text;
+        //        decimal totalValue = 0;
+        //        decimal.TryParse(txtFValueSold, out totalValue);
+        //        DateTime salesDocDate = new DateTime();
+        //        DateTime.TryParse(txtDate.Text, out salesDocDate);
+        //        salesDocVoucherModel.SaleDocNo = txtDocNo.Text.Trim();
+        //        salesDocVoucherModel.SaleDocDate = salesDocDate;
+        //        salesDocVoucherModel.TotalAmount = totalValue;
+        //        salesDocVoucherModel.CompId = Session["VId"] != null ? Session["VId"].ToString() : string.Empty;
+        //        salesDocVoucherModel.SiteId = ddlSite.SelectedValue;
+        //        //salesDocVoucherModel.OnlineLottoSaleId = onlineLottoSold;
+        //        decimal.TryParse(txtLottoReport.Text, out onlineLottoSold);
+        //        decimal.TryParse(txtLottoReportPayout.Text, out onlineLottoPayout);
+        //        decimal.TryParse(txtBackOffice.Text, out backOfficeSold);
+        //        decimal.TryParse(txtBackOfficePayout.Text, out backOfficePayout);
+        //        decimal.TryParse(txtCancelled.Text, out cancelledSold);
+        //        decimal.TryParse(txtCancelledPayout.Text, out cancelledPayout);
+        //        decimal.TryParse(txtTotalSold.Text, out totalSold);
+        //        decimal.TryParse(txtTotalPayout.Text, out totalPayout);
+        //        decimal.TryParse(txtShiftDiff.Text, out shiftDiffSold);
+        //        decimal.TryParse(txtShiftPayout.Text, out shiftDiffPayout);
+        //        salesDocVoucherModel.OnlineLottoSold = onlineLottoSold;
+        //        salesDocVoucherModel.OnlineLottoPayout = onlineLottoPayout;
+        //        salesDocVoucherModel.BackOfficeSold = backOfficeSold;
+        //        salesDocVoucherModel.BackOfficePayout = backOfficePayout;
+        //        salesDocVoucherModel.CancelledSold = cancelledSold;
+        //        salesDocVoucherModel.CancelledPayout = cancelledPayout;
+        //        salesDocVoucherModel.TotalSold = totalSold;
+        //        salesDocVoucherModel.TotalPayout = totalPayout;
+        //        salesDocVoucherModel.ShiftDiffSold = shiftDiffSold;
+        //        salesDocVoucherModel.ShiftDiffPayout = shiftDiffPayout;
+
+        //        //sql = "";
+        //        //sql = "INSERT INTO tbl_EODMilk([SaleDocId],[SaleDocDate],[SaleType],[InitiateBy],[InitiateDate],[InitiateComment],[App1],[App2],[App3],[App4],[App5],[App1Comment],[CompId],[SiteId]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text.Trim() + "','Milk','" + Session["EId"].ToString() + "','" + DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss") + "','','" + arr[0].ToString() + "','" + arr[1].ToString() + "','" + arr[2].ToString() + "','" + arr[3].ToString() + "','" + arr[4].ToString() + "','" + txtApp1.Text.Trim().Replace("'", "''") + "','" + Session["VId"].ToString() + "','" + ddlSite.SelectedValue + "')";
+        //        //cmd = new SqlCommand(sql, contran);
+        //        //cmd.Transaction = tran;
+        //        //cmd.ExecuteNonQuery();
+        //        foreach (GridViewRow rw in gvTLotto.Rows)
+        //        {
+        //            decimal pk_ItemId = 0;
+        //            HiddenField hdfPk_ItemId = (HiddenField)rw.FindControl("hdfItemId");//itemId
+        //            decimal.TryParse(hdfPk_ItemId.Value, out pk_ItemId);
+
+        //            Label lblItem = (Label)rw.FindControl("lblItem");
+        //            Label lblSellPrice = (Label)rw.FindControl("lblSellPrice");
+        //            Label lblPackSize = (Label)rw.FindControl("lblPackSize");
+        //            TextBox lblSoldAmt = (TextBox)rw.FindControl("lblSoldAmt");
+        //            Label lblNetSale = (Label)rw.FindControl("lblNetSale");
+        //            TextBox txtSoldQty = (TextBox)rw.FindControl("txtSoldQty");
+
+
+        //            //TextBox txtRedn = (TextBox)rw.FindControl("txtRedn");
+        //            //TextBox txtRefunds = (TextBox)rw.FindControl("txtRefunds");
+        //            if (lblSellPrice.Text.Trim() == "") lblSellPrice.Text = "0";
+        //            if (lblSoldAmt.Text.Trim() == "") lblSoldAmt.Text = "0";
+        //            if (lblNetSale.Text.Trim() == "") lblNetSale.Text = "0";
+        //            if (txtSoldQty.Text.Trim() == "") txtSoldQty.Text = "0";
+        //            //if (txtRedn.Text.Trim() == "") txtRedn.Text = "0";
+        //            //if (txtRefunds.Text.Trim() == "") txtRefunds.Text = "0";
+        //            //sql = "";
+        //            //sql = "INSERT INTO tbl_EODMilkdetail([SaleDocId],[SaleDocDate],[SaleType],[SaleItem],[AvgPrice],[PackSize],[SoldQty],[ItemRedn],[Refund],[NetSale],[CompId],[SiteId]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text.Trim() + "','Milk','" + lblItem.Text.Replace("'", "''") + "','" + lblSellPrice.Text + "','" + lblPackSize.Text + "','" + txtSoldQty.Text + "','" + txtRedn.Text.Trim() + "','" + txtRefunds.Text.Trim() + "','" + lblNetSale.Text + "','" + Session["VId"].ToString() + "','" + ddlSite.SelectedValue + "')";
+        //            //cmd = new SqlCommand(sql, contran);
+        //            //cmd.Transaction = tran;
+        //            //cmd.ExecuteNonQuery();
+
+        //            decimal soldAmount = 0, soldQty = 0, salePrice = 0;
+        //            decimal.TryParse(lblSellPrice.Text, out salePrice);
+        //            decimal.TryParse(txtSoldQty.Text, out soldQty);
+        //            soldAmount = soldQty * salePrice;
+        //            if (soldQty > 0)
+        //            {
+        //                //decimal unitPirce = soldAmount / soldQty;
+        //                salesDocVoucherModel.SalesDocVoucherDetailModelList.Add(new SalesDocVoucherDetailModel
+        //                {
+
+        //                    Pk_ItemId = pk_ItemId,
+        //                    //   UnitPrice = unitPirce,
+        //                    Quantity = soldQty,
+        //                    NetAmount = soldAmount
+        //                });
+        //            }
+
+        //        }
+        //        foreach (GridViewRow rw2 in gvUpload.Rows)
+        //        {
+        //            HiddenField hfUpload = (HiddenField)rw2.FindControl("hfUpload");
+        //            sql = "";
+        //            sql = "UPDATE [tbl_EODFile] SET [SaleDocId]='" + txtDocNo.Text + "',[SaleDocDate]='" + txtDate.Text + "' WHERE [SaleLink]='" + hfUpload.Value + "' AND [SaleType]='Lotto'";
+        //            cmd = new SqlCommand(sql, contran);
+        //            cmd.Transaction = tran;
+        //            cmd.ExecuteNonQuery();
+        //        }
+        //        //if (_RoleId == "1")
+        //        //    salesDocVoucherModel.Status = 1;
+        //        //salesDocVoucherModel.Status = 0;
+        //        /**************************** Saving To New Sales Doc Table ****************************************/
+        //        /*****************************************************************************************************/
+        //        salesDocVoucherModel.StrSaleDocDate = txtDate.Text;
+        //        salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
+        //        if (!string.IsNullOrEmpty(txtInit.Text))
+        //            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+        //        salesDocVoucherModel.App1 = arr[0].ToString();
+        //        //if (!string.IsNullOrEmpty(txtApp1.Text))
+        //        //    salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
+        //        //salesDocVoucherModel.App2 = arr[1].ToString();
+        //        //if (!string.IsNullOrEmpty(txtApp2.Text))
+        //        //    salesDocVoucherModel.App2Comment = txtApp2.Text.Trim();
+        //        //salesDocVoucherModel.App3 = arr[2].ToString();
+
+        //        salesDocVoucherModel.TotalAmount = salesDocVoucherModel.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount);
+        //        int screenMsgCode = new SalesDocProvider().SaveDocVoucher(salesDocVoucherModel, ItemCategoryEnum.Lotto);
+        //        //ClearScreen();
+
+        //        BindEODfile();
+        //        //var voucherRecord = new CommonProvider().GetSalesDocVoucherDetails(Pk_SalesDocId, ItemCategoryEnum.Lotto, Session["SId"].ToString());
+        //        //gvTLotto.DataSource = voucherRecord.SalesDocVoucherItemList.ToList();
+        //        //gvTLotto.DataBind();
+        //        BindSalesDocVoucherDetais();
+        //        BindLottoGrid(Convert.ToDateTime(txtDate.Text));
+        //        ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Successfully saved !');", true);
+        //        tran.Commit(); contran.Close();
+        //    }
+        //    catch
+        //    {
+        //        tran.Rollback();
+        //        lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.SomethingWentWorng);
+        //    }
+        //}
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
+            btnSubmit.Enabled = false;
             SalesDocVoucherModel salesDocVoucherModel = new SalesDocVoucherModel();
             salesDocVoucherModel.SalesDocId = Pk_SalesDocId;
             sql = "";
-            sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Lotto Sale' and [FromAmount]>='0' and [TOAmount] >='500000'";
+            sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Lotto Sale' and [RequestedID]='1' and [SiteId]='" + Session["SId"].ToString() + "'";
             DataReader = db.ExecuteReader(CommandType.Text, sql);
             if (DataReader.Read())
             {
@@ -332,7 +615,7 @@ namespace IMS.Audit
             DataReader.Close();
 
             salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-            salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
+            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
 
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             contran.Open();
@@ -341,7 +624,7 @@ namespace IMS.Audit
             {
                 decimal onlineLottoSold = 0M, onlineLottoPayout = 0M, backOfficeSold = 0M,
                 backOfficePayout = 0M, cancelledSold = 0M, cancelledPayout = 0M, totalSold = 0M, totalPayout = 0M,
-                shiftDiffSold = 0M, shiftDiffPayout = 0M;
+                shiftDiffSold = 0M, shiftDiffPayout = 0M, OnlineLottoSaleID = 0M, TotalLottoSold = 0M, ScratchWinQty = 0M;
                 string txtFValueSold = ((TextBox)gvTLotto.FooterRow.FindControl("lblFSoldAmt")).Text;
                 decimal totalValue = 0;
                 decimal.TryParse(txtFValueSold, out totalValue);
@@ -363,6 +646,9 @@ namespace IMS.Audit
                 decimal.TryParse(txtTotalPayout.Text, out totalPayout);
                 decimal.TryParse(txtShiftDiff.Text, out shiftDiffSold);
                 decimal.TryParse(txtShiftPayout.Text, out shiftDiffPayout);
+                decimal.TryParse(HfOnlineLottoSaleID.Value, out OnlineLottoSaleID);
+                decimal.TryParse(txtTotalLotto.Text, out TotalLottoSold);
+                decimal.TryParse(txtScratchWin.Text, out ScratchWinQty);
                 salesDocVoucherModel.OnlineLottoSold = onlineLottoSold;
                 salesDocVoucherModel.OnlineLottoPayout = onlineLottoPayout;
                 salesDocVoucherModel.BackOfficeSold = backOfficeSold;
@@ -373,12 +659,16 @@ namespace IMS.Audit
                 salesDocVoucherModel.TotalPayout = totalPayout;
                 salesDocVoucherModel.ShiftDiffSold = shiftDiffSold;
                 salesDocVoucherModel.ShiftDiffPayout = shiftDiffPayout;
+                salesDocVoucherModel.TotalLottoSold = TotalLottoSold;
+                salesDocVoucherModel.ScratchWinQty = ScratchWinQty;
+                salesDocVoucherModel.YesterdaySold = Convert.ToDecimal(txtyesterdaySold.Text);
+                salesDocVoucherModel.YesterdayPayout = Convert.ToDecimal(txtYesterdayPayout.Text);
+                salesDocVoucherModel.NextdaySold = Convert.ToDecimal(txtnextdaysold.Text);
+                salesDocVoucherModel.NextdayPayout = Convert.ToDecimal(txtnextdaypayout.Text);
+                salesDocVoucherModel.CutOffRpt1 = Convert.ToDecimal(txtCut1.Text);
+                salesDocVoucherModel.CutOffRpt2 = Convert.ToDecimal(txtCut2.Text);
+                salesDocVoucherModel.Remark = txtremark.Text;
 
-                //sql = "";
-                //sql = "INSERT INTO tbl_EODMilk([SaleDocId],[SaleDocDate],[SaleType],[InitiateBy],[InitiateDate],[InitiateComment],[App1],[App2],[App3],[App4],[App5],[App1Comment],[CompId],[SiteId]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text.Trim() + "','Milk','" + Session["EId"].ToString() + "','" + DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss") + "','','" + arr[0].ToString() + "','" + arr[1].ToString() + "','" + arr[2].ToString() + "','" + arr[3].ToString() + "','" + arr[4].ToString() + "','" + txtApp1.Text.Trim().Replace("'", "''") + "','" + Session["VId"].ToString() + "','" + ddlSite.SelectedValue + "')";
-                //cmd = new SqlCommand(sql, contran);
-                //cmd.Transaction = tran;
-                //cmd.ExecuteNonQuery();
                 foreach (GridViewRow rw in gvTLotto.Rows)
                 {
                     decimal pk_ItemId = 0;
@@ -390,39 +680,24 @@ namespace IMS.Audit
                     Label lblPackSize = (Label)rw.FindControl("lblPackSize");
                     TextBox lblSoldAmt = (TextBox)rw.FindControl("lblSoldAmt");
                     Label lblNetSale = (Label)rw.FindControl("lblNetSale");
-                    TextBox txtSoldQty = (TextBox)rw.FindControl("txtSoldQty");
+                    TextBox txtValueSold = (TextBox)rw.FindControl("txtValueSold");
 
-
-                    //TextBox txtRedn = (TextBox)rw.FindControl("txtRedn");
-                    //TextBox txtRefunds = (TextBox)rw.FindControl("txtRefunds");
                     if (lblSellPrice.Text.Trim() == "") lblSellPrice.Text = "0";
                     if (lblSoldAmt.Text.Trim() == "") lblSoldAmt.Text = "0";
                     if (lblNetSale.Text.Trim() == "") lblNetSale.Text = "0";
-                    if (txtSoldQty.Text.Trim() == "") txtSoldQty.Text = "0";
-                    //if (txtRedn.Text.Trim() == "") txtRedn.Text = "0";
-                    //if (txtRefunds.Text.Trim() == "") txtRefunds.Text = "0";
-                    //sql = "";
-                    //sql = "INSERT INTO tbl_EODMilkdetail([SaleDocId],[SaleDocDate],[SaleType],[SaleItem],[AvgPrice],[PackSize],[SoldQty],[ItemRedn],[Refund],[NetSale],[CompId],[SiteId]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text.Trim() + "','Milk','" + lblItem.Text.Replace("'", "''") + "','" + lblSellPrice.Text + "','" + lblPackSize.Text + "','" + txtSoldQty.Text + "','" + txtRedn.Text.Trim() + "','" + txtRefunds.Text.Trim() + "','" + lblNetSale.Text + "','" + Session["VId"].ToString() + "','" + ddlSite.SelectedValue + "')";
-                    //cmd = new SqlCommand(sql, contran);
-                    //cmd.Transaction = tran;
-                    //cmd.ExecuteNonQuery();
+                    if (txtValueSold.Text.Trim() == "") txtValueSold.Text = "0";
 
                     decimal soldAmount = 0, soldQty = 0, salePrice = 0;
                     decimal.TryParse(lblSellPrice.Text, out salePrice);
-                    decimal.TryParse(txtSoldQty.Text, out soldQty);
+                    decimal.TryParse(txtValueSold.Text, out soldQty);
                     soldAmount = soldQty * salePrice;
-                    if (soldQty > 0)
-                    {
-                        //decimal unitPirce = soldAmount / soldQty;
-                        salesDocVoucherModel.SalesDocVoucherDetailModelList.Add(new SalesDocVoucherDetailModel
-                        {
 
-                            Pk_ItemId = pk_ItemId,
-                            //   UnitPrice = unitPirce,
-                            Quantity = soldQty,
-                            NetAmount = soldAmount
-                        });
-                    }
+                    salesDocVoucherModel.SalesDocVoucherDetailModelList.Add(new SalesDocVoucherDetailModel
+                    {
+
+                        Pk_ItemId = pk_ItemId,
+                        Quantity = soldQty,
+                    });
 
                 }
                 foreach (GridViewRow rw2 in gvUpload.Rows)
@@ -436,7 +711,7 @@ namespace IMS.Audit
                 }
                 //if (_RoleId == "1")
                 //    salesDocVoucherModel.Status = 1;
-                //salesDocVoucherModel.Status = 0;
+                salesDocVoucherModel.Status = 0;
                 /**************************** Saving To New Sales Doc Table ****************************************/
                 /*****************************************************************************************************/
                 salesDocVoucherModel.StrSaleDocDate = txtDate.Text;
@@ -444,30 +719,20 @@ namespace IMS.Audit
                 if (!string.IsNullOrEmpty(txtInit.Text))
                     salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
                 salesDocVoucherModel.App1 = arr[0].ToString();
-                if (!string.IsNullOrEmpty(txtApp1.Text))
-                    salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
-                salesDocVoucherModel.App2 = arr[1].ToString();
-                if (!string.IsNullOrEmpty(txtApp2.Text))
-                    salesDocVoucherModel.App2Comment = txtApp2.Text.Trim();
-                salesDocVoucherModel.App3 = arr[2].ToString();
-
+                salesDocVoucherModel.OnlineLottoSaleId = OnlineLottoSaleID;
                 salesDocVoucherModel.TotalAmount = salesDocVoucherModel.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount);
                 int screenMsgCode = new SalesDocProvider().SaveDocVoucher(salesDocVoucherModel, ItemCategoryEnum.Lotto);
-                //ClearScreen();
-
+                BindLottoGrid(Convert.ToDateTime(txtDate.Text));
                 BindEODfile();
-                var voucherRecord = new CommonProvider().GetSalesDocVoucherDetails(Pk_SalesDocId, ItemCategoryEnum.Lotto, Session["SId"].ToString());
-                gvTLotto.DataSource = voucherRecord.SalesDocVoucherItemList.ToList();
-                gvTLotto.DataBind();
-                BindSalesDocVoucherDetais();
-                UpdateSalesStatus();
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "Audit/AuditLotto.aspx';", true);
                 tran.Commit(); contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Record saved successfully');", true);
+                return;
             }
             catch
             {
                 tran.Rollback();
-                lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.SomethingWentWorng);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Oops, something went worng');", true);
+                return;
             }
         }
         private void ClearScreen()
@@ -548,11 +813,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtApp1.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App2Comment='" + txtApp2.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -560,8 +825,7 @@ namespace IMS.Audit
                 InsertConversation(77, "ALS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -582,11 +846,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App1Comment='" + txtApp1.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App1Comment='" + txtInit.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -595,8 +859,7 @@ namespace IMS.Audit
                 InsertConversation(0, "ALS", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch
@@ -696,26 +959,33 @@ namespace IMS.Audit
         {
             CalculationOnlineLotto();
         }
-
+        protected void txtTotalLotto_TextChanged(object sender, EventArgs e)
+        {
+            CalculationOnlineLotto();
+        }
 
         private void CalculationOnlineLotto()
         {
             decimal totalSold = 0M, totalPayOut = 0M, shiftDiff = 0M, shiftdiffPayout = 0M, lottoReportSale = 0M,
-                lottoReportPayout = 0M, cancelledSold = 0, cancelledPayout = 0M, backOfficeSold = 0M, backOfficePayout = 0M;
+                lottoReportPayout = 0M, cancelledSold = 0, cancelledPayout = 0M, backOfficeSold = 0M, backOfficePayout = 0M, ScratchWinQty = 0M, TotalSoldQty = 0M;
             decimal.TryParse(txtLottoReport.Text, out lottoReportSale);
             decimal.TryParse(txtLottoReportPayout.Text, out lottoReportPayout);
             decimal.TryParse(txtBackOffice.Text, out backOfficeSold);
             decimal.TryParse(txtBackOfficePayout.Text, out backOfficePayout);
             decimal.TryParse(txtCancelled.Text, out cancelledSold);
             decimal.TryParse(txtCancelledPayout.Text, out cancelledPayout);
+            decimal.TryParse(txtTotalLotto.Text, out TotalSoldQty);
             totalSold = lottoReportSale - cancelledSold;
             totalPayOut = lottoReportPayout - cancelledPayout;
             shiftDiff = backOfficeSold - lottoReportSale;
             shiftdiffPayout = backOfficePayout - lottoReportPayout;
+            //shiftdiffPayout = lottoReportPayout- backOfficePayout;
+            ScratchWinQty = TotalSoldQty - backOfficeSold;
             txtTotalSold.Text = totalSold.ToString("0.00");
             txtTotalPayout.Text = totalPayOut.ToString("0.00");
             txtShiftDiff.Text = shiftDiff.ToString("0.00");
             txtShiftPayout.Text = shiftdiffPayout.ToString("0.00");
+            txtScratchWin.Text = ScratchWinQty.ToString("0.00");
         }
         private void UpdateSalesStatus()
         {
@@ -733,8 +1003,7 @@ namespace IMS.Audit
                 InsertConversation(1, "ALS", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -770,80 +1039,52 @@ namespace IMS.Audit
 
 
         }
-        private void GetCurrentStatusOfTransaction()
+        private void GetCurrentStatusOfTransaction(bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2,App3,App4,App5 FROM Tbl_SalesDocVoucher WHERE SalesDocID=" + Pk_SalesDocId + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + Pk_SalesDocId + ",'ALS'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
                             btnForwardToManagement.Visible = true;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            btnSubmit.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnSubmit.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            btnForwardToManagement.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
                             btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
                         }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            DisableControl();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        DisableControl();
                     }
-
                 }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    //EnableDisable();
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnSubmit.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
+                }
+
             }
             catch (Exception ex)
             {
@@ -854,28 +1095,34 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
 
-                sql = "update tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtApp1.Text + "', Status=2 where  SalesDocID=" + Pk_SalesDocId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "ALS", Session["EId"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                    sql = "update tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text + "', Status=2 where  SalesDocID=" + Pk_SalesDocId;
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "ALS", Session["EId"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Lotto sales is forward to next level.');", true);
+                    disable();
 
+                }
+                catch (Exception ex)
+                {
+                    tran.Rollback();
+                    contran.Close();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                tran.Rollback();
-                contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
 
@@ -884,31 +1131,11 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  " + Pk_SalesDocId + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','ALS'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + Pk_SalesDocId + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ALS'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {
-
                 throw;
             }
         }
@@ -930,6 +1157,12 @@ namespace IMS.Audit
 
                 throw;
             }
+        }
+        private void disable()
+        {
+            btnApproved.Visible = false;
+            btnSubmit.Visible = false;
+            btnForwardToManagement.Visible = false;
         }
     }
 }

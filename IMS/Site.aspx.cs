@@ -25,6 +25,12 @@ namespace IMS
                 Query.FillDDNon(ddlSite, "EXEC usp_GetUserSiteList '" + Session["UserId"].ToString() + "'", "SiteName", "SiteCode");
                 ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
                 ddlSite.SelectedValue = Session["SId"].ToString();
+                Session.Remove("DEODt");
+                Session.Remove("VId");
+                Session.Remove("VName");
+                Session.Remove("SId");
+               
+
             }
         }
 
@@ -35,14 +41,22 @@ namespace IMS
                 DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_GetSiteEmpDetails '" + ddlSite.SelectedValue + "','" + ddlrole.SelectedValue + "'");
                 if (dt.Rows.Count > 0)
                 {
+                    //Session["VId"] = dt.Rows[0]["CompId"].ToString();
+                    //Session["VName"] = dt.Rows[0]["BrandName"].ToString();
+                    //Session["SId"] = dt.Rows[0]["SiteCode"].ToString();
+                    //Session["SNm"] = dt.Rows[0]["SiteName"].ToString();
+                    //Session["EId"] = dt.Rows[0]["EmpId"].ToString();
+                    //Session["stype"] = ddlrole.SelectedValue;
+                    //Response.Redirect("Common/ChatServer.aspx?rs=1");
+                    //Response.Redirect("Common/Dashboard.aspx?path1=&path=");
+
                     Session["VId"] = dt.Rows[0]["CompId"].ToString();
                     Session["VName"] = dt.Rows[0]["BrandName"].ToString();
-                    Session["SId"] = dt.Rows[0]["SiteCode"].ToString();
-                    Session["SNm"] = dt.Rows[0]["SiteName"].ToString();
+                    Session["SId"] = ddlSite.SelectedValue;
+                    Session["SNm"] = ddlSite.SelectedItem;
                     Session["EId"] = dt.Rows[0]["EmpId"].ToString();
                     Session["stype"] = ddlrole.SelectedValue;
                     Response.Redirect("Common/ChatServer.aspx?rs=1");
-                    //Response.Redirect("Common/Dashboard.aspx?path1=&path=");
                 }
             }
             else

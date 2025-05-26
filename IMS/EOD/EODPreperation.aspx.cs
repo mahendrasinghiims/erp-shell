@@ -167,6 +167,11 @@ namespace IMS.EOD
                                             file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
                                             _shift = "CarWash";
                                         }
+                                        else if (ddlSale.SelectedValue == "SummaryReport")
+                                        {
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_SummaryReport_" + Path.GetExtension(fileName);
+                                            _shift = "SummaryReport";
+                                        }
                                     }
                                     else
                                     {
@@ -195,6 +200,11 @@ namespace IMS.EOD
                                         {
                                             file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_CarWash_" + Path.GetExtension(fileName);
                                             _shift = "CarWash";
+                                        }
+                                        else if (ddlSale.SelectedValue == "SummaryReport")
+                                        {
+                                            file = Session["Sid"] + "/" + txtDate.Text.Trim() + "_SummaryReport_" + Path.GetExtension(fileName);
+                                            _shift = "SummaryReport";
                                         }
                                     }
                                     srchdt.Dispose(); srchdt.Clear(); srchdt = null;

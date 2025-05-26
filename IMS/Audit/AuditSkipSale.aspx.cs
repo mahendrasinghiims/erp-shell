@@ -23,7 +23,7 @@ namespace IMS.Audit
         String field; DataSet ds; IDataReader DataReader = null;
         bool _flag = false;
         static string _RoleId, _SiteId = string.Empty;
-      
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -40,11 +40,25 @@ namespace IMS.Audit
                     }
                     Convert.ToDecimal(Request.QueryString["VId"]);
                     FillSkipSaleList();
-                    GetCurrentStatusOfTransaction();
+                    fillForwardTo();
                     FillConversation();
                     BindEODfile();
                 }
-                
+
+            }
+        }
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
         }
         public void BindEODfile()
@@ -67,7 +81,7 @@ namespace IMS.Audit
         private void FillSkipSaleList()
         {
             sql = "";
-            sql = "EXEC [dbo].[usp_getSkipSaleListAudit] '" + Session["SId"].ToString() + "',"+ Convert.ToDecimal(Request.QueryString["VId"]) + "";
+            sql = "EXEC [dbo].[usp_getSkipSaleListAudit] '" + Session["SId"].ToString() + "'," + Convert.ToDecimal(Request.QueryString["VId"]) + "";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -78,7 +92,8 @@ namespace IMS.Audit
                 txtDifference.Text = dt.Rows[0]["SkipSaleDiff"].ToString();
                 txtSkipSettlement.Text = dt.Rows[0]["SkipSettlement"].ToString();
                 txtDiffInsettlement.Text = dt.Rows[0]["DiffSettlement"].ToString();
-                txtDate.Text= dt.Rows[0]["TransactionDate"].ToString();
+                txtDate.Text = dt.Rows[0]["TransactionDate"].ToString();
+                GetCurrentStatusOfTransaction(Convert.ToBoolean(dt.Rows[0]["IsApproved"]));
             }
         }
 
@@ -97,8 +112,7 @@ namespace IMS.Audit
                     sql = "";
                     sql = "EXEC [dbo].[usp_InsertSkipSale] '" + Session["SId"].ToString() + "'," + txtSkipSaleReco.Text + "," + txtSkipSaleportal.Text + "," + txtDifference.Text + "," + txtSkipSettlement.Text + ",'" + txtDiffInsettlement.Text + "','" + txtDate.Text + "','" + Session["EId"].ToString() + "'";
                     DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                    FillSkipSaleList();
-                    UpdateSalesStatus();
+                    FillSkipSaleList();                    
                     clear();
 
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);
@@ -157,9 +171,7 @@ namespace IMS.Audit
                 InsertConversation(77, "SKS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skips sales is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch (Exception ex)
             {
@@ -192,9 +204,7 @@ namespace IMS.Audit
                 InsertConversation(0, "SKS", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch
             {
@@ -219,9 +229,7 @@ namespace IMS.Audit
                 InsertConversation(1, "SKS", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skip sales is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -238,70 +246,42 @@ namespace IMS.Audit
             txtSkipSaleReco.Enabled = false;
             txtSkipSettlement.Enabled = false;
         }
-        private void GetCurrentStatusOfTransaction()
+        private void GetCurrentStatusOfTransaction(bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2 FROM tbl_SkipSale WHERE SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]) + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + Request.QueryString["vid"] + ",'ASS'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnForwardToManagement.Visible = true;
-                            //txtInit.Enabled = false;                          
-                            btnSubmit.Visible = false;
-                            DisableControl();
+                            btnForwardToManagement.Visible = true; btnSubmit.Visible = true;
                         }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnSubmit.Visible = false;
-                            //txtInit.Enabled = false;                           
-                            btnForwardToManagement.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
-                            btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            
-                        }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            //txtInit.Enabled = false;                           
-                            DisableControl();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        //txtInit.Enabled = false;                      
-                        DisableControl();
                     }
-
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnSubmit.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
                 }
             }
             catch (Exception ex)
@@ -313,51 +293,48 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
 
-                sql = "update tbl_SkipSale set IsReturned=0,Status=2 where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "SKS", Session["EId"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skips sales is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                    sql = "update tbl_SkipSale set IsReturned=0,Status=2 where  SkipId=" + Convert.ToDecimal(Request.QueryString["VId"]);
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "SKS", Session["EId"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Skips sales is forward to management.');", true);
+                    disable();
+                }
+                catch (Exception ex)
+                {
+                    tran.Rollback();
+                    contran.Close();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                tran.Rollback();
-                contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
-
+        private void disable()
+        {
+            btnApproved.Visible = false;
+            btnForwardToManagement.Visible = false;
+            btnSubmit.Visible = false;
+        }
         private void InsertConversation(int Status, string FlowType, string ForwardedBy)
         {
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }                   
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  " + Convert.ToDecimal(Request.QueryString["VId"]) + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','SKS'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + Request.QueryString["vid"] + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ASS'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {

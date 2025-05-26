@@ -59,12 +59,26 @@ namespace IMS.Audit
                     ddlItem.Items.Insert(0, new ListItem("---Select---", "0"));
                     bindgv();
                     BindUploadedEODfile();
-                    GetCurrentStatusOfTransaction();
+                    fillForwardTo();
                     FillConversation();
-
+                    GetCurrentStatusOfTransaction();
                 }
                 else { Response.Redirect("Default.aspx"); }
 
+            }
+        }
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
         }
         public void BindUploadedEODfile()
@@ -115,8 +129,8 @@ namespace IMS.Audit
                     Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [SiteCode]='" + Session["SId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
                 }
                 var voucherRecord = new PhoneCardProvider().GetPhoneCard(txtDate.Text, ddlSite.SelectedValue);
-                txtApp1.Text = voucherRecord.Select(cc => cc.App1Comment).FirstOrDefault();
-                txtApp2.Text = voucherRecord.Select(cc => cc.App2Comment).FirstOrDefault();
+                //txtApp1.Text = voucherRecord.Select(cc => cc.App1Comment).FirstOrDefault();
+                //txtApp2.Text = voucherRecord.Select(cc => cc.App2Comment).FirstOrDefault();
 
                 txtDocNo.Text = voucherRecord.Select(cc => cc.PhoneCardSaleVoucherNo).FirstOrDefault();
                 if (string.IsNullOrEmpty(txtDocNo.Text))
@@ -394,7 +408,7 @@ namespace IMS.Audit
         {
             try
             {
-                Query.ShowResult.DMLanguage("UPDATE [Tbl_PhoneCardSaleVoucher] SET [App1Comment]='" + txtApp1.Text + "' WHERE [PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND [StrSessionDate]='" + txtDate.Text + "'");
+                Query.ShowResult.DMLanguage("UPDATE [Tbl_PhoneCardSaleVoucher] SET [App1Comment]='" + txtInit.Text + "' WHERE [PhoneCardSaleVoucherNo]='" + txtDocNo.Text + "' AND [StrSessionDate]='" + txtDate.Text + "'");
                 string message = "Saved Successfully.";
                 System.Text.StringBuilder sbmail = new System.Text.StringBuilder();
                 sbmail.Append("<script type = 'text/javascript'>");
@@ -404,8 +418,8 @@ namespace IMS.Audit
                 sbmail.Append("')};");
                 sbmail.Append("</script>");
                 ClientScript.RegisterClientScriptBlock(this.GetType(), "alert", sbmail.ToString());
-                UpdateStatus();
-                InsertConversation(1, "PCS", Session["EId"].ToString());
+                //UpdateStatus();
+                //InsertConversation(1, "PCS", Session["EId"].ToString());
             }
             catch (Exception ex)
             {
@@ -428,14 +442,14 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-                
+
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=3,IsApproved=1,ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
+                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App2Comment='" + txtApp2.Text + "', Status=3,IsApproved=1,ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
+                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -443,9 +457,7 @@ namespace IMS.Audit
                 InsertConversation(77, "PCS", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Phone Card Sale is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch (Exception ex)
             {
@@ -454,7 +466,12 @@ namespace IMS.Audit
                 contran.Close();
             }
         }
-
+        private void disable()
+        {
+            btnApproved.Visible = false;
+            btnForwardToManagement.Visible = false;
+            btnSubmit.Visible = false;
+        }
         protected void btnReturn_Click(object sender, EventArgs e)
         {
             string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
@@ -466,11 +483,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=1,App1Comment='" + txtApp1.Text.Trim() + "',Status=1 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
+                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=1,App1Comment='" + txtInit.Text.Trim() + "',Status=1 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=1,App2Comment='" + txtApp2.Text.Trim() + "',Status=1 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
+                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=1,App2Comment='" + txtInit.Text.Trim() + "',Status=1 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -479,9 +496,7 @@ namespace IMS.Audit
                 InsertConversation(0, "PCS", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Phone Card Sale is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch
             {
@@ -491,58 +506,42 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
 
-                sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=2 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "PCS", Session["EId"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Phone Card Sale is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
-
+                    sql = "update Tbl_PhoneCardSaleVoucher set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=2 where  PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID;
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "PCS", Session["EId"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Phone Card Sale is forward to next level.');", true);
+                    disable();
+                }
+                catch (Exception ex)
+                {
+                    tran.Rollback();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                tran.Rollback();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
         private void InsertConversation(int Status, string FlowType, string ForwardedBy)
         {
             try
             {
+
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and Status=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    {
-                        Remark = txtInit.Text;
-                    }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  " + PhoneCardSaleVoucherID + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','PCS'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + PhoneCardSaleVoucherID + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','PCS'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {
@@ -593,9 +592,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Phone Card Sale is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -608,82 +605,41 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT Status,CreatedBy,App1,App2 FROM Tbl_PhoneCardSaleVoucher WHERE PhoneCardSaleVoucherID=" + PhoneCardSaleVoucherID + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + PhoneCardSaleVoucherID + ",'PCS'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt != null && dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
                             btnForwardToManagement.Visible = true;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            btnSubmit.Visible = false;
-                            txtInit.Enabled = false;
-                            DisableControl();
-                        }
-                        else
-                        {
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            btnSubmit.Visible = false;
-                            txtInit.Enabled = false;
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnSubmit.Visible = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            txtInit.Enabled = false;
-                            btnForwardToManagement.Visible = false;
-                            DisableControl();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["CreatedBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
                             btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
                         }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnSubmit.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            DisableControl();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        DisableControl();
                     }
-
                 }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    //DisableEnable();
+                    btnSubmit.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+
             }
             catch (Exception ex)
             {

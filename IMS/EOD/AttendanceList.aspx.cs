@@ -38,6 +38,7 @@ namespace IMS.EOD
                     ddlEmp.Items.Insert(0, new ListItem("---Select---", "0"));
                     ddlSite.Enabled = false;
                     DisableEnable();
+                    DisplayContactInfo();
                     //gvbind();
                 }
                 else
@@ -46,6 +47,15 @@ namespace IMS.EOD
                 }
             }
 
+        }
+        private void DisplayContactInfo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("SELECT ID,Name,Email,MobileNo FROM tbl_contactinfo ORDER BY ID DESC");
+            if (dt.Rows.Count > 0)
+            {
+                grdContactInfo.DataSource = dt;
+                grdContactInfo.DataBind();
+            }
         }
         private void DisableEnable()
         {
@@ -58,7 +68,6 @@ namespace IMS.EOD
                 }
             }
         }
-
         protected void txtDate_TextChanged(object sender, EventArgs e)
         {
             if (txtDate.Text.Trim() != "" && ddlSite.SelectedIndex > 0)

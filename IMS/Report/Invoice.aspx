@@ -3,9 +3,9 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <script type = "text/javascript">
+    <script type="text/javascript">
         var GridId = "<%=GridView1.ClientID %>";
-        var ScrollHeight = 600;
+        var ScrollHeight = 700;
         window.onload = function () {
             var grid = document.getElementById(GridId);
             var gridWidth = grid.offsetWidth;
@@ -65,6 +65,13 @@
                 <div class="box box-primary">
                     <div class="box-body">
                         <div class="col-md-12">
+                            <div class="col-md-4" id="company" runat="server">
+                                <div class="input-group">
+                                    <span class="input-group-addon">Company</span>
+                                    <asp:DropDownList ID="ddlCompany" AutoPostBack="true" OnSelectedIndexChanged="ddlCompany_SelectedIndexChanged" runat="server" class="form-control">
+                                    </asp:DropDownList>
+                                </div>
+                            </div>
                             <div class="col-md-4">
                                 <div class="input-group">
                                     <span class="input-group-addon"><i><b>Site</b></i></span>
@@ -116,27 +123,39 @@
                     <%--<div class="col-md-6"></div>
                             <div class="col-md-6" style="text-align:right"><asp:Label ID="lblDate" runat="server" Text="Date : "></asp:Label></div>--%>
                 </div>
+                <div class="col-md-12" style="padding-top: 8px;">
+                    <div class="col-md-8" style="padding-top: 8px;"></div>
+                    <div class="col-md-4" style="padding-top: 8px;">
+                        <asp:Button ID="btnPrint" runat="server" Text="Print" OnClientClick="printGrid();" />
+                        <asp:Button ID="btnExportToExcel" runat="server" Text="Export to Excel" OnClick="btnExportToExcel_Click" />
+                    </div>
+                </div>
                 <div class="col-md-12" style="padding-top: 4px;">
-                    <asp:GridView ID="GridView1" Width="1000px" Height="150px" ShowHeader="true" ShowFooter="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered" OnRowCommand="GridView1_RowCommand">
+                    <asp:GridView ID="GridView1" Width="1200px" Height="10px" ShowHeader="true" ShowFooter="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
                         <EmptyDataTemplate>
                             <div class="text-center">No record found</div>
                         </EmptyDataTemplate>
                         <Columns>
                             <asp:TemplateField HeaderText="SNo">
                                 <ItemTemplate>
-                                    <asp:Label ID="lblSNo" runat="server"  Width="50px" Text='<%# Container.DataItemIndex + 1 %>'></asp:Label>
+                                    <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:BoundField HeaderText="Invoice No" DataField="InvoiceNo" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" />
-                            <%--<asp:BoundField HeaderText="Invoice Date" DataField="InvoiceDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" />--%>
-                            <asp:TemplateField HeaderText="Invoice Date">
+                            <asp:TemplateField HeaderText="Mode Of Payment">
                                 <ItemTemplate>
-                                     <asp:LinkButton ID="lblgvInDate" runat="server" CommandName="date" CommandArgument='<%# Container.DataItemIndex + 1 %>'  Text='<%# Eval("InvoiceDate") %>'></asp:LinkButton>
+                                    <asp:Label ID="lblMOP" runat="server" Width="150px" Text='<%# Eval("ModeOfPaymentName") %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:BoundField HeaderText="Receipt No" DataField="ReceiptNo" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" />
-                            <asp:BoundField HeaderText="Receipt Date" DataField="ReceiptDate" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" />
-                            <asp:BoundField HeaderText="Vendor Name" DataField="VendorId" HeaderStyle-Wrap="false" ItemStyle-Wrap="false" />
+                            <asp:TemplateField HeaderText="File">
+                                <ItemTemplate>
+                                    <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank"><%# Eval("InvoiceFileName") %></a>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:BoundField HeaderText="Invoice No" DataField="InvoiceNo" />
+                            <asp:BoundField HeaderText="Invoice Date" DataField="InvoiceDate" />
+                            <asp:BoundField HeaderText="Receipt No" DataField="ReceiptNo" />
+                            <asp:BoundField HeaderText="Receipt Date" DataField="ReceiptDate" />
+                            <asp:BoundField HeaderText="Vendor Name" DataField="VendorId" />
                             <asp:TemplateField HeaderText="Amount">
                                 <ItemTemplate>
                                     <asp:Label ID="lblgvInvAmt" runat="server" Text='<%# Eval("InvoiceAmount") %>'></asp:Label>
@@ -153,7 +172,7 @@
                                     <asp:Label ID="lblgvGSTAmtF" runat="server" Text=""></asp:Label>
                                 </FooterTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Total Amount">
+                            <asp:TemplateField HeaderText="Total Amount" HeaderStyle-Width="120px">
                                 <ItemTemplate>
                                     <asp:Label ID="lblgvTotAmt" runat="server" Text='<%# Eval("InvoiceTotalAmount") %>'></asp:Label>
                                 </ItemTemplate>
@@ -161,7 +180,6 @@
                                     <asp:Label ID="lblgvTotAmtF" runat="server" Text=""></asp:Label>
                                 </FooterTemplate>
                             </asp:TemplateField>
-                            <asp:BoundField DataField="InvoiceID" HeaderText="InvoiceID" />
                             <%--<asp:TemplateField HeaderText="">
                                         <ItemTemplate>
                                             <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
@@ -174,7 +192,7 @@
             </div>
         </div>
     </div>
-    </div>
+
     <script type="text/javascript">
         $(function () {
             //Date picker
@@ -193,4 +211,15 @@
 
         });
     </script>
+    <script type="text/javascript">
+        function printGrid() {
+            var divToPrint = document.getElementById('<%= GridView1.ClientID %>');
+            var newWin = window.open('', '_blank', 'width=800,height=600');
+            newWin.document.write('<html><head><title>Print Grid</title></head><body>');
+            newWin.document.write(divToPrint.outerHTML);
+            newWin.document.write('</body></html>');
+            newWin.document.close();
+            newWin.print();
+        }
+</script>
 </asp:Content>

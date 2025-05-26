@@ -81,112 +81,156 @@
                                             Text="Search" OnClick="btnSearch_Click"></asp:Button>
                                     </div>
                                 </div>
-                                <div style="width: 100%; overflow: scroll; max-height: 700px">
-                                    
-                                    <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="False" BackColor="White" BorderColor="#CCCCCC" BorderStyle="None" BorderWidth="1px" CellPadding="3">
+                                <div class="grid-container" style="width: 100%; max-height: 700px; overflow: auto; position: relative;">
+                                    <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="False" CssClass="gridview table table-bordered table-striped"
+                                        BackColor="White" BorderColor="#CCCCCC" BorderStyle="None" BorderWidth="1px" CellPadding="3" Width="100%">
+
                                         <EmptyDataTemplate>
                                             <div class="text-center">No record found</div>
                                         </EmptyDataTemplate>
-                                        <Columns>
-                                            <asp:TemplateField HeaderText="SNo" HeaderStyle-Width="50px">
-                                                <ItemTemplate>
-                                                    <asp:Label ID="lblSNo" runat="server" Width="50px" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                </ItemTemplate>
 
-                                                <HeaderStyle Width="50px"></HeaderStyle>
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="SNo" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="50px" />
+                                                <ItemStyle Width="50px" />
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex + 1 %>'></asp:Label>
+                                                </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:BoundField HeaderText="Bank Name" DataField="Bank" ItemStyle-Width="50px">
-                                                <ItemStyle Width="50px"></ItemStyle>
+
+                                            <asp:BoundField HeaderText="Bank Name" DataField="Bank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
+                                                <HeaderStyle Width="150px" />
+                                                <ItemStyle Width="150px" />
                                             </asp:BoundField>
-                                            <asp:TemplateField HeaderText="Transaction Date">
+
+                                            <asp:TemplateField HeaderText="Transaction Date" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="120px" />
+                                                <ItemStyle Width="120px" />
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblTrnDate" runat="server" Text='<%# Eval("TransactionDate") %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Description" HeaderStyle-Width="100px">
+
+                                            <asp:TemplateField HeaderText="Description" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
+                                                <HeaderStyle Width="300px" />
+                                                <ItemStyle Width="300px" />
                                                 <ItemTemplate>
-                                                    <asp:TextBox ID="txtDescript" runat="server" CssClass="form-control" Text='<%# Eval("Description") %>'></asp:TextBox>
-                                                    <i class="fa fa-edit" id="iDescp" style="cursor: default; color: green;">Update</i>
+                                                    <asp:TextBox ID="txtDescript" runat="server" CssClass="form-control"
+                                                        Text='<%# Eval("Description") %>' Width="290px" Height="50px" TextMode="MultiLine"
+                                                        Style="overflow-y: auto;"></asp:TextBox>
+                                                    <i class="fa fa-edit" style="margin-left: 5px; color: green;">Update</i>
                                                 </ItemTemplate>
-
-                                                <HeaderStyle Width="100px"></HeaderStyle>
                                             </asp:TemplateField>
-                                            <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false">
-                                                <FooterStyle Wrap="False"></FooterStyle>
 
-                                                <HeaderStyle Wrap="False"></HeaderStyle>
-
-                                                <ItemStyle Wrap="False"></ItemStyle>
+                                            <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Left">
+                                                <HeaderStyle Width="150px" />
+                                                <ItemStyle Width="150px" Wrap="False" />
                                             </asp:BoundField>
-                                            <asp:BoundField HeaderText="Debit" DataField="BDebit" />
-                                            <asp:BoundField HeaderText="Credit" DataField="BCredit" />
-                                            <asp:BoundField HeaderText="Cheque No" DataField="BCheque" />
-                                            <asp:TemplateField HeaderText="Bank Drops">
+
+                                            <asp:BoundField HeaderText="Debit" DataField="BDebit" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
+                                            </asp:BoundField>
+
+                                            <asp:BoundField HeaderText="Credit" DataField="BCredit" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
+                                            </asp:BoundField>
+
+                                            <asp:BoundField HeaderText="Cheque No" DataField="BCheque" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
+                                            </asp:BoundField>
+
+                                            <asp:TemplateField HeaderText="Bank Drops" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="120px" />
+                                                <ItemStyle Width="120px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iBankDrop"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iBankPay"></i>
                                                     <asp:Label ID="lblBDrop" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Vendor Payment">
+
+                                            <asp:TemplateField HeaderText="Vendor Payment" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="120px" />
+                                                <ItemStyle Width="120px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iBankPay"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iBankPay"></i>
                                                     <asp:Label ID="lblVPayment" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="CC(Bank Payment)">
+
+                                            <asp:TemplateField HeaderText="CC(Bank Payment)" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="140px" />
+                                                <ItemStyle Width="140px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iCreditPay"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iCreditPay"></i>
                                                     <asp:Label ID="lblCrPayment" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="From Bank">
+
+                                            <asp:TemplateField HeaderText="From Bank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iFrBank"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iFrBank"></i>
                                                     <asp:Label ID="lblFrBank" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="To Bank">
+
+                                            <asp:TemplateField HeaderText="To Bank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iToBank"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iToBank"></i>
                                                     <asp:Label ID="lblToBank" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Settlement">
+
+                                            <asp:TemplateField HeaderText="Settlement" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="100px" />
+                                                <ItemStyle Width="100px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iSattlement"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iSattlement"></i>
                                                     <asp:Label ID="lblSattlement" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Direct Reconcile">
+
+                                            <asp:TemplateField HeaderText="Direct Reconcile" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="120px" />
+                                                <ItemStyle Width="120px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" id="iDiReconcile"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iDiReconcile"></i>
                                                     <asp:Label ID="lblDiReconcile" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="Reconcile Amount">
+
+                                            <asp:TemplateField HeaderText="Reconcile Amount" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Right">
+                                                <HeaderStyle Width="130px" />
+                                                <ItemStyle Width="130px" />
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblReConcAmt" runat="server" Text='<%# Eval("TotalAmt") %>'></asp:Label>
-                                                    <i class="fa fa-edit" id="iReAmount" style="cursor: default;">Clear</i>
+                                                    <i class="fa fa-edit" style="margin-left: 5px;">Clear</i>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                            <asp:TemplateField HeaderText="">
+
+                                            <asp:TemplateField HeaderText="SNO" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="50px" />
+                                                <ItemStyle Width="50px" />
                                                 <ItemTemplate>
                                                     <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                         </Columns>
-                                        <FooterStyle BackColor="White" ForeColor="#000066" />
+
                                         <HeaderStyle BackColor="#006699" Font-Bold="True" ForeColor="White" />
-                                        <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
-                                        <RowStyle ForeColor="#000066" />
+                                        <RowStyle ForeColor="#000066" HorizontalAlign="Center" />
                                         <SelectedRowStyle BackColor="#669999" Font-Bold="True" ForeColor="White" />
-                                        <SortedAscendingCellStyle BackColor="#F1F1F1" />
-                                        <SortedAscendingHeaderStyle BackColor="#007DBB" />
-                                        <SortedDescendingCellStyle BackColor="#CAC9C9" />
-                                        <SortedDescendingHeaderStyle BackColor="#00547E" />
+                                        <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
+                                        <FooterStyle BackColor="White" ForeColor="#000066" />
                                     </asp:GridView>
                                 </div>
-                                <div>
+                                <div style="height: 20px;">
                                     <asp:Button ID="btnReconsile" runat="server" CssClass="btn btn-primary" Text="Reconcile" OnClick="btnReconsile_Click"></asp:Button>
                                     <asp:Button ID="btnCreate" runat="server" CssClass="btn btn-success" Text="Create Reconcile No" OnClick="btnCreate_Click" Style="display: none"></asp:Button>
                                 </div>
@@ -207,7 +251,12 @@
                                                 </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Bank Name" DataField="Bank" />
                                                 <asp:BoundField HeaderText="Transaction Date" DataField="TransactionDate" />
-                                                <asp:BoundField HeaderText="Description" DataField="Description" />
+                                                <%--<asp:BoundField HeaderText="Description" DataField="Description" ControlStyle-Width="300px" />--%>
+                                                <asp:TemplateField HeaderText="Description" HeaderStyle-Width="200px">
+                                                    <ItemTemplate>
+                                                        <asp:TextBox ID="txtDesc" runat="server" Text='<%#Eval("Description")%>' TextMode="MultiLine" Width="200px"></asp:TextBox>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc" HeaderStyle-Wrap="false" FooterStyle-Wrap="false" ItemStyle-Wrap="false" />
                                                 <asp:BoundField HeaderText="Debit" DataField="BDebit" />
                                                 <asp:BoundField HeaderText="Credit" DataField="BCredit" />
@@ -244,12 +293,15 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="Settlement">
                                                     <ItemTemplate>
-                                                        <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("SattlementNo") %>'></asp:Label>
+                                                        <%--<asp:Label ID="lblSettlement" runat="server" Text='<%# Eval("SattlementNo") %>'></asp:Label>--%>
+                                                        <a href='<%# String.Format("../EOD/TenderDetailsNew.aspx?tid={0}&dt={1}&sid={2}", Eval("SattlementNo"), Eval("TransactionDate"),Eval("SiteId")) %>' target="_blank">
+                                                            <%# Eval("SattlementNo") %>
+                                                         </a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="Direct Reconcile">
                                                     <ItemTemplate>
-                                                        <asp:Label ID="lblReToBank" runat="server" Text='<%# Eval("DirConcile") %>'></asp:Label>
+                                                        <asp:Label ID="lblReconcile" runat="server" Text='<%# Eval("DirConcile") %>'></asp:Label>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Reconcile Amount" DataField="TotalAmt" />
@@ -266,6 +318,9 @@
                                             </Columns>
                                         </asp:GridView>
                                     </div>
+                                </div>
+                                <div style="width: 100%; max-height: 700px">
+                                    <asp:Button ID="tblUpdate" runat="server" CssClass="btn btn-primary" Text="Update Records" OnClick="tblUpdate_Click"></asp:Button>
                                 </div>
                             </div>
                             <div id="dialog" style="display: none; z-index: 2; background-color: lightblue;">
@@ -302,6 +357,8 @@
     </script>
     <script type="text/javascript">
         $(document).on("click", "[id*=iBankDrop]", function (ele) {
+            var sid = '<%= Session["SId"] %>';
+            debugger;
             if ($("#divamt").length) {
                 $("#divamt").hide();
             }
@@ -327,8 +384,23 @@
                     var flag = 1;
                     for (var key in data) {
                         row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
+                        var date = "";
+                        var bankDropId = "";
                         for (var k in data[key]) {
-                            row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            if (k == "SaleDocDate") {
+                                // Store the date value
+                                date = data[key][k];
+                            } else if (k == "BankDropID") { // Adjust the key name based on your JSON structure
+                                // Store the BankDropId value
+                                bankDropId = data[key][k];
+                            }
+                            if (k == "SaleDocDate") {
+                                // Create a hyperlink that opens in a new tab with both date and BankDropId
+                                var url = "/EOD/BankDrops.aspx?SId=" + sid + "&vid=" + encodeURIComponent(data[key]["BankDropID"]); // Replace with your actual URL
+                                row1 = row1 + '<td><a href="' + url + '" target="_blank">' + date + '</a></td>';
+                            } else {
+                                row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            }
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -381,7 +453,6 @@
                                             success: function (response) {
                                                 window.location.reload();
                                                 alert('This Record Successfully Reconciled');
-
                                             },
                                             failure: function (response) {
                                                 alert(response.responseText);
@@ -412,7 +483,17 @@
             });
         });
 
-       $(document).on("click", "[id*=iBankPay]", function (ele) {
+        // Add a function to handle the date click event
+        function handleDateClick(date) {
+            // Add your logic here for what should happen when the date is clicked
+            alert("You clicked the date: " + date);
+            // Example: You could open a new page, show details, etc.
+            // window.location.href = "/somepage?date=" + date;
+        }
+
+        $(document).on("click", "[id*=iBankPay]", function (ele) {
+            debugger;
+            var sid = '<%= Session["SId"] %>';
             var row = $(this).closest("tr");
             var ddlSite = $("[id*=ddlSite]");
             var selectedText = ddlSite.find("option:selected").text();
@@ -438,7 +519,16 @@
                     for (var key in data) {
                         row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
                         for (var k in data[key]) {
-                            row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            //row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            if (k === "InvoiceNo") {
+                                invoiceNo = data[key][k];
+                                var url = "/EOD/Invoice.aspx?SId=" + sid + "&VId=" + encodeURIComponent(data[key]["InvoiceID"]);
+                                row1 = row1 + '<td><a href="' + url + '" target="_blank">' + invoiceNo + '</a></td>';
+                            } else if (k === "InvoiceId") {
+                                invoiceId = data[key][k];
+                            } else {
+                                row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            }
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -666,7 +756,9 @@
         $(document).on("click", "[id*=iDescp]", function (ele) {
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(16).find("span").eq(0).html();
-            var toDesc = row.find("td").eq(3).find("input").eq(0).val();
+            //var toDesc = row.find("td").eq(3).find("input").eq(0).val();
+            //var toDesc = row.find("input[id*=txtDescript]").val();
+            var toDesc = row.find("textarea[id*=txtDescript]").val();
             var eid = eid + "|" + toDesc;
             $.ajax({
                 type: "POST",
@@ -688,6 +780,7 @@
 
         });
         $(document).on("click", "[id*=lblReConBankDropId]", function (ele) {
+            var sid = '<%= Session["SId"] %>';
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(8).find("span").eq(0).html();
             $.ajax({
@@ -706,8 +799,23 @@
                     var flag = 1;
                     for (var key in data) {
                         row1 = "<tr>";
+                        var date = "";
+                        var bankDropId = "";
                         for (var k in data[key]) {
-                            row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            if (k == "SaleDocDate") {
+                                // Store the date value
+                                date = data[key][k];
+                            } else if (k == "BankDropID") { // Adjust the key name based on your JSON structure
+                                // Store the BankDropId value
+                                bankDropId = data[key][k];
+                            }
+                            if (k == "SaleDocDate") {
+                                // Create a hyperlink that opens in a new tab with both date and BankDropId
+                                var url = "/EOD/BankDrops.aspx?SId=" + sid + "&vid=" + encodeURIComponent(data[key]["BankDropID"]); // Replace with your actual URL
+                                row1 = row1 + '<td><a href="' + url + '" target="_blank">' + date + '</a></td>';
+                            } else {
+                                row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            }
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -739,6 +847,7 @@
 
         });
         $(document).on("click", "[id*=lblReConInvId]", function (ele) {
+            var sid = '<%= Session["SId"] %>';
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(9).find("span").eq(0).html();
             $.ajax({
@@ -758,7 +867,16 @@
                     for (var key in data) {
                         row1 = "<tr>";
                         for (var k in data[key]) {
-                            row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            //row1 = row1 + '</td><td>' + data[key][k] + '</td>';
+                            if (k === "InvoiceNo") {
+                                invoiceNo = data[key][k];
+                                var url = "/EOD/Invoice.aspx?SId=" + sid + "&VId=" + encodeURIComponent(data[key]["InvoiceID"]);
+                                row1 = row1 + '<td><a href="' + url + '" target="_blank">' + invoiceNo + '</a></td>';
+                            } else if (k === "InvoiceId") {
+                                invoiceId = data[key][k];
+                            } else {
+                                row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            }
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -1026,7 +1144,7 @@
             var row = $(this).closest("tr");
             if ($("#divamt").length) {
                 $("#divamt").hide();
-            }           
+            }
             var eid = row.find("td").eq(16).find("span").eq(0).html();
             $.ajax({
                 type: "POST",
@@ -1160,51 +1278,74 @@
         var ScrollHeight = 300;
         window.onload = function () {
             var grid = document.getElementById(GridId);
+            if (!grid) return;
+
             var gridWidth = grid.offsetWidth;
-            var gridHeight = grid.offsetHeight;
-            var headerCellWidths = new Array();
-            for (var i = 0; i < grid.getElementsByTagName("TH").length; i++) {
-                headerCellWidths[i] = grid.getElementsByTagName("TH")[i].offsetWidth;
+            var headerCellWidths = [];
+            var headerCells = grid.getElementsByTagName("TH");
+            var dataCells = grid.rows.length > 1 ? grid.rows[1].cells : [];
+
+            // Get widths of header cells
+            for (var i = 0; i < headerCells.length; i++) {
+                headerCellWidths[i] = headerCells[i].offsetWidth;
             }
-            grid.parentNode.appendChild(document.createElement("div"));
+
+            // Create wrapper div
             var parentDiv = grid.parentNode;
+            var wrapperDiv = document.createElement("div");
+            wrapperDiv.style.position = "relative";
+            parentDiv.insertBefore(wrapperDiv, grid);
 
-            var table = document.createElement("table");
-            for (i = 0; i < grid.attributes.length; i++) {
-                if (grid.attributes[i].specified && grid.attributes[i].name != "id") {
-                    table.setAttribute(grid.attributes[i].name, grid.attributes[i].value);
+            // Create header table
+            var headerTable = document.createElement("table");
+            headerTable.className = grid.className;
+            headerTable.style.cssText = grid.style.cssText;
+            headerTable.style.width = gridWidth + "px";
+            headerTable.style.tableLayout = "fixed";
+
+            // Clone header row
+            var headerRow = grid.rows[0].cloneNode(true);
+            var thead = document.createElement("thead");
+            thead.appendChild(headerRow);
+            headerTable.appendChild(thead);
+
+            // Set widths for both header and data cells
+            for (var i = 0; i < headerCells.length; i++) {
+                var width = Math.max(headerCellWidths[i], dataCells[i] ? dataCells[i].offsetWidth : 0);
+                headerRow.cells[i].style.width = width + "px";
+                
+                // Set the same width for all cells in that column
+                for (var j = 0; j < grid.rows.length; j++) {
+                    if (grid.rows[j].cells[i]) {
+                        grid.rows[j].cells[i].style.width = width + "px";
+                    }
                 }
             }
-            table.style.cssText = grid.style.cssText;
-            table.style.width = gridWidth + "px";
-            table.appendChild(document.createElement("tbody"));
-            table.getElementsByTagName("tbody")[0].appendChild(grid.getElementsByTagName("TR")[0]);
-            var cells = table.getElementsByTagName("TH");
 
-            var gridRow = grid.getElementsByTagName("TR")[0];
-            for (var i = 0; i < cells.length; i++) {
-                var width;
-                if (headerCellWidths[i] > gridRow.getElementsByTagName("TD")[i].offsetWidth) {
-                    width = headerCellWidths[i];
-                }
-                else {
-                    width = gridRow.getElementsByTagName("TD")[i].offsetWidth;
-                }
-                cells[i].style.width = parseInt(width - 3) + "px";
-                gridRow.getElementsByTagName("TD")[i].style.width = parseInt(width - 3) + "px";
-            }
-            parentDiv.removeChild(grid);
+            // Create scrollable container
+            var scrollDiv = document.createElement("div");
+            scrollDiv.style.overflow = "auto";
+            scrollDiv.style.maxHeight = ScrollHeight + "px";
+            scrollDiv.style.width = gridWidth + "px";
+            scrollDiv.style.position = "relative";
 
-            var dummyHeader = document.createElement("div");
-            dummyHeader.appendChild(table);
-            parentDiv.appendChild(dummyHeader);
-            var scrollableDiv = document.createElement("div");
-            if (parseInt(gridHeight) > ScrollHeight) {
-                gridWidth = parseInt(gridWidth) + 17;
-            }
-            scrollableDiv.style.cssText = "overflow:auto;height:" + ScrollHeight + "px;width:" + gridWidth + "px";
-            scrollableDiv.appendChild(grid);
-            parentDiv.appendChild(scrollableDiv);
+            // Setup header div
+            var headerDiv = document.createElement("div");
+            headerDiv.style.position = "relative";
+            headerDiv.appendChild(headerTable);
+
+            // Remove original header
+            grid.deleteRow(0);
+
+            // Append elements
+            wrapperDiv.appendChild(headerDiv);
+            scrollDiv.appendChild(grid);
+            wrapperDiv.appendChild(scrollDiv);
+
+            // Sync horizontal scroll
+            scrollDiv.addEventListener("scroll", function() {
+                headerDiv.scrollLeft = scrollDiv.scrollLeft;
+            });
         }
     </script>
 </asp:Content>

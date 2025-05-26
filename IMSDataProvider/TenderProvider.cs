@@ -207,6 +207,7 @@ namespace IMSDataProvider
                    Shortage = cc.Shortage ?? 0M,
                    CigaretteSales = cc.CigaretteSales ?? 0M,
                    CarWash = cc.CarWash ?? 0M,
+                   IsApproved = cc.IsApproved ?? false
                }).FirstOrDefault();
                 return tenderDetail;
             }

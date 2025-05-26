@@ -55,13 +55,31 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\Final ERP\IMS\bin\AjaxControlToolkit.dll</HintPath>
     </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=2.9.1.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\Open-XML-SDK.2.9.1\lib\net46\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml.Framework, Version=3.0.2.0, Culture=neutral, PublicKeyToken=8fb06cb64d019a17, processorArchitecture=MSIL">
+      <HintPath>..\packages\DocumentFormat.OpenXml.Framework.3.0.2\lib\net46\DocumentFormat.OpenXml.Framework.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="EPPlus, Version=7.1.2.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.7.1.2\lib\net462\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=6.1.1.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.Interfaces.6.1.1\lib\net462\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.System.Drawing, Version=6.1.1.0, Culture=neutral, PublicKeyToken=2308d35469c9bac0, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.System.Drawing.6.1.1\lib\net462\EPPlus.System.Drawing.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.IO.RecyclableMemoryStream, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IO.RecyclableMemoryStream.3.0.0\lib\netstandard2.0\Microsoft.IO.RecyclableMemoryStream.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Practices.EnterpriseLibrary.Common, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\Microsoft.Practices.EnterpriseLibrary.Common.dll</HintPath>
@@ -78,17 +96,45 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\Microsoft.Practices.ObjectBuilder.dll</HintPath>
     </Reference>
-    <Reference Include="PayrollDataAccess">
+    <Reference Include="PayrollDataAccess, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\PayrollDataAccess\bin\Debug\PayrollDataAccess.dll</HintPath>
     </Reference>
+    <Reference Include="PresentationCore" />
     <Reference Include="Renci.SshNet, Version=2020.0.1.0, Culture=neutral, PublicKeyToken=1cee9f8bde3db106, processorArchitecture=MSIL">
       <HintPath>..\packages\SSH.NET.2020.0.1\lib\net40\Renci.SshNet.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Data" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IO.FileSystem.Primitives, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.FileSystem.Primitives.4.3.0\lib\net46\System.IO.FileSystem.Primitives.dll</HintPath>
+      <Private>True</Private>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="System.IO.Packaging, Version=4.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Packaging.4.5.0\lib\net46\System.IO.Packaging.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Windows.Forms" />
@@ -104,6 +150,7 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>bin\Telerik.Web.UI.dll</HintPath>
     </Reference>
+    <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="About.aspx" />
@@ -822,12 +869,14 @@
     <Content Include="Audit\AuditBankDrops.aspx" />
     <Content Include="Audit\AuditCashPayout.aspx" />
     <Content Include="Audit\AuditClaimSettle.aspx" />
+    <Content Include="Audit\AuditDoordash.aspx" />
     <Content Include="Audit\AuditeCigaretteSale.aspx" />
     <Content Include="Audit\AuditE_CigBack_OffInventory.aspx" />
     <Content Include="Audit\AuditE_CigFront_OffInventory.aspx" />
     <Content Include="Audit\AuditFuel.aspx" />
     <Content Include="Audit\AuditFuelInvoiceEntry.aspx" />
     <Content Include="Audit\Auditinvoice.aspx" />
+    <Content Include="Audit\AuditInvoiceNew.aspx" />
     <Content Include="Audit\AuditLotto.aspx" />
     <Content Include="Audit\AuditLottoBack_OffPhysicalInventory.aspx" />
     <Content Include="Audit\AuditLottoFront_OffPhysicalInventory.aspx" />
@@ -847,21 +896,46 @@
     <Content Include="Audit\AuditSkipSale.aspx" />
     <Content Include="Audit\AuditTender.aspx" />
     <Content Include="Audit\AuditTenderDetails.aspx" />
+    <Content Include="Audit\AuditTenderDetailsNew.aspx" />
+    <Content Include="Audit\AuditTenderNew.aspx" />
     <Content Include="Audit\AuditTobacco.aspx" />
     <Content Include="Audit\AuditWetStockEntry.aspx" />
+    <Content Include="Audit\AudtUberSale.aspx" />
     <Content Include="Audit\CRPAudit.aspx" />
     <Content Include="Audit\DeoAudit.aspx" />
     <Content Include="Audit\EntryForm.aspx" />
     <Content Include="Audit\NewAuditCashPayout.aspx" />
     <Content Include="Audit\SSRVAudit.aspx" />
-    <Content Include="bin\IMS.dll" />
-    <Content Include="bin\IMS.pdb" />
+    <Content Include="bin\AjaxControlToolkit.dll" />
+    <Content Include="bin\DocumentFormat.OpenXml.dll" />
+    <Content Include="bin\DocumentFormat.OpenXml.Framework.dll" />
+    <Content Include="bin\EntityFramework.dll" />
+    <Content Include="bin\EntityFramework.SqlServer.dll" />
+    <Content Include="bin\EPPlus.dll" />
+    <Content Include="bin\EPPlus.Interfaces.dll" />
+    <Content Include="bin\EPPlus.System.Drawing.dll" />
+    <Content Include="bin\IMSCommon.dll" />
+    <Content Include="bin\IMSCommon.pdb" />
+    <Content Include="bin\IMSDataProvider.dll" />
+    <Content Include="bin\IMSDataProvider.pdb" />
+    <Content Include="bin\IMSEntityModel.dll" />
+    <Content Include="bin\IMSEntityModel.pdb" />
     <Content Include="bin\Method.dll" />
     <Content Include="bin\Method.pdb" />
+    <Content Include="bin\Microsoft.IO.RecyclableMemoryStream.dll" />
     <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Common.dll" />
     <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Configuration.Design.dll" />
     <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Data.dll" />
     <Content Include="bin\Microsoft.Practices.ObjectBuilder.dll" />
+    <Content Include="bin\PayrollDataAccess.dll" />
+    <Content Include="bin\Renci.SshNet.dll" />
+    <Content Include="bin\System.Buffers.dll" />
+    <Content Include="bin\System.ComponentModel.Annotations.dll" />
+    <Content Include="bin\System.IO.FileSystem.Primitives.dll" />
+    <Content Include="bin\System.IO.Packaging.dll" />
+    <Content Include="bin\System.Memory.dll" />
+    <Content Include="bin\System.Numerics.Vectors.dll" />
+    <Content Include="bin\System.Runtime.CompilerServices.Unsafe.dll" />
     <Content Include="bin\Telerik.Web.UI.dll" />
     <Content Include="bootstrap\css\bootstrap.css" />
     <Content Include="bootstrap\css\bootstrap.min.css" />
@@ -881,6 +955,7 @@
     <Content Include="Common\PaperWorkStatus.aspx" />
     <Content Include="dist\css\AdminLTE.css" />
     <Content Include="dist\css\AdminLTE.min.css" />
+    <Content Include="dist\css\jquery-ui.css" />
     <Content Include="dist\css\skins\skin-black-light.css" />
     <Content Include="dist\css\skins\skin-black-light.min.css" />
     <Content Include="dist\css\skins\skin-black.css" />
@@ -951,9 +1026,11 @@
     <Content Include="EOD\BankDrops.aspx" />
     <Content Include="EOD\BankDropsStatus.aspx" />
     <Content Include="EOD\C-Store.aspx" />
+    <Content Include="EOD\C-StoreNew.aspx" />
     <Content Include="EOD\C-Store_Park.aspx" />
     <Content Include="EOD\CardActivation.aspx" />
     <Content Include="EOD\CardSale.aspx" />
+    <Content Include="EOD\Carwash.aspx" />
     <Content Include="EOD\CashPayout.aspx" />
     <Content Include="EOD\CashPayoutStatus.aspx" />
     <Content Include="EOD\Cigar.aspx" />
@@ -967,17 +1044,21 @@
     <Content Include="EOD\DepositAndLevies.aspx" />
     <Content Include="EOD\DoordashSale.aspx" />
     <Content Include="EOD\eCigaretteSale.aspx" />
+    <Content Include="EOD\ElectronicSettlement.aspx" />
     <Content Include="EOD\EODPhysicalInventory.aspx" />
     <Content Include="EOD\EODPreperation.aspx" />
     <Content Include="EOD\Fuel.aspx" />
     <Content Include="EOD\FuelInvoiceEntry.aspx" />
     <Content Include="EOD\FuelStatus.aspx" />
     <Content Include="EOD\FuelSurvey.aspx" />
+    <Content Include="EOD\GSTPayable.aspx" />
     <Content Include="EOD\Incomm.aspx" />
     <Content Include="EOD\InternalStockTransfer.aspx" />
     <Content Include="EOD\Invoice.aspx" />
     <Content Include="EOD\InvoiceShortage.aspx" />
     <Content Include="EOD\InvoicesStatus.aspx" />
+    <Content Include="EOD\LoanAccounts.aspx" />
+    <Content Include="EOD\LoanDetail.aspx" />
     <Content Include="EOD\LotteryActivation.aspx" />
     <Content Include="EOD\Lotto.aspx" />
     <Content Include="EOD\LottoFrontToBackOffice.aspx" />
@@ -987,6 +1068,7 @@
     <Content Include="EOD\Milk.aspx" />
     <Content Include="EOD\MilkStatus.aspx" />
     <Content Include="EOD\MiscDoc.aspx" />
+    <Content Include="EOD\MiscDocument.aspx" />
     <Content Include="EOD\NewCashPayOut.aspx" />
     <Content Include="EOD\Other.aspx" />
     <Content Include="EOD\OtherCreditInvoice.aspx" />
@@ -1006,10 +1088,12 @@
     <Content Include="EOD\ShortagClaimedList.aspx" />
     <Content Include="EOD\Sigrate.aspx" />
     <Content Include="EOD\SkipSale.aspx" />
+    <Content Include="EOD\SmokeMargin.aspx" />
     <Content Include="EOD\StockTransfer.aspx" />
     <Content Include="EOD\StockTransferBack_Front.aspx" />
     <Content Include="EOD\Tender.aspx" />
     <Content Include="EOD\TenderDetails.aspx" />
+    <Content Include="EOD\TenderDetailsNew.aspx" />
     <Content Include="EOD\TenderDetails_Husky.aspx" />
     <Content Include="EOD\TenderDetails_Husky_EFTNotification.aspx" />
     <Content Include="EOD\TenderDetails_Park.aspx" />
@@ -1020,7 +1104,10 @@
     <Content Include="EOD\UberSale.aspx" />
     <Content Include="EOD\UnwantedFunctions.aspx" />
     <Content Include="EOD\UploadBankDetails.aspx" />
+    <Content Include="EOD\UploadBankDetailsNew.aspx" />
     <Content Include="EOD\UploadCreditCard.aspx" />
+    <Content Include="EOD\UploadCreditCardNew.aspx" />
+    <Content Include="EOD\usdreceivedetail.aspx" />
     <Content Include="EOD\VendorPayment.aspx" />
     <Content Include="error.aspx" />
     <Content Include="images\ATS logo 3new.jpg" />
@@ -1057,12 +1144,16 @@
     <Content Include="Inventory\WetStockEntry.aspx" />
     <Content Include="Master\AccountGroup.aspx" />
     <Content Include="Master\AccountGroupMaster.aspx" />
+    <Content Include="Master\AccountMaster.aspx" />
     <Content Include="Master\Bank.aspx" />
     <Content Include="Master\Brand.aspx" />
     <Content Include="Master\CashPayoutLedgerMapping.aspx" />
     <Content Include="Master\CategoryLedgerMap.aspx" />
     <Content Include="Master\City.aspx" />
+    <Content Include="Master\ClientMaster.aspx" />
     <Content Include="Master\CompanyMinuteMaster.aspx" />
+    <Content Include="Master\Consultant.aspx" />
+    <Content Include="Master\ContactInfo.aspx" />
     <Content Include="Master\Country.aspx" />
     <Content Include="Master\Department.aspx" />
     <Content Include="Master\Designation.aspx" />
@@ -1092,8 +1183,11 @@
     <Content Include="PhysInventory\E-CigrateReport.aspx" />
     <Content Include="PhysInventory\E_CigBack_OffInventory.aspx" />
     <Content Include="PhysInventory\E_CigFront_OffInventory.aspx" />
+    <Content Include="PhysInventory\LottoBackReport.aspx" />
     <Content Include="PhysInventory\LottoBack_OffPhysicalInventory.aspx" />
+    <Content Include="PhysInventory\LottoFrontReport.aspx" />
     <Content Include="PhysInventory\LottoFront_OffPhysicalInventory.aspx" />
+    <Content Include="PhysInventory\PhyInventoryTobaccoBackOfficeReport.aspx" />
     <Content Include="PhysInventory\PhyInventoryTobaccoFrontOfficeReport.aspx" />
     <Content Include="PhysInventory\PhyInvMilk.aspx" />
     <Content Include="PhysInventory\PhyInvWWF.aspx" />
@@ -1912,13 +2006,24 @@
     <Content Include="plugins\timepicker\bootstrap-timepicker.js" />
     <Content Include="plugins\timepicker\bootstrap-timepicker.min.css" />
     <Content Include="plugins\timepicker\bootstrap-timepicker.min.js" />
+    <Content Include="Report\AttendanceReport.aspx" />
     <Content Include="Report\BankBook.aspx" />
+    <Content Include="Report\BankCashReport.aspx" />
+    <Content Include="Report\BankDropReport.aspx" />
+    <Content Include="Report\BankRecPendingReport.aspx" />
+    <Content Include="Report\BankRecReport.aspx" />
     <Content Include="Report\CarWashReport.aspx" />
     <Content Include="Report\CashBook.aspx" />
     <Content Include="Report\CashInvoiceReport.aspx" />
+    <Content Include="Report\CashReceivingReport.aspx" />
+    <Content Include="Report\CashSettlement.aspx" />
     <Content Include="Report\CashSettlementReport.aspx" />
+    <Content Include="Report\CCPaymentReport.aspx" />
     <Content Include="Report\ClaimSettlementList.aspx" />
+    <Content Include="Report\CompanyReport.aspx" />
     <Content Include="Report\CompositeSale.aspx" />
+    <Content Include="Report\CreditCardExpRpt.aspx" />
+    <Content Include="Report\CreditCardRecReport.aspx" />
     <Content Include="Report\CStoreSale.aspx" />
     <Content Include="Report\DepartmentSalesReport.aspx" />
     <Content Include="Report\ElectronicSettlement.aspx" />
@@ -1926,26 +2031,41 @@
     <Content Include="Report\EODReport.aspx" />
     <Content Include="Report\FuelConsolidation.aspx" />
     <Content Include="Report\FuelSaleReport.aspx" />
+    <Content Include="Report\GSTPayableReport.aspx" />
     <Content Include="Report\GSTReport.aspx" />
+    <Content Include="Report\InventoryReport.aspx" />
+    <Content Include="Report\InventoryReportSSVR.aspx" />
     <Content Include="Report\InventoryRpt.aspx" />
     <Content Include="Report\Invoice.aspx" />
+    <Content Include="Report\InvoiceReport.aspx" />
     <Content Include="Report\ItemInventoryReport.aspx" />
     <Content Include="Report\LedgerTransactionReport.aspx" />
+    <Content Include="Report\LoanAccountsReport.aspx" />
     <Content Include="Report\PayrollReport.aspx" />
+    <Content Include="Report\PendingCreditCardRecReport.aspx" />
     <Content Include="Report\PhoneGiftCardReport.aspx" />
     <Content Include="Report\RentReport.aspx" />
     <Content Include="Report\SalesComparisonDepartmentWise.aspx" />
     <Content Include="Report\SalesComparisonReport.aspx" />
     <Content Include="Report\SalesReport.aspx" />
     <Content Include="Report\Sales_Report.aspx" />
+    <Content Include="Report\SiteHoursReport.aspx" />
     <Content Include="Report\SkilUberDoordashSalesReport.aspx" />
+    <Content Include="Report\SmokeMarginReport.aspx" />
+    <Content Include="Report\TenderDetailReport.aspx" />
     <Content Include="Report\TenderReport.aspx" />
+    <Content Include="Report\TenderReportNew.aspx" />
     <Content Include="Report\TimesheetReport.aspx" />
+    <Content Include="Report\USDReceiveReport.aspx" />
+    <Content Include="Report\VendorPaymentRpt.aspx" />
     <Content Include="SalaryDetails.aspx" />
     <Content Include="Scripts\CarWas.js" />
     <Content Include="Scripts\commonReport.js" />
+    <Content Include="Scripts\gstPayable.js" />
     <Content Include="Scripts\jquery-ui.min-v1.11.4.js" />
     <Content Include="Scripts\jquery.min2.1.1.js" />
+    <Content Include="Scripts\loanAccounts.js" />
+    <Content Include="Scripts\smokeMargin.js" />
     <Content Include="Site.aspx" />
     <Content Include="SiteDoc\retailerp.sql" />
     <Content Include="SiteDoc\retailerpscript.sql" />
@@ -2030,6 +2150,13 @@
     <Compile Include="Audit\AuditClaimSettle.aspx.designer.cs">
       <DependentUpon>AuditClaimSettle.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Audit\AuditDoordash.aspx.cs">
+      <DependentUpon>AuditDoordash.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditDoordash.aspx.designer.cs">
+      <DependentUpon>AuditDoordash.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Audit\AuditeCigaretteSale.aspx.cs">
       <DependentUpon>AuditeCigaretteSale.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2071,6 +2198,13 @@
     </Compile>
     <Compile Include="Audit\Auditinvoice.aspx.designer.cs">
       <DependentUpon>Auditinvoice.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\AuditInvoiceNew.aspx.cs">
+      <DependentUpon>AuditInvoiceNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditInvoiceNew.aspx.designer.cs">
+      <DependentUpon>AuditInvoiceNew.aspx</DependentUpon>
     </Compile>
     <Compile Include="Audit\AuditLotto.aspx.cs">
       <DependentUpon>AuditLotto.aspx</DependentUpon>
@@ -2205,6 +2339,20 @@
     <Compile Include="Audit\AuditTenderDetails.aspx.designer.cs">
       <DependentUpon>AuditTenderDetails.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Audit\AuditTenderDetailsNew.aspx.cs">
+      <DependentUpon>AuditTenderDetailsNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditTenderDetailsNew.aspx.designer.cs">
+      <DependentUpon>AuditTenderDetailsNew.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\AuditTenderNew.aspx.cs">
+      <DependentUpon>AuditTenderNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AuditTenderNew.aspx.designer.cs">
+      <DependentUpon>AuditTenderNew.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Audit\AuditTobacco.aspx.cs">
       <DependentUpon>AuditTobacco.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2218,6 +2366,13 @@
     </Compile>
     <Compile Include="Audit\AuditWetStockEntry.aspx.designer.cs">
       <DependentUpon>AuditWetStockEntry.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\AudtUberSale.aspx.cs">
+      <DependentUpon>AudtUberSale.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\AudtUberSale.aspx.designer.cs">
+      <DependentUpon>AudtUberSale.aspx</DependentUpon>
     </Compile>
     <Compile Include="Audit\CRPAudit.aspx.cs">
       <DependentUpon>CRPAudit.aspx</DependentUpon>
@@ -2338,6 +2493,13 @@
     <Compile Include="EOD\C-Store.aspx.designer.cs">
       <DependentUpon>C-Store.aspx</DependentUpon>
     </Compile>
+    <Compile Include="EOD\C-StoreNew.aspx.cs">
+      <DependentUpon>C-StoreNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\C-StoreNew.aspx.designer.cs">
+      <DependentUpon>C-StoreNew.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EOD\C-Store_Park.aspx.cs">
       <DependentUpon>C-Store_Park.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2358,6 +2520,13 @@
     </Compile>
     <Compile Include="EOD\CardSale.aspx.designer.cs">
       <DependentUpon>CardSale.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\Carwash.aspx.cs">
+      <DependentUpon>Carwash.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\Carwash.aspx.designer.cs">
+      <DependentUpon>Carwash.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\CashPayout.aspx.cs">
       <DependentUpon>CashPayout.aspx</DependentUpon>
@@ -2450,6 +2619,13 @@
     <Compile Include="EOD\eCigaretteSale.aspx.designer.cs">
       <DependentUpon>eCigaretteSale.aspx</DependentUpon>
     </Compile>
+    <Compile Include="EOD\ElectronicSettlement.aspx.cs">
+      <DependentUpon>ElectronicSettlement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\ElectronicSettlement.aspx.designer.cs">
+      <DependentUpon>ElectronicSettlement.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EOD\EODPhysicalInventory.aspx.cs">
       <DependentUpon>EODPhysicalInventory.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2492,6 +2668,13 @@
     <Compile Include="EOD\FuelSurvey.aspx.designer.cs">
       <DependentUpon>FuelSurvey.aspx</DependentUpon>
     </Compile>
+    <Compile Include="EOD\GSTPayable.aspx.cs">
+      <DependentUpon>GSTPayable.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\GSTPayable.aspx.designer.cs">
+      <DependentUpon>GSTPayable.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EOD\Incomm.aspx.cs">
       <DependentUpon>Incomm.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2526,6 +2709,20 @@
     </Compile>
     <Compile Include="EOD\InvoicesStatus.aspx.designer.cs">
       <DependentUpon>InvoicesStatus.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\LoanAccounts.aspx.cs">
+      <DependentUpon>LoanAccounts.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\LoanAccounts.aspx.designer.cs">
+      <DependentUpon>LoanAccounts.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\LoanDetail.aspx.cs">
+      <DependentUpon>LoanDetail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\LoanDetail.aspx.designer.cs">
+      <DependentUpon>LoanDetail.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\LotteryActivation.aspx.cs">
       <DependentUpon>LotteryActivation.aspx</DependentUpon>
@@ -2589,6 +2786,13 @@
     </Compile>
     <Compile Include="EOD\MiscDoc.aspx.designer.cs">
       <DependentUpon>MiscDoc.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\MiscDocument.aspx.cs">
+      <DependentUpon>MiscDocument.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\MiscDocument.aspx.designer.cs">
+      <DependentUpon>MiscDocument.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\NewCashPayOut.aspx.cs">
       <DependentUpon>NewCashPayOut.aspx</DependentUpon>
@@ -2723,6 +2927,13 @@
     <Compile Include="EOD\SkipSale.aspx.designer.cs">
       <DependentUpon>SkipSale.aspx</DependentUpon>
     </Compile>
+    <Compile Include="EOD\SmokeMargin.aspx.cs">
+      <DependentUpon>SmokeMargin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\SmokeMargin.aspx.designer.cs">
+      <DependentUpon>SmokeMargin.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EOD\StockTransfer.aspx.cs">
       <DependentUpon>StockTransfer.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2750,6 +2961,13 @@
     </Compile>
     <Compile Include="EOD\TenderDetails.aspx.designer.cs">
       <DependentUpon>TenderDetails.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\TenderDetailsNew.aspx.cs">
+      <DependentUpon>TenderDetailsNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\TenderDetailsNew.aspx.designer.cs">
+      <DependentUpon>TenderDetailsNew.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\TenderDetails_Husky.aspx.cs">
       <DependentUpon>TenderDetails_Husky.aspx</DependentUpon>
@@ -2821,12 +3039,33 @@
     <Compile Include="EOD\UploadBankDetails.aspx.designer.cs">
       <DependentUpon>UploadBankDetails.aspx</DependentUpon>
     </Compile>
+    <Compile Include="EOD\UploadBankDetailsNew.aspx.cs">
+      <DependentUpon>UploadBankDetailsNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\UploadBankDetailsNew.aspx.designer.cs">
+      <DependentUpon>UploadBankDetailsNew.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EOD\UploadCreditCard.aspx.cs">
       <DependentUpon>UploadCreditCard.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="EOD\UploadCreditCard.aspx.designer.cs">
       <DependentUpon>UploadCreditCard.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\UploadCreditCardNew.aspx.cs">
+      <DependentUpon>UploadCreditCardNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\UploadCreditCardNew.aspx.designer.cs">
+      <DependentUpon>UploadCreditCardNew.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\usdreceivedetail.aspx.cs">
+      <DependentUpon>usdreceivedetail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\usdreceivedetail.aspx.designer.cs">
+      <DependentUpon>usdreceivedetail.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\VendorPayment.aspx.cs">
       <DependentUpon>VendorPayment.aspx</DependentUpon>
@@ -2894,6 +3133,13 @@
     <Compile Include="Master\AccountGroupMaster.aspx.designer.cs">
       <DependentUpon>AccountGroupMaster.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Master\AccountMaster.aspx.cs">
+      <DependentUpon>AccountMaster.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\AccountMaster.aspx.designer.cs">
+      <DependentUpon>AccountMaster.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Master\Bank.aspx.cs">
       <DependentUpon>Bank.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2929,12 +3175,33 @@
     <Compile Include="Master\City.aspx.designer.cs">
       <DependentUpon>City.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Master\ClientMaster.aspx.cs">
+      <DependentUpon>ClientMaster.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\ClientMaster.aspx.designer.cs">
+      <DependentUpon>ClientMaster.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Master\CompanyMinuteMaster.aspx.cs">
       <DependentUpon>CompanyMinuteMaster.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Master\CompanyMinuteMaster.aspx.designer.cs">
       <DependentUpon>CompanyMinuteMaster.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\Consultant.aspx.cs">
+      <DependentUpon>Consultant.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\Consultant.aspx.designer.cs">
+      <DependentUpon>Consultant.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Master\ContactInfo.aspx.cs">
+      <DependentUpon>ContactInfo.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Master\ContactInfo.aspx.designer.cs">
+      <DependentUpon>ContactInfo.aspx</DependentUpon>
     </Compile>
     <Compile Include="Master\Country.aspx.cs">
       <DependentUpon>Country.aspx</DependentUpon>
@@ -3139,6 +3406,13 @@
     <Compile Include="PhysInventory\E_CigFront_OffInventory.aspx.designer.cs">
       <DependentUpon>E_CigFront_OffInventory.aspx</DependentUpon>
     </Compile>
+    <Compile Include="PhysInventory\LottoBackReport.aspx.cs">
+      <DependentUpon>LottoBackReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PhysInventory\LottoBackReport.aspx.designer.cs">
+      <DependentUpon>LottoBackReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="PhysInventory\LottoBack_OffPhysicalInventory.aspx.cs">
       <DependentUpon>LottoBack_OffPhysicalInventory.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -3146,12 +3420,26 @@
     <Compile Include="PhysInventory\LottoBack_OffPhysicalInventory.aspx.designer.cs">
       <DependentUpon>LottoBack_OffPhysicalInventory.aspx</DependentUpon>
     </Compile>
+    <Compile Include="PhysInventory\LottoFrontReport.aspx.cs">
+      <DependentUpon>LottoFrontReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PhysInventory\LottoFrontReport.aspx.designer.cs">
+      <DependentUpon>LottoFrontReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="PhysInventory\LottoFront_OffPhysicalInventory.aspx.cs">
       <DependentUpon>LottoFront_OffPhysicalInventory.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="PhysInventory\LottoFront_OffPhysicalInventory.aspx.designer.cs">
       <DependentUpon>LottoFront_OffPhysicalInventory.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="PhysInventory\PhyInventoryTobaccoBackOfficeReport.aspx.cs">
+      <DependentUpon>PhyInventoryTobaccoBackOfficeReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="PhysInventory\PhyInventoryTobaccoBackOfficeReport.aspx.designer.cs">
+      <DependentUpon>PhyInventoryTobaccoBackOfficeReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="PhysInventory\PhyInventoryTobaccoFrontOfficeReport.aspx.cs">
       <DependentUpon>PhyInventoryTobaccoFrontOfficeReport.aspx</DependentUpon>
@@ -3276,12 +3564,47 @@
       <DependentUpon>Vendor.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Report\AttendanceReport.aspx.cs">
+      <DependentUpon>AttendanceReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\AttendanceReport.aspx.designer.cs">
+      <DependentUpon>AttendanceReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\BankBook.aspx.cs">
       <DependentUpon>BankBook.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\BankBook.aspx.designer.cs">
       <DependentUpon>BankBook.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\BankCashReport.aspx.cs">
+      <DependentUpon>BankCashReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\BankCashReport.aspx.designer.cs">
+      <DependentUpon>BankCashReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\BankDropReport.aspx.cs">
+      <DependentUpon>BankDropReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\BankDropReport.aspx.designer.cs">
+      <DependentUpon>BankDropReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\BankRecPendingReport.aspx.cs">
+      <DependentUpon>BankRecPendingReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\BankRecPendingReport.aspx.designer.cs">
+      <DependentUpon>BankRecPendingReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\BankRecReport.aspx.cs">
+      <DependentUpon>BankRecReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\BankRecReport.aspx.designer.cs">
+      <DependentUpon>BankRecReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\CarWashReport.aspx.cs">
       <DependentUpon>CarWashReport.aspx</DependentUpon>
@@ -3304,12 +3627,33 @@
     <Compile Include="Report\CashInvoiceReport.aspx.designer.cs">
       <DependentUpon>CashInvoiceReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\CashReceivingReport.aspx.cs">
+      <DependentUpon>CashReceivingReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CashReceivingReport.aspx.designer.cs">
+      <DependentUpon>CashReceivingReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\CashSettlement.aspx.cs">
+      <DependentUpon>CashSettlement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CashSettlement.aspx.designer.cs">
+      <DependentUpon>CashSettlement.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\CashSettlementReport.aspx.cs">
       <DependentUpon>CashSettlementReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\CashSettlementReport.aspx.designer.cs">
       <DependentUpon>CashSettlementReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\CCPaymentReport.aspx.cs">
+      <DependentUpon>CCPaymentReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CCPaymentReport.aspx.designer.cs">
+      <DependentUpon>CCPaymentReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\ClaimSettlementList.aspx.cs">
       <DependentUpon>ClaimSettlementList.aspx</DependentUpon>
@@ -3318,12 +3662,33 @@
     <Compile Include="Report\ClaimSettlementList.aspx.designer.cs">
       <DependentUpon>ClaimSettlementList.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\CompanyReport.aspx.cs">
+      <DependentUpon>CompanyReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CompanyReport.aspx.designer.cs">
+      <DependentUpon>CompanyReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\CompositeSale.aspx.cs">
       <DependentUpon>CompositeSale.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\CompositeSale.aspx.designer.cs">
       <DependentUpon>CompositeSale.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\CreditCardExpRpt.aspx.cs">
+      <DependentUpon>CreditCardExpRpt.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CreditCardExpRpt.aspx.designer.cs">
+      <DependentUpon>CreditCardExpRpt.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\CreditCardRecReport.aspx.cs">
+      <DependentUpon>CreditCardRecReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\CreditCardRecReport.aspx.designer.cs">
+      <DependentUpon>CreditCardRecReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\CStoreSale.aspx.cs">
       <DependentUpon>CStoreSale.aspx</DependentUpon>
@@ -3374,12 +3739,33 @@
     <Compile Include="Report\FuelSaleReport.aspx.designer.cs">
       <DependentUpon>FuelSaleReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\GSTPayableReport.aspx.cs">
+      <DependentUpon>GSTPayableReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\GSTPayableReport.aspx.designer.cs">
+      <DependentUpon>GSTPayableReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\GSTReport.aspx.cs">
       <DependentUpon>GSTReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\GSTReport.aspx.designer.cs">
       <DependentUpon>GSTReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\InventoryReport.aspx.cs">
+      <DependentUpon>InventoryReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\InventoryReport.aspx.designer.cs">
+      <DependentUpon>InventoryReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\InventoryReportSSVR.aspx.cs">
+      <DependentUpon>InventoryReportSSVR.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\InventoryReportSSVR.aspx.designer.cs">
+      <DependentUpon>InventoryReportSSVR.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\InventoryRpt.aspx.cs">
       <DependentUpon>InventoryRpt.aspx</DependentUpon>
@@ -3395,6 +3781,13 @@
     <Compile Include="Report\Invoice.aspx.designer.cs">
       <DependentUpon>Invoice.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\InvoiceReport.aspx.cs">
+      <DependentUpon>InvoiceReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\InvoiceReport.aspx.designer.cs">
+      <DependentUpon>InvoiceReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\ItemInventoryReport.aspx.cs">
       <DependentUpon>ItemInventoryReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -3409,12 +3802,26 @@
     <Compile Include="Report\LedgerTransactionReport.aspx.designer.cs">
       <DependentUpon>LedgerTransactionReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\LoanAccountsReport.aspx.cs">
+      <DependentUpon>LoanAccountsReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\LoanAccountsReport.aspx.designer.cs">
+      <DependentUpon>LoanAccountsReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\PayrollReport.aspx.cs">
       <DependentUpon>PayrollReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\PayrollReport.aspx.designer.cs">
       <DependentUpon>PayrollReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\PendingCreditCardRecReport.aspx.cs">
+      <DependentUpon>PendingCreditCardRecReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\PendingCreditCardRecReport.aspx.designer.cs">
+      <DependentUpon>PendingCreditCardRecReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\PhoneGiftCardReport.aspx.cs">
       <DependentUpon>PhoneGiftCardReport.aspx</DependentUpon>
@@ -3458,12 +3865,33 @@
     <Compile Include="Report\Sales_Report.aspx.designer.cs">
       <DependentUpon>Sales_Report.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\SiteHoursReport.aspx.cs">
+      <DependentUpon>SiteHoursReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\SiteHoursReport.aspx.designer.cs">
+      <DependentUpon>SiteHoursReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\SkilUberDoordashSalesReport.aspx.cs">
       <DependentUpon>SkilUberDoordashSalesReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\SkilUberDoordashSalesReport.aspx.designer.cs">
       <DependentUpon>SkilUberDoordashSalesReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\SmokeMarginReport.aspx.cs">
+      <DependentUpon>SmokeMarginReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\SmokeMarginReport.aspx.designer.cs">
+      <DependentUpon>SmokeMarginReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\TenderDetailReport.aspx.cs">
+      <DependentUpon>TenderDetailReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\TenderDetailReport.aspx.designer.cs">
+      <DependentUpon>TenderDetailReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\TenderReport.aspx.cs">
       <DependentUpon>TenderReport.aspx</DependentUpon>
@@ -3472,12 +3900,33 @@
     <Compile Include="Report\TenderReport.aspx.designer.cs">
       <DependentUpon>TenderReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\TenderReportNew.aspx.cs">
+      <DependentUpon>TenderReportNew.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\TenderReportNew.aspx.designer.cs">
+      <DependentUpon>TenderReportNew.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\TimesheetReport.aspx.cs">
       <DependentUpon>TimesheetReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Report\TimesheetReport.aspx.designer.cs">
       <DependentUpon>TimesheetReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\USDReceiveReport.aspx.cs">
+      <DependentUpon>USDReceiveReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\USDReceiveReport.aspx.designer.cs">
+      <DependentUpon>USDReceiveReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\VendorPaymentRpt.aspx.cs">
+      <DependentUpon>VendorPaymentRpt.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\VendorPaymentRpt.aspx.designer.cs">
+      <DependentUpon>VendorPaymentRpt.aspx</DependentUpon>
     </Compile>
     <Compile Include="SalaryDetails.aspx.cs">
       <DependentUpon>SalaryDetails.aspx</DependentUpon>
@@ -3510,9 +3959,9 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="FileUpload\C11489\" />
     <Folder Include="FileUpload\CPayments\" />
     <Folder Include="FileUpload\Incomm\" />
+    <Folder Include="FileUpload\LoanDetail\C11487\" />
     <Folder Include="FileUpload\Settlement\" />
   </ItemGroup>
   <ItemGroup>
@@ -3581,12 +4030,17 @@
     <None Include="assets\libs\jquery-steps\build\jQuery.Steps.1.1.0.nupkg" />
     <None Include="assets\libs\jquery-steps\nuget\jQuery.Steps.nuspec" />
     <None Include="assets\libs\jquery-steps\steps.jquery.json" />
-    <None Include="bin\Method.dll.refresh" />
-    <None Include="bin\Microsoft.Practices.EnterpriseLibrary.Common.dll.refresh" />
-    <None Include="bin\Microsoft.Practices.EnterpriseLibrary.Configuration.Design.dll.refresh" />
-    <None Include="bin\Microsoft.Practices.EnterpriseLibrary.Data.dll.refresh" />
-    <None Include="bin\Microsoft.Practices.ObjectBuilder.dll.refresh" />
-    <None Include="bin\Telerik.Web.UI.dll.refresh" />
+    <Content Include="bin\AjaxControlToolkit.rar" />
+    <Content Include="bin\IMS.dll.config" />
+    <Content Include="bin\IMSCommon.dll.config" />
+    <Content Include="bin\IMSDataProvider.dll.config" />
+    <Content Include="bin\IMSEntityModel.dll.config" />
+    <Content Include="bin\Method.dll.refresh" />
+    <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Common.dll.refresh" />
+    <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Configuration.Design.dll.refresh" />
+    <Content Include="bin\Microsoft.Practices.EnterpriseLibrary.Data.dll.refresh" />
+    <Content Include="bin\Microsoft.Practices.ObjectBuilder.dll.refresh" />
+    <Content Include="bin\Telerik.Web.UI.dll.refresh" />
     <None Include="bootstrap\css\bootstrap.css.map" />
     <None Include="bootstrap\css\bootstrap.min.css.map" />
     <None Include="bootstrap\fonts\glyphicons-halflings-regular.eot" />

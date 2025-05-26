@@ -78,7 +78,16 @@ namespace IMS.PhysInventory
         {
             string saleType = "Lotto";
             List<EODFileModel> result = new SalesDocProvider().GetEodPurchaseFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), "Lotto", Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            string Merchandise = "PDI Merchandise Sales Report";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(Merchandise, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> finnal = result.Concat(result1).Concat(result2).ToList();
+
+            dlImg.DataSource = finnal;
             dlImg.DataBind();
         }
         private void gvbind()
@@ -266,6 +275,24 @@ namespace IMS.PhysInventory
                 throw ex;
                 //tran.Rollback();
                 //lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.SomethingWentWorng);
+            }
+        }
+        protected void gvFuel_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "Invoice")
+            {
+                int index = Convert.ToInt32(e.CommandArgument);
+                GridViewRow row = gvFuel.Rows[index];
+                Label lblPurchasedQuantity = (Label)row.Cells[2].FindControl("lblPurchasedQuantity");
+                string date = txtDate.Text;
+                //Response.Redirect("../EOD/Invoice.aspx?date="+ date+"targe=_blank");
+                if (Convert.ToDecimal(lblPurchasedQuantity.Text) > 0)
+                {
+                    Session["EODDt"] = date;
+                    string url = $"../EOD/Invoice.aspx?d={Server.UrlEncode(date)}";
+                    string script = $"window.open('{url}', '_blank');";
+                    ClientScript.RegisterStartupScript(this.GetType(), "OpenNewTab", script, true);
+                }
             }
         }
     }

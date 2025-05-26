@@ -51,5 +51,6 @@ namespace IMSCommon
         public int Status { get; set; }
         public decimal CigaretteSales { get; set; }
         public decimal CarWash { get; set; }
+        public bool IsApproved { get; set; }
     }
 }

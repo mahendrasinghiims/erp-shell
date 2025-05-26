@@ -74,7 +74,7 @@ namespace IMS.EOD
 
                     // Hide the button based on the condition
                     btnUpdate.Visible = !shouldHideButton;
-                    txtInvDate.Text= Request.QueryString["EODDt"];
+                    txtInvDate.Text = Request.QueryString["EODDt"];
                 }
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["mRoleID"] != null)
@@ -132,7 +132,7 @@ namespace IMS.EOD
                     }
                     else
                     {
-                        if (Session["EODDt"].ToString() != string.Empty)
+                        if (Session["EODDt"] != null)
                             sessionEntryDate = Convert.ToDateTime(Session["EODDt"]);
                         else
                         {
@@ -158,7 +158,7 @@ namespace IMS.EOD
         {
             decimal invId = 0;
             if (ViewState["_InvoiceId"] != null) { invId = Convert.ToDecimal(ViewState["_InvoiceId"]); }
-            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "',"+ invId + "");
+            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + invId + "");
             if (dtCon.Rows[0][0].ToString() != "0")
             {
                 if (Session["mRoleID"].ToString() == "1")
@@ -185,10 +185,10 @@ namespace IMS.EOD
         {
             if (ViewState["_InvoiceId"] != null)
             {
-                sql = "EXEC [dbo].[usp_GetInvoiceFileList] 'Purchase/Invoice','" + Convert.ToDateTime(txtReceiptDate.Text).ToString("yyyy-MM-dd") + "','" + Convert.ToInt32(ViewState["_InvoiceId"].ToString()) + "','" + Session["SId"].ToString() + "'";
+                sql = "EXEC [dbo].[usp_GetInvoiceFileList] 'Purchase/Invoice','" + Convert.ToDateTime(txtReceiptDate.Text.Trim()).ToString("yyyy-MM-dd") + "','" + Convert.ToInt32(ViewState["_InvoiceId"].ToString()) + "','" + Session["SId"].ToString() + "'";
             }
             else
-                sql = "EXEC [dbo].[usp_GetInvoiceFileList] 'Purchase/Invoice','" + Convert.ToDateTime(txtReceiptDate.Text).ToString("yyyy-MM-dd") + "',null,'" + Session["SId"].ToString() + "'";
+                sql = "EXEC [dbo].[usp_GetInvoiceFileList] 'Purchase/Invoice','" + Convert.ToDateTime(txtReceiptDate.Text.Trim()).ToString("yyyy-MM-dd") + "',null,'" + Session["SId"].ToString() + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0 && dt != null)
             {
@@ -373,6 +373,7 @@ namespace IMS.EOD
                 txtinvoiceRemark.Text = model.InvoiceRemark;
                 BindShortageGrid();
                 BindInvoiceSummary();
+                BindInvoicesForCurrentDateInvoiceId();
             }
         }
         void BindInvoicesForCurrentDate()
@@ -382,8 +383,42 @@ namespace IMS.EOD
             List<InvoiceModel> lstInvoices = new List<InvoiceModel>();
             if (Session["mRoleID"].ToString() == "1")
                 lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            else if (ViewState["_InvoiceId"] != null)
+            {
+                lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            }
             else
-                lstInvoices = new InvoiceProvider().GetInvoicesByDate(sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+                lstInvoices = new InvoiceProvider().GetInvoicesByDate(Convert.ToDateTime(txtReceiptDate.Text.Trim()), Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            gvInvoice.DataSource = lstInvoices;
+            gvInvoice.DataBind();
+
+            if (lstInvoices.Count > 0)
+            {
+                Label lblInvAmtF = (Label)gvInvoice.FooterRow.FindControl("lblInvAmtF");
+                Label lblInvGSTAmtF = (Label)gvInvoice.FooterRow.FindControl("lblInvGSTAmtF");
+                Label lblTotalInvAmtF = (Label)gvInvoice.FooterRow.FindControl("lblTotalInvAmtF");
+                lblInvAmtF.Text = "0.00"; lblInvGSTAmtF.Text = "0.00"; lblTotalInvAmtF.Text = "0.00";
+                foreach (GridViewRow rw in gvInvoice.Rows)
+                {
+                    Label lblInvAmt = (Label)rw.FindControl("lblInvAmt");
+                    Label lblInvGSTAmt = (Label)rw.FindControl("lblInvGSTAmt");
+                    Label lblTotalInvAmt = (Label)rw.FindControl("lblTotalInvAmt");
+                    if (lblInvAmt.Text.Trim() == "") lblInvAmt.Text = "0.00";
+                    if (lblInvGSTAmt.Text.Trim() == "") lblInvGSTAmt.Text = "0.00";
+                    if (lblTotalInvAmt.Text.Trim() == "") lblTotalInvAmt.Text = "0.00";
+                    lblInvAmtF.Text = (Convert.ToDouble(lblInvAmtF.Text) + Convert.ToDouble(lblInvAmt.Text)).ToString("0.00");
+                    lblInvGSTAmtF.Text = (Convert.ToDouble(lblInvGSTAmtF.Text) + Convert.ToDouble(lblInvGSTAmt.Text)).ToString("0.00");
+                    lblTotalInvAmtF.Text = (Convert.ToDouble(lblTotalInvAmtF.Text) + Convert.ToDouble(lblTotalInvAmt.Text)).ToString("0.00");
+                }
+            }
+        }
+        void BindInvoicesForCurrentDateInvoiceId()
+        {
+            List<InvoiceModel> lstInvoices = new List<InvoiceModel>();
+            if (ViewState["_InvoiceId"] != null)
+            {
+                lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDateInvoiceId(Session["SId"].ToString(), Convert.ToDecimal(ViewState["_InvoiceId"]));//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            }
             gvInvoice.DataSource = lstInvoices;
             gvInvoice.DataBind();
 
@@ -455,7 +490,7 @@ namespace IMS.EOD
             {
                 if (CheckInvoiceTotalAmount())
                 {
-                    btnSubmit.Enabled = false;
+                    //btnSubmit.Enabled = false;
                     sql = "";
                     sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Invoice' and [RequestedID]='1' and [SiteId]='" + Session["SId"].ToString() + "'";
                     DataReader = db.ExecuteReader(CommandType.Text, sql);
@@ -594,7 +629,14 @@ namespace IMS.EOD
                         GVClaimedItems.DataBind();
                         gvInventoryItems.DataSource = invoiceDetailList;
                         gvInventoryItems.DataBind();
-                        BindInvoicesForCurrentDate();
+                        if (ViewState["_InvoiceId"] != null)
+                        {
+                            BindInvoicesForCurrentDateInvoiceId();
+                        }
+                        else
+                        {
+                            BindInvoicesForCurrentDate();
+                        }
                         btnUpdate.Style["display"] = "none";
                         btnSubmit.Style["display"] = "inline-block";
 
@@ -616,13 +658,17 @@ namespace IMS.EOD
         }
         private bool CheckInvoiceTotalAmount()
         {
+            if (ddlVendor.SelectedValue == "97")
+            {
+                return true;
+            }
             decimal InvoiceDetailAmount = 0M;
             bool status = true;
             foreach (var item in invoiceDetailList)
             {
                 InvoiceDetailAmount = InvoiceDetailAmount + item.TotalAmount;
             }
-            if(Convert.ToDecimal(txtTotalInvAmount.Text)< InvoiceDetailAmount)
+            if (Convert.ToDecimal(txtTotalInvAmount.Text) < InvoiceDetailAmount)
             {
                 status = false;
             }
@@ -686,7 +732,48 @@ namespace IMS.EOD
                 InvoiceModel model = new InvoiceProvider().GetInvoicesByInvoiceId(InvoiceId, Session["SId"].ToString());
                 if (model != null)
                 {
-                    //if (model.Status == 1) { btnUpdate.Enabled = false; }
+                    if (model.Status == 1)
+                    {
+                        if (Session["mRoleID"].ToString() == "8")
+                        {
+                            btnUpdate.Enabled = true;
+                            btnDelete.Visible = true;
+                            btnDelete.Enabled = true;
+                        }
+                        else
+                        { btnUpdate.Enabled = false; }
+                    }
+                    else if (model.Status == 0)
+                    {
+                        if (Session["mRoleID"].ToString() == "8")
+                        {
+                            btnUpdate.Enabled = true;
+                            btnDelete.Enabled = true;
+                        }
+                        else
+                        {
+                            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + InvoiceId + "");
+                            if (dtCon.Rows[0][0].ToString() != "0")
+                            {
+                                btnUpdate.Enabled = false;
+                                btnDelete.Enabled = false;
+                            }
+                            else
+                            {
+                                if(model.InitiateBy==Session["EId"].ToString())
+                                {
+                                    btnUpdate.Enabled = true;
+                                    btnDelete.Enabled = true;
+                                }
+                                else
+                                {
+                                    btnUpdate.Enabled = false;
+                                    btnDelete.Enabled = false;
+                                }
+                            }
+
+                        }
+                    }
                     txtInvDate.Text = model.InvoiceDate.ToString("dd-MMM-yyyy");
                     txtInvNo.Text = model.InvoiceNo;
                     txtReceiptNo.Text = model.ReceiptNo;
@@ -787,7 +874,7 @@ namespace IMS.EOD
                         TotalAmount = Math.Round(((item.OrderedQunatity * item.Rate) + item.GST), 2),
                         RecievedQty = item.Quantity,
                         DifferenceQty = diffenceQuantity,
-                        //ClaimedAmount = Math.Round(claimedAmount, 2),
+                        InvoiceDetailId = item.InvoiceDetailId,
                         //ClaimedGST = Math.Round(claimedGST, 2),
                         //ClaimedTotalAmount = Math.Round(claimedTotalAmount, 2),
                         IsShortage = true,
@@ -986,10 +1073,11 @@ namespace IMS.EOD
                     List<InvoiceDetailModel> itemList = invoiceDetailList.ToList();
                     foreach (var item in invoiceDetailList)
                     {
-                        invoiceShortageDetailList = invoiceShortageDetailList
-                            .Where(cc => cc.InvoiceDetailId != item.InvoiceDetailId).ToList();
+                        //invoiceShortageDetailList = invoiceShortageDetailList
+                        //    .Where(cc => cc.InvoiceDetailId != item.InvoiceDetailId).ToList();
                         if (item.InvoiceDetailId == Id)
                         {
+                            invoiceShortageDetailList.RemoveAll(item1 => item1.InvoiceDetailId == Id);
                             invoiceDetailList.Remove(item);
                             gvInventoryItems.DataSource = invoiceDetailList;
                             gvInventoryItems.DataBind();

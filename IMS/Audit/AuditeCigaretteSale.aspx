@@ -86,7 +86,7 @@
                     <div class="box box-primary">
                         <div class="box-header with-border">
                             <h3 class="box-title">Cigarette Sales</h3>
-                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow:auto;">
+                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
                                     <ItemTemplate>
                                         <table class="table">
@@ -163,11 +163,6 @@
                                             <asp:Label ID="lblFT" runat="server" Text="Total"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <%--<asp:TemplateField HeaderText="Service Method" Visible="false">
-            <ItemTemplate>
-            <asp:Label ID="lblServiceMathod" runat="server" Text='<%# Eval("ServiceMehod") %>'></asp:Label>
-            </ItemTemplate>
-            </asp:TemplateField>--%>
                                     <asp:TemplateField HeaderText="Stock In hand">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtStockInhand" CssClass="txtStockInhand" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("StockInHand") %>' ReadOnly="true"></asp:TextBox>
@@ -197,7 +192,7 @@
                                         </FooterTemplate>
                                     </asp:TemplateField>
 
-                                    <asp:TemplateField HeaderText="Sold Amnt." Visible="false">
+                                    <asp:TemplateField HeaderText="Sold Amnt.">
                                         <ItemTemplate>
                                             <asp:TextBox ID="txtValueSold" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="lblValueSold" Text='<%# Eval("VoucherNetAmount") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fte2" runat="server" TargetControlID="txtValueSold" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
@@ -224,14 +219,14 @@
                                             <asp:Label ID="lblInit" runat="server" Text="DEO"></asp:Label><br />
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
-                                        <div>
+                                        <%--<div>
                                             <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
                                             <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
                                         <div>
                                             <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
                                             <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
-                                        </div>
+                                        </div>--%>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -263,31 +258,38 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="box-header with-border" style="color: #00C0EF">
-                                <h3 class="box-title">Conversation On E-Cigarette Sales</h3>
+                        <div class="col-md-12">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                    <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                </div>
                             </div>
-                            <div style="height: 150px; width: 100%; overflow: scroll;">
-                                <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"
-                                    class="table table-bordered" ShowHeader="true">
-                                    <Columns>
-                                        <asp:TemplateField HeaderText="SNo">
-                                            <ItemTemplate>
-                                                <asp:Label ID="lblIconsno" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-                                        <asp:BoundField HeaderText="Forwarded By" DataField="ForwardedBy" />
-                                        <asp:BoundField HeaderText="Forwarded To" DataField="ForwardedTo" />
-                                        <asp:BoundField HeaderText="Datetime" DataField="Datetime" />
-                                        <asp:BoundField HeaderText="Remarks" DataField="Remarks" />
-                                    </Columns>
-                                </asp:GridView>
+                            <div class="col-md-6">
+                                <div class="box-header with-border" style="color: #00C0EF">
+                                    <h3 class="box-title">Conversation On E-Cigarette Sales</h3>
+                                </div>
+                                <div style="height: 150px; width: 100%; overflow: scroll;">
+                                    <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"
+                                        class="table table-bordered" ShowHeader="true">
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="SNo">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblIconsno" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:BoundField HeaderText="Forwarded By" DataField="ForwardedBy" />
+                                            <asp:BoundField HeaderText="Forwarded To" DataField="ForwardedTo" />
+                                            <asp:BoundField HeaderText="Datetime" DataField="Datetime" />
+                                            <asp:BoundField HeaderText="Remarks" DataField="Remarks" />
+                                        </Columns>
+                                    </asp:GridView>
+                                </div>
                             </div>
                         </div>
-
                     </div>
                     <div class="box-footer">
-                        <asp:Button ID="btnUpdate" runat="server" class="btn btn-info"
+                        <%--<asp:Button ID="btnUpdate" runat="server" class="btn btn-info"
                             Text="Re Submit" OnClick="btnSubmit_Click"></asp:Button>
                         <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
                             Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
@@ -295,12 +297,18 @@
                             Text="Return" OnClick="btnReturn_Click"></asp:Button>&nbsp;&nbsp;
                     <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
                         Text="Forward To Management" OnClick="btnForwardToManagement_Click"></asp:Button>
+                        <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>--%>
+                        <asp:Button ID="btnUpdate" runat="server" class="btn btn-info"
+                            Text="Save And Update" OnClick="btnSubmit_Click"></asp:Button>
+                        <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
+                            Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;                        
+                        <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
+                            Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
                         <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
                     </div>
                 </div>
 
             </div>
-    </div>
     </div>
     <script>
         $(function () {

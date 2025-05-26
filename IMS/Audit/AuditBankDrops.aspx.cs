@@ -81,6 +81,21 @@ namespace IMS.Audit
                     Response.Redirect("../default.aspx");
                 }
                 FillConversation();
+                fillForwardTo();
+            }
+        }
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
         }
         public void BindEODfile()
@@ -102,7 +117,7 @@ namespace IMS.Audit
                 txtDocDate.Text = result.SaleDocDate.ToString("dd-MMM-yyyy");
                 txtDocNo.Text = result.SaleDocId;
                 txtParticular.Text = result.Particular;
-
+                GetCurrentStatusOfTransaction(Convert.ToDecimal(Request.QueryString["vid"]), result.IsApproved);
                 _ListChequeDetail = result.ChequeDetailList;
                 if (_ListChequeDetail.Count > 0)
                 {
@@ -132,9 +147,9 @@ namespace IMS.Audit
                 //txtCashPaidToEmp.Text = result.CashPaidToEmp.ToString();
                 //ddlThirdPartyEmp.SelectedValue = result.CashPaidToEmpNm;
                 txtInit.Text = result.InitiateComment;
-                txtApp1.Text = result.App1Comment;
-                txtApp2.Text = result.App2Comment;
-                GetCurrentStatusOfTransaction(_BankDropId);
+                //txtApp1.Text = result.App1Comment;
+                //txtApp2.Text = result.App2Comment;
+                //GetCurrentStatusOfTransaction(_BankDropId);
             }
         }
 
@@ -147,7 +162,7 @@ namespace IMS.Audit
                 txtDocDate.Text = result.SaleDocDate.ToString("dd-MMM-yyyy");
                 txtDocNo.Text = result.SaleDocId;
                 txtParticular.Text = result.Particular;
-
+                GetCurrentStatusOfTransaction(Convert.ToDecimal(Request.QueryString["vid"]), result.IsApproved);
                 _ListChequeDetail = result.ChequeDetailList;
                 if (_ListChequeDetail.Count > 0)
                 {
@@ -178,9 +193,9 @@ namespace IMS.Audit
                 //txtCashPaidToEmp.Text = result.CashPaidToEmp.ToString();
                 //ddlThirdPartyEmp.SelectedValue = result.CashPaidToEmpNm;
                 txtInit.Text = result.InitiateComment;
-                txtApp1.Text = result.App1Comment;
-                txtApp2.Text = result.App2Comment;
-                GetCurrentStatusOfTransaction(_BankDropId);
+                //txtApp1.Text = result.App1Comment;
+                //txtApp2.Text = result.App2Comment;
+                //GetCurrentStatusOfTransaction(_BankDropId);
 
             }
         }
@@ -209,16 +224,15 @@ namespace IMS.Audit
             try
             {
 
-                UpdateBankDrou();
-                sql = "update tbl_EODBankDrop set IsReturn=0,InitiateComment='" + txtInit.Text + "', Status=4 where  BankDropID=" + _BankDropId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(1, "ABD", Session["EID"].ToString()); //Update by initiator
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                UpdateBankDroup();
+                //sql = "update tbl_EODBankDrop set IsReturn=0,InitiateComment='" + txtInit.Text + "', Status=4 where  BankDropID=" + _BankDropId;
+                //cmd = new SqlCommand(sql, contran);
+                //cmd.Transaction = tran;
+                //cmd.ExecuteNonQuery();
+                //InsertConversation(1, "ABD", Session["EID"].ToString()); //Update by initiator
+                //tran.Commit();
+                //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward back to auditor.');", true);
+                //disable();
 
             }
             catch (Exception ex)
@@ -239,11 +253,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_EODBankDrop set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  BankDropID=" + _BankDropId;
+                    sql = "update tbl_EODBankDrop set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  BankDropID=" + _BankDropId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODBankDrop set IsReturn=0,App2Comment='" + txtApp2.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  BankDropID=" + _BankDropId;
+                    sql = "update tbl_EODBankDrop set IsReturn=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  BankDropID=" + _BankDropId;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -251,12 +265,7 @@ namespace IMS.Audit
                 InsertConversation(77, "CRP", Session["EID"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
-                //sql = "";
-                //sql = "EXEC [dbo].[usp_InsertLedgerTransaction] " + +"," + txtInvGSTAmt.Text + "," + InvoiceId + "," + ddlVendor.SelectedValue + ",'" + txtReceiptNo.Text + "','" + txtInvDate.Text + "','" + Session["SNo"].ToString() + "','" + System.DateTime.Now.ToString("yyyy-MM-dd") + "'";
-                //bool val = Query.ShowResult.DMLanguage(sql);
+                disable();
 
             }
             catch (Exception ex)
@@ -276,11 +285,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_EODBankDrop set IsReturn=1,App1Comment='" + txtApp1.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  BankDropID='" + _BankDropId + "'";
+                    sql = "update tbl_EODBankDrop set IsReturn=1,App1Comment='" + txtInit.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  BankDropID='" + _BankDropId + "'";
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODBankDrop set IsReturn=1,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  BankDropID='" + _BankDropId + "'";
+                    sql = "update tbl_EODBankDrop set IsReturn=1,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  BankDropID='" + _BankDropId + "'";
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -289,8 +298,7 @@ namespace IMS.Audit
                 InsertConversation(0, "ABD", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch
@@ -440,14 +448,44 @@ namespace IMS.Audit
                     if (item.ChequeNo == lblChequeNo.Text)
                     {
                         _ListChequeDetail.Remove(item);
-                        gvCheque.DataSource = _ListChequeDetail;
-                        gvCheque.DataBind();
+                        if (_ListChequeDetail.Count > 0)
+                        {
+                            gvCheque.DataSource = _ListChequeDetail;
+                            gvCheque.DataBind();
+                        }
+                        else
+                        {
+                            dtBlank = MakeNamesTable();
+                            dtBlank.Rows.Add(1, "", "", "");
+                            gvCheque.DataSource = dtBlank;
+                            gvCheque.DataBind();
+                            BindInvoiceDropdown();
+                        }
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Record deleted successfully');", true);
                         return;
                     }
                     else
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Oops, something went worng');", true);
                 }
+            }
+        }
+        public void BindInvoiceDropdown()
+        {
+            var result = new BankDropProvider().GetInvoiceNoForDropdown(_TransactionDocDate, Session["SId"].ToString());
+
+            if (gvCheque.DataSource != null)
+            {
+                DropDownList ddlInvoiceNo = gvCheque.FooterRow.FindControl("ddlInvoiceNo") as DropDownList;
+                result.Insert(0, new InvoiceModel
+                {
+                    InvoiceId = 0,
+                    InvoiceNo = "<-Select->"
+                });
+                ddlInvoiceNo.DataSource = result;
+                ddlInvoiceNo.DataTextField = "InvoiceNo";
+                ddlInvoiceNo.DataValueField = "InvoiceId";
+                ddlInvoiceNo.SelectedIndex = 0;
+                ddlInvoiceNo.DataBind();
             }
         }
 
@@ -465,8 +503,18 @@ namespace IMS.Audit
                     if (item.CashCAD.ToString() == lblCAD.Text)
                     {
                         _ListCashDetail.Remove(item);
-                        gvCash.DataSource = _ListCashDetail;
-                        gvCash.DataBind();
+                        if (_ListCashDetail.Count > 0)
+                        {
+                            gvCash.DataSource = _ListCashDetail;
+                            gvCash.DataBind();
+                        }
+                        else
+                        {
+                            dtBlank = MakeNamesTableC();
+                            dtBlank.Rows.Add(1, "", "", "", 1);
+                            gvCash.DataSource = dtBlank;
+                            gvCash.DataBind();
+                        }
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Record deleted successfully');", true);
                         return;
                     }
@@ -478,29 +526,38 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
 
-            try
+
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
+                    sql = "update tbl_EODBankDrop set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=2 where  BankDropID=" + Convert.ToDecimal(Request.QueryString["vid"]);
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "ABD", Session["EID"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward nexl level.');", true);
+                    btnApproved.Enabled = false;
+                    btnForward.Enabled = false;
+                    btnForwardToManagement.Enabled = false;
+                    //btnReturn.Visible = false;
 
-                sql = "update tbl_EODBankDrop set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=2 where  BankDropID=" + _BankDropId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "ABD", Session["EID"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                }
+                catch (Exception ex)
+                {
+                    tran.Rollback();
+                    contran.Close();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                tran.Rollback();
-                contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
 
@@ -514,69 +571,50 @@ namespace IMS.Audit
             gvInternalPayment.DataSource = lstEmp;
             gvInternalPayment.DataBind();
         }
-        private void GetCurrentStatusOfTransaction(decimal BankDropsID)
+        private void GetCurrentStatusOfTransaction(decimal BankDropsID, bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2,App3,App4,App5 FROM tbl_EODBankDrop WHERE BankDropID=" + BankDropsID + " AND SiteId='" + Session["SId"].ToString() + "'";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + BankDropsID + ",'ABD'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt != null)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
                             btnForwardToManagement.Visible = true;
-                            btnForward.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            EndbleDisable();
-
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnForward.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            btnForwardToManagement.Visible = false;
-                            EndbleDisable();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
                             btnForward.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
                         }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnForward.Visible = false; btnForward.Visible = false; }
                     }
                     else
                     {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnForward.Visible = false;
+                        btnApproved.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        EndbleDisable();
                     }
-
+                }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    //EndbleDisable();
+                    //btnForward.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnForward.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnForward.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
                 }
             }
             catch (Exception ex)
@@ -590,26 +628,8 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  " + _BankDropId + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','BPO'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + Convert.ToDecimal(Request.QueryString["vid"]) + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ABD'";
+                bool val = Query.ShowResult.DMLanguage(sql);
 
             }
             catch (Exception ex)
@@ -623,7 +643,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='BPO' AND TransactionID=" + _BankDropId+ " ORDER BY Datetime DESC";
+                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='ABD' AND TransactionID=" + _BankDropId+ " ORDER BY Datetime DESC";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
                 if (dt.Rows.Count > 0)
                 {
@@ -743,6 +763,93 @@ namespace IMS.Audit
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please enter bank name of cheque...!');", true);
             }
         }
+        private void UpdateBankDroup()
+        {
+            BankDropModel bankDropModel = new BankDropModel();
+            BankDropDetailModel bankDropDetailModel = new BankDropDetailModel();
+            if (ViewState["ListChequeDetail"] != null)
+                _ListChequeDetail = ViewState["ListChequeDetail"] as List<BankDropDetailModel>;
+            if (ViewState["ListCashDetail"] != null)
+                _ListCashDetail = ViewState["ListCashDetail"] as List<BankDropDetailModel>;
+            List<CashPayoutDetailModel> lstCashPayoutDetailModels = new BankDropProvider().GetInterPaymentList(_EmployeeId, _TransactionDocDate);
+            if (ddlBank.SelectedIndex > 0)
+            {
+                sql = "";
+                sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Bankdrop' and [RequestedID]='1' and [SiteId]='" + Session["SId"].ToString() + "'";
+                DataReader = db.ExecuteReader(CommandType.Text, sql);
+                if (DataReader.Read())
+                {
+                    arr.Add(DataReader.GetValue(5).ToString().Trim());
+                    arr.Add(DataReader.GetValue(6).ToString().Trim());
+                    arr.Add(DataReader.GetValue(7).ToString().Trim());
+                    arr.Add(DataReader.GetValue(8).ToString().Trim());
+                    arr.Add(DataReader.GetValue(9).ToString().Trim());
+                    arr.Add(DataReader.GetValue(10).ToString().Trim());
+                    arr.Add(DataReader.GetValue(14).ToString().Trim());
+                    arr.Add(DataReader.GetValue(15).ToString().Trim());
+
+                }
+                else
+                {
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Approval authority details not filled. Contact Administrator.');", true);
+                    return;
+                }
+                DataReader.Close();
+
+                decimal cashPaidToEmp = 0M;
+                decimal ActualBankDropAmount = 0M;
+                //decimal.TryParse(txtCashPaidToEmp.Text.Trim(), out cashPaidToEmp);
+                bankDropModel.BankDropId = Convert.ToDecimal(Request.QueryString["vid"]);
+                bankDropModel.Bank = ddlBank.SelectedValue;
+                bankDropModel.SaleDocId = txtDocNo.Text.Trim();
+                bankDropModel.SaleDocDate = Convert.ToDateTime(txtDocDate.Text.Trim());
+                bankDropModel.Particular = txtParticular.Text.Trim();
+                bankDropModel.InitiateComment = txtInit.Text.Trim();
+                bankDropModel.App1 = arr[0].ToString();
+                bankDropModel.App1Comment = txtInit.Text.Trim();
+                bankDropModel.App2 = arr[1].ToString();
+                bankDropModel.App2Comment = txtInit.Text.Trim();
+                bankDropModel.App3 = arr[2].ToString();
+                bankDropModel.App3Comment = txtInit.Text.Trim();
+                bankDropModel.InitiateComment = txtInit.Text.Trim();
+                bankDropModel.Status = 0;
+                bankDropModel.CompId = Session["VId"].ToString();
+                bankDropModel.SiteId = Session["SId"].ToString();
+                if (lstCashPayoutDetailModels.Count > 0)
+                    bankDropModel.CashPaidToEmp = lstCashPayoutDetailModels.Sum(cc => cc.CashPaidAmount);
+                bankDropModel.InitiateComment = txtInit.Text.Trim();
+                bankDropModel.InitiateBy = Session["EId"].ToString();
+                bankDropModel.InitiateDate = DateTime.Now;
+                if (Session["mRoleID"].ToString() == "3")
+                    bankDropModel.IsApproved = true;
+                else
+                    bankDropModel.IsApproved = false;
+                //bankDropModel.CashPaidToEmpNm = ddlThirdPartyEmp.SelectedValue;
+                if (_ListChequeDetail != null && _ListChequeDetail.Count > 0)
+                    bankDropModel.ChequeDetailList.AddRange(_ListChequeDetail);
+                if (_ListCashDetail != null && _ListCashDetail.Count > 0)
+                    bankDropModel.CashDetailList.AddRange(_ListCashDetail);
+                if (_ListCashDetail != null)
+                    ActualBankDropAmount = _ListCashDetail.Sum(cc => cc.CashCAD + cc.CashUSD);
+                if (_ListChequeDetail != null)
+                {
+                    ActualBankDropAmount = ActualBankDropAmount + _ListChequeDetail.Sum(cc => cc.ChequeAmount);
+                }
+                bankDropModel.ActualBankDropAmount = ActualBankDropAmount;// _ListCashDetail.Sum(cc => cc.CashCAD + cc.CashUSD) + _ListChequeDetail.Sum(cc => cc.ChequeAmount);
+
+
+                var msgCode = new BankDropProvider().SaveUpdateBankdrop(bankDropModel);
+
+                _ListCashDetail = new List<BankDropDetailModel>();
+                _ListChequeDetail = new List<BankDropDetailModel>();
+                //ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Bank drops saved successfully.');", true);
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !');", true);
+            }
+            else
+            {
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please Select Bank Name...!');", true);
+            }
+        }
         private void UpdateBankDrou()
         {
             BankDropModel bankDropModel = new BankDropModel();
@@ -779,12 +886,12 @@ namespace IMS.Audit
                 bankDropModel.SaleDocId = txtDocNo.Text.Trim();
                 bankDropModel.SaleDocDate = Convert.ToDateTime(txtDocDate.Text.Trim());
                 bankDropModel.Particular = txtParticular.Text.Trim();
-                bankDropModel.App1 = arr[0].ToString();
-                bankDropModel.App1Comment = txtApp1.Text.Trim();
-                bankDropModel.App2 = arr[1].ToString();
-                bankDropModel.App2Comment = txtApp2.Text.Trim();
-                bankDropModel.App3 = arr[2].ToString();
-                bankDropModel.App3Comment = "";
+                //bankDropModel.App1 = arr[0].ToString();
+                //bankDropModel.App1Comment = txtApp1.Text.Trim();
+                //bankDropModel.App2 = arr[1].ToString();
+                //bankDropModel.App2Comment = txtApp2.Text.Trim();
+                //bankDropModel.App3 = arr[2].ToString();
+                //bankDropModel.App3Comment = "";
                 bankDropModel.InitiateComment = txtInit.Text.Trim();
                 bankDropModel.Status = 0;
                 bankDropModel.CompId = _CompanyId;
@@ -827,7 +934,7 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODBankDrop set IsReturn=0,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=4 where  BankDropID='" + _BankDropId + "'";
+                    sql = "update tbl_EODBankDrop set IsReturn=0,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=4 where  BankDropID='" + _BankDropId + "'";
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -835,8 +942,7 @@ namespace IMS.Audit
                 InsertConversation(1, "ABD", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Bankdrops is returned back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch
@@ -844,6 +950,12 @@ namespace IMS.Audit
                 tran.Rollback();
                 contran.Close();
             }
+        }
+        private void disable()
+        {
+            btnApproved.Visible = false;
+            btnForwardToManagement.Visible = false;
+            btnForward.Visible = false;
         }
     }
 }

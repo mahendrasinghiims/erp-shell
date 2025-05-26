@@ -79,7 +79,16 @@ namespace IMS.PhysInventory
         {
             string saleType = "Tobacco";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            string Merchandise = "PDI Merchandise Sales Report";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(Merchandise, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> finnal = result.Concat(result1).Concat(result2).ToList();
+
+            dlImg.DataSource = finnal;
             dlImg.DataBind();
         }
         private void gvbind()

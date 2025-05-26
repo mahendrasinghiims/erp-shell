@@ -312,15 +312,7 @@
                                         <div id="dvAppInit" runat="server">
                                             <asp:Label ID="lblInit" runat="server" Text="DEO"></asp:Label>
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Width="500px"></asp:TextBox>
-                                        </div>
-                                        <div id="dvApp1" runat="server">
-                                            <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
-                                            <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 500px"></asp:TextBox>
-                                        </div>
-                                        <div id="dvApp2" runat="server">
-                                            <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
-                                            <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 500px"></asp:TextBox>
-                                        </div>
+                                        </div>                                        
                                     </div>
 
                                     <div class="col-md-6">
@@ -345,6 +337,14 @@
                                         </div>
                                     </div>
                                 </div>
+                               <div class="col-md-12">
+                                    <div class="col-md-6">
+                                        <div class="input-group">
+                                            <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                            <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="clearfix">&nbsp;</div>
                                 <div class="box-footer">
                                     <div class="col-md-12">
@@ -352,9 +352,7 @@
                                             <asp:Button ID="btnReSubmit" runat="server" class="btn btn-primary"
                                                 Text="Re-Submit" OnClick="btnReSubmit_Click"></asp:Button>
                                             <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
-                                                Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
-                        <asp:Button ID="btnReturn" runat="server" class="btn btn-danger"
-                            Text="Return" OnClick="btnReturn_Click"></asp:Button>
+                                                Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;                        
                                             &nbsp;<asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger" OnClick="btnForwardToManagement_Click" Text="Forward To Management" />
                                         </div>
                                     </div>

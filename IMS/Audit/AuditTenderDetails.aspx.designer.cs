@@ -357,6 +357,15 @@ namespace IMS.Audit
         protected global::System.Web.UI.WebControls.TextBox txttotalTender;
 
         /// <summary>
+        /// ddlForwardTo control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlForwardTo;
+
+        /// <summary>
         /// dvApp control.
         /// </summary>
         /// <remarks>
@@ -409,15 +418,6 @@ namespace IMS.Audit
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnApproved;
-
-        /// <summary>
-        /// btnReturn control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnReturn;
 
         /// <summary>
         /// btnForwardToManagement control.

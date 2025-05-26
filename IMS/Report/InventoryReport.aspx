@@ -510,6 +510,7 @@
             var tcategory = $("#ddlCategory").val();
             var tstock = $("#ddlStore").val();
             var tSite = $("#ddlSite").val();
+            if (tSite == '') { tSite = null;}
             var dataToSend = {
                 fromDate: fDate,
                 toDate: tDate,

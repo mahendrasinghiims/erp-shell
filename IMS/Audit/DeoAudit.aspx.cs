@@ -29,7 +29,7 @@ namespace IMS.Audit
                     {
                         Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                         sql = "";
-                        sql = "EXEC [dbo].[usp_GetAuditStatusForDEO]'"+ Session["SId"].ToString()+ "'";
+                        sql = "EXEC [dbo].[usp_GetAuditStatusForDEO_v1]'" + Session["SId"].ToString()+ "'";
                         DataSet ds = Query.ShowResult.FetchDataSet(sql);
                         BindSales(ds.Tables[0]);
                         BindTenderSales(ds.Tables[1]);

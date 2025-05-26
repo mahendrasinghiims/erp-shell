@@ -136,13 +136,15 @@ namespace IMS.EOD
                         }
                         btnSubmit.Visible = false;
                         db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
-                        PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        //PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' and PayrollStatusID=1 AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlThirdPartyEmp, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                         ddlThirdPartyEmp.Items.Insert(0, new ListItem("---Select---", "0"));
 
-                        PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' and PayrollStatusID=1 ORDER BY [EmpName]", "EmpName", "EmpId");
                         ddlToManagement.Items.Insert(0, new ListItem("---Select---", "0"));
 
-                        PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        //PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' and PayrollStatusID=1  AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlCashreceived, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                         ddlCashreceived.Items.Insert(1, new ListItem("ThirdPary", "Th0001"));
                         ddlCashreceived.Items.Insert(0, new ListItem("---Select---", "0"));
 
@@ -157,10 +159,11 @@ namespace IMS.EOD
                     {
                         btnSubmit.Visible = true;
                         db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
-                        PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "' ORDER BY [EmpName]", "EmpName", "EmpId");
+                        //PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' and PayrollStatusID=1 AND SiteId='" + Session["SId"].ToString() + "' ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlThirdPartyEmp, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                         ddlThirdPartyEmp.Items.Insert(0, new ListItem("---Select---", "0"));
 
-                        PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlToManagement, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]='4' and PayrollStatusID=1  ORDER BY [EmpName]", "EmpName", "EmpId");
                         ddlToManagement.Items.Insert(0, new ListItem("---Select---", "0"));
 
                         DataTable dt = ERPDAL.ShowResult.FetchDataTable("SELECT ID,PaymentType FROM tbl_PaymentType");
@@ -175,7 +178,8 @@ namespace IMS.EOD
                         ddlCashReceivedType.DataTextField = "PaymentType";
                         ddlCashReceivedType.DataBind();
 
-                        PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        //PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                        PayrollQuery.FillDDNon(ddlCashreceived, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                         ddlCashreceived.Items.Insert(0, new ListItem("---Select---", "0"));
                         ddlCashreceived.Items.Insert(1, new ListItem("ThirdPary", "Th0001"));
 

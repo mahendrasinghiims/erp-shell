@@ -19,24 +19,10 @@ namespace IMS
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
-            //string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-
-            //using (SqlConnection connection = new SqlConnection(connectionString))
-            //{
-            //    connection.Open();
-
-            //    string createDatabaseQuery = "CREATE DATABASE TestdbNew";
-
-            //    using (SqlCommand command = new SqlCommand(createDatabaseQuery, connection))
-            //    {
-            //        command.ExecuteNonQuery();
-            //    }
-
-            //    connection.Close();
-            //}
-            //Getdata("TestdbNew");
-            CreateStoreProcedure("TestdbNew");
+            if (!IsPostBack)
+            {
+                DataTable dt = Query.ShowResult.FetchDataTable("EXEC [dbo].[KillSleepingSessionsForSA]");
+            }
         }
         private void Getdata(string Database)
         {

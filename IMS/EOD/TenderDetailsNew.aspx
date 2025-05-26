@@ -47,7 +47,7 @@
             <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
             <li class="active">Consolidate Sale</li>
         </ol>
-        <div class="row" >
+        <div class="row">
             <div class="col-md-12">
                 <div class="box box-primary">
                     <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
@@ -92,10 +92,10 @@
                                         </div>
                                     </div>
                                     <div class="col-md-12">
-                                         <div class="input-group">
+                                        <div class="input-group">
                                             <span class="input-group-addon"><i>Tobacco Sales</i></span>
                                             <asp:TextBox ID="txtTobaccosale" runat="server" class="form-control ttl2"
-                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtTobaccosale_TextChanged"  oninput="validateDecimalWithNeg(this)"></asp:TextBox>
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtTobaccosale_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                         </div>
                                         <div class="input-group">
                                             <span class="input-group-addon"><i><b>Total Pos Dept Sales</b></i></span>
@@ -131,7 +131,7 @@
                                         </div>
                                         <div class="input-group">
                                             <span class="input-group-addon"><i>Total POS Dpt Sls+Taxes-Services-Lottery Winners</i></span>
-                                            <asp:TextBox ID="txtTotalPOS" runat="server" class="form-control ttl" Text="0" Style="text-align: right;"  ReadOnly="true"></asp:TextBox>
+                                            <asp:TextBox ID="txtTotalPOS" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" ReadOnly="true"></asp:TextBox>
                                         </div>
                                         <div class="input-group">
                                             <span class="input-group-addon"><i>Day Difference</i></span>
@@ -266,7 +266,7 @@
                                                         <asp:TextBox ID="txtShellWest" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtShellWest_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                                     </td>
                                                 </tr>
-                                                 <tr>
+                                                <tr>
                                                     <td>
                                                         <span>Total Settlement</span>
                                                     </td>
@@ -275,7 +275,7 @@
                                                     </td>
                                                 </tr>
                                             </table>
-                                            <table class="table" style="display:none;">
+                                            <table class="table" style="display: none;">
                                                 <tr>
                                                     <th style="width: 200px; background-color: #DEB886;">Difference
                                                     </th>
@@ -397,62 +397,64 @@
                                     <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
                                 </div>
                             </div>
-                            <div class="col-md-4"><br />
+                            <div class="col-md-4">
+                                <br />
                                 <asp:Button ID="btnSearch" runat="server" class="btn btn-primary" OnClick="btnSearch_Click" Text="Search"></asp:Button>
                             </div>
                         </div>
                         <div class="clearfix">&nbsp;</div>
-                        <div class="col-md-12" style="overflow: auto;">
-                            <asp:GridView ID="gdvTender" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped" OnRowCommand="gdvTender_RowCommand">
-                                <Columns>
-                                    <asp:TemplateField HeaderText="ID">
-                                        <ItemTemplate>
-                                            <asp:LinkButton ID="lbSelect" runat="server" CommandArgument='<%#Eval("TenderNewID")%>' CommandName="select" Text='<%#Eval("TenderNewID") %>'></asp:LinkButton>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="TransactionDate">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblTransactionDate" runat="server" Text='<%# Eval("SaleDocDate") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                                    <asp:BoundField HeaderText="Tobacco Sale" DataField="TobaccoSale" />
-                                    <asp:BoundField HeaderText="Total POS Dept" DataField="TotalPOSDept" />                                    
-                                    <asp:BoundField HeaderText="Total Store Sale Tax" DataField="TotalStoreSaleTax" />
-                                    <asp:BoundField HeaderText="CustomerInvoice" DataField="CustomerInvoice" />
-                                    <asp:BoundField HeaderText="Fuel Sale" DataField="FuelSale" />
-                                    <asp:BoundField HeaderText="TFuelSale" DataField="TFuelSale" />
-                                    <asp:BoundField HeaderText="CreditDebitCard" DataField="CreditDebitCard" />
-                                    <asp:BoundField HeaderText="Card Reimbursement" DataField="CardReimbursement" />
-                                    <asp:BoundField HeaderText="Fair Share" DataField="FairShare" />
-                                    <asp:BoundField HeaderText="Settlement Debit/Credit" DataField="SettlementDebitCredit" />
-                                    <asp:BoundField HeaderText="Tobacco Sale Weekly Inv" DataField="TobaccoSaleWeeklyInv" />
-                                    <asp:BoundField HeaderText="Push Pull" DataField="PushPull" />  
-                                    <asp:BoundField HeaderText="AMCash" DataField="AMCash" />
-                                    <asp:TemplateField HeaderText="Total Pos Sale">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblFuelSaleAmount" runat="server" Text='<%# Eval("TotalPosSale") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Taxes">
-                                        <ItemTemplate>
-                                            <asp:Label ID="lblFuelSaleQuantity" runat="server" Text='<%# Eval("Taxes") %>'></asp:Label>
-                                        </ItemTemplate>
-                                    </asp:TemplateField>
-                                    <asp:BoundField HeaderText="Services" DataField="Services" />                         
-                                    <asp:BoundField HeaderText="DayDifference" DataField="DayDifference" />                                
-                                    <asp:BoundField HeaderText="Other Credit" DataField="OtherCredit" />                                    
-                                    <asp:BoundField HeaderText="Other Debit" DataField="OtherDebit" />  
-                                    <asp:BoundField HeaderText="Lottery Winner" DataField="LotteryWinner" />
-                                    <asp:BoundField HeaderText="FInal Settlement" DataField="FInalSettlement" />
-                                    <asp:BoundField HeaderText="Sales Difference" DataField="SalesDifference" />
-                                    <asp:BoundField HeaderText="Fuel Sale Difference" DataField="FuelSaleDifference" />
-                                    <asp:BoundField HeaderText="Card Difference" DataField="CardDifference" />
-                                    <asp:BoundField HeaderText="Difference In Settlement" DataField="DifferenceInSettlement" />                           
-                                    
-                                </Columns>
-                            </asp:GridView>
-                        </div>
                     </div>
+                    <div class="col-md-12" style="overflow: auto;">
+                        <asp:GridView ID="gdvTender" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped" OnRowCommand="gdvTender_RowCommand">
+                            <Columns>
+                                <asp:TemplateField HeaderText="ID">
+                                    <ItemTemplate>
+                                        <asp:LinkButton ID="lbSelect" runat="server" CommandArgument='<%#Eval("TenderNewID")%>' CommandName="select" Text='<%#Eval("TenderNewID") %>'></asp:LinkButton>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="TransactionDate">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblTransactionDate" runat="server" Text='<%# Eval("SaleDocDate") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:BoundField HeaderText="Tobacco Sale" DataField="TobaccoSale" />
+                                <asp:BoundField HeaderText="Total POS Dept" DataField="TotalPOSDept" />
+                                <asp:BoundField HeaderText="Total Store Sale Tax" DataField="TotalStoreSaleTax" />
+                                <asp:BoundField HeaderText="CustomerInvoice" DataField="CustomerInvoice" />
+                                <asp:BoundField HeaderText="Fuel Sale" DataField="FuelSale" />
+                                <asp:BoundField HeaderText="TFuelSale" DataField="TFuelSale" />
+                                <asp:BoundField HeaderText="CreditDebitCard" DataField="CreditDebitCard" />
+                                <asp:BoundField HeaderText="Card Reimbursement" DataField="CardReimbursement" />
+                                <asp:BoundField HeaderText="Fair Share" DataField="FairShare" />
+                                <asp:BoundField HeaderText="Settlement Debit/Credit" DataField="SettlementDebitCredit" />
+                                <asp:BoundField HeaderText="Tobacco Sale Weekly Inv" DataField="TobaccoSaleWeeklyInv" />
+                                <asp:BoundField HeaderText="Push Pull" DataField="PushPull" />
+                                <asp:BoundField HeaderText="AMCash" DataField="AMCash" />
+                                <asp:TemplateField HeaderText="Total Pos Sale">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblFuelSaleAmount" runat="server" Text='<%# Eval("TotalPosSale") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Taxes">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblFuelSaleQuantity" runat="server" Text='<%# Eval("Taxes") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:BoundField HeaderText="Services" DataField="Services" />
+                                <asp:BoundField HeaderText="DayDifference" DataField="DayDifference" />
+                                <asp:BoundField HeaderText="Other Credit" DataField="OtherCredit" />
+                                <asp:BoundField HeaderText="Other Debit" DataField="OtherDebit" />
+                                <asp:BoundField HeaderText="Lottery Winner" DataField="LotteryWinner" />
+                                <asp:BoundField HeaderText="FInal Settlement" DataField="FInalSettlement" />
+                                <asp:BoundField HeaderText="Sales Difference" DataField="SalesDifference" />
+                                <asp:BoundField HeaderText="Fuel Sale Difference" DataField="FuelSaleDifference" />
+                                <asp:BoundField HeaderText="Card Difference" DataField="CardDifference" />
+                                <asp:BoundField HeaderText="Difference In Settlement" DataField="DifferenceInSettlement" />
+
+                            </Columns>
+                        </asp:GridView>
+                    </div>
+
                 </div>
             </div>
         </div>

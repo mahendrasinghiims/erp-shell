@@ -81,7 +81,16 @@ namespace IMS.PhysInventory
         {
             string saleType = "Milk";
             List<EODFileModel> result = new SalesDocProvider().GetEodPurchaseFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text),saleType, Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            string Merchandise = "PDI Merchandise Sales Report";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(Merchandise, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> finnal = result.Concat(result1).Concat(result2).ToList();
+
+            dlImg.DataSource = finnal;
             dlImg.DataBind();
         }
         private void gvbind()
@@ -107,7 +116,8 @@ namespace IMS.PhysInventory
                 {
                     TextBox txtFVolume = (TextBox)gvFuel.FooterRow.FindControl("lblFVolume");
                     TextBox txtFValueSold = (TextBox)gvFuel.FooterRow.FindControl("lblFValueSold");
-                    TextBox txtTReturnQty = (TextBox)gvFuel.FooterRow.FindControl("lblTReturnQty");
+                    TextBox txtTReturnQty = (TextBox)gvFuel.FooterRow.FindControl("lblTReturnQty");                   
+                    
                     if (dtCon.Rows[0][0].ToString() != "0")
                     {
                         if (Session["mRoleID"].ToString() != "8")
@@ -115,6 +125,7 @@ namespace IMS.PhysInventory
                             foreach (GridViewRow rw in gvFuel.Rows)
                             {
                                 ((TextBox)rw.FindControl("txtVolume")).Enabled = false;
+                                ((TextBox)rw.FindControl("txtReturnQuantity")).Enabled = false;
                                 //((TextBox)rw.FindControl("txtReturnQuantity")).Enabled = false;
 
                             }
@@ -260,17 +271,25 @@ namespace IMS.PhysInventory
                     decimal.TryParse(lblBalanceQuantity.Text, out balanceQty);
                     decimal.TryParse(txtReturnQuantity.Text, out ReturnQuantity);
                     diffenceQty = soldQty - balanceQty;
-                    if (soldQty > 0)
+                    //if (soldQty > 0)
+                    //{
+                    //    physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
+                    //    {
+                    //        Pk_ItemId = pk_ItemId,
+                    //        Quantity = soldQty,
+                    //        DifferenceQuantity = diffenceQty,
+                    //        ReturnQuantity= ReturnQuantity,
+                    //        ExpiredQuantity=ExpiredQuantity,
+                    //    });
+                    //}
+                    physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
                     {
-                        physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
-                        {
-                            Pk_ItemId = pk_ItemId,
-                            Quantity = soldQty,
-                            DifferenceQuantity = diffenceQty,
-                            ReturnQuantity= ReturnQuantity,
-                            ExpiredQuantity=ExpiredQuantity,
-                        });
-                    }
+                        Pk_ItemId = pk_ItemId,
+                        Quantity = soldQty,
+                        DifferenceQuantity = diffenceQty,
+                        ReturnQuantity = ReturnQuantity,
+                        ExpiredQuantity = ExpiredQuantity,
+                    });
                 }
 
                 /**************************** Saving To New Physical Inventory Table ****************************************/
@@ -329,6 +348,24 @@ namespace IMS.PhysInventory
             int subSubCategoryId = 0;
             int.TryParse(ddlSubSubCat.SelectedValue, out subSubCategoryId);
             BindMilkGrid(dt, _CategoryId, 0, subSubCategoryId);
+        }
+        protected void gvFuel_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "Invoice")
+            {
+                int index = Convert.ToInt32(e.CommandArgument);
+                GridViewRow row = gvFuel.Rows[index];
+                Label lblPurchasedQuantity = (Label)row.Cells[2].FindControl("lblPurchasedQuantity");
+                string date = txtDate.Text;
+                //Response.Redirect("../EOD/Invoice.aspx?date="+ date+"targe=_blank");
+                if (Convert.ToDecimal(lblPurchasedQuantity.Text) > 0)
+                {
+                    Session["EODDt"] = date;
+                    string url = $"../EOD/Invoice.aspx?d={Server.UrlEncode(date)}";
+                    string script = $"window.open('{url}', '_blank');";
+                    ClientScript.RegisterStartupScript(this.GetType(), "OpenNewTab", script, true);
+                }
+            }
         }
     }
 }

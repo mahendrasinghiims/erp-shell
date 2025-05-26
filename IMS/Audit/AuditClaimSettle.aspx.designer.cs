@@ -258,40 +258,13 @@ namespace IMS.Audit
         protected global::System.Web.UI.WebControls.TextBox txtInit;
 
         /// <summary>
-        /// lblApp1 control.
+        /// ddlForwardTo control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblApp1;
-
-        /// <summary>
-        /// txtApp1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtApp1;
-
-        /// <summary>
-        /// lblApp2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblApp2;
-
-        /// <summary>
-        /// txtApp2 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtApp2;
+        protected global::System.Web.UI.WebControls.DropDownList ddlForwardTo;
 
         /// <summary>
         /// gvConversation control.
@@ -319,15 +292,6 @@ namespace IMS.Audit
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnApproved;
-
-        /// <summary>
-        /// btnReturn control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Button btnReturn;
 
         /// <summary>
         /// btnForwardToManagement control.

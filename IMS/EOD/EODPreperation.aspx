@@ -94,6 +94,7 @@
                                                     <asp:ListItem Text="price Override Report" Value="price Override Report"></asp:ListItem>
                                                     <asp:ListItem Text="Pay In Pay Out" Value="Pay In Pay Out"></asp:ListItem>
                                                     <asp:ListItem Text="CarWash" Value="CarWash"></asp:ListItem>
+                                                    <asp:ListItem Text="SummaryReport" Value="SummaryReport"></asp:ListItem>
                                                 </asp:DropDownList>
                                             </FooterTemplate>
                                         </asp:TemplateField>

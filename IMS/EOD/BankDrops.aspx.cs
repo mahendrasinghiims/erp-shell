@@ -26,7 +26,7 @@ namespace IMS.EOD
         DateTime initiateDate = DateTime.Now;
         static List<BankDropDetailModel> _ListChequeDetail = new List<BankDropDetailModel>();
         static List<BankDropDetailModel> _ListCashDetail = new List<BankDropDetailModel>();
-       //decimal _BankDropId = 0M;
+        //decimal _BankDropId = 0M;
         string _CompanyId, _SiteId, _EmployeeId = string.Empty;
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -74,6 +74,8 @@ namespace IMS.EOD
                         ViewState["BankDropId"] = Convert.ToDecimal(Request.QueryString["vid"]);
                         PopulateRecordForStatus();
                         BindEODfile();
+                        if (Request.QueryString["SId"] != null)
+                            txtTotAvailDepositeBank.Text = new BankDropProvider().GetBankDropAmountFromCashPayout(Convert.ToDateTime(txtDocDate.Text), Session["SId"].ToString()).ToString();
                     }
                     DisableEnable();
                 }
@@ -163,7 +165,7 @@ namespace IMS.EOD
             if (Convert.ToInt32(ViewState["BankDropId"]) > 0M)
             {
                 string siteCode = "";
-                if(Request.QueryString["vid"]!=null)
+                if (Request.QueryString["vid"] != null)
                 {
                     siteCode = Request.QueryString["SId"];
                 }
@@ -219,7 +221,7 @@ namespace IMS.EOD
                     btnSubmit.Text = "Update";
                 }
             }
-        }        
+        }
         public void BindInvoiceDropdown()
         {
             var result = new BankDropProvider().GetInvoiceNoForDropdown(_TransactionDocDate, Session["SId"].ToString());
@@ -305,7 +307,7 @@ namespace IMS.EOD
         }
         protected void btnCashAdd_Click(object sender, EventArgs e)
         {
-            
+
             TextBox txtCAD = (TextBox)gvCash.FooterRow.FindControl("txtCAD");
             TextBox txtUSD = (TextBox)gvCash.FooterRow.FindControl("txtUSD");
             TextBox txtCashAmt = (TextBox)gvCash.FooterRow.FindControl("txtCashAmt");
@@ -656,8 +658,19 @@ namespace IMS.EOD
                     if (item.ChequeNo == lblChequeNo.Text)
                     {
                         _ListChequeDetail.Remove(item);
-                        gvCheque.DataSource = _ListChequeDetail;
-                        gvCheque.DataBind();
+                        if (_ListChequeDetail.Count > 0)
+                        {
+                            gvCheque.DataSource = _ListChequeDetail;
+                            gvCheque.DataBind();
+                        }
+                        else
+                        {
+                            dtBlank = MakeNamesTable();
+                            dtBlank.Rows.Add(1, "", "", "");
+                            gvCheque.DataSource = dtBlank;
+                            gvCheque.DataBind();
+                            BindInvoiceDropdown();
+                        }
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Record deleted successfully');", true);
                         return;
                     }
@@ -681,8 +694,18 @@ namespace IMS.EOD
                     if (item.CashCAD.ToString() == lblCAD.Text)
                     {
                         _ListCashDetail.Remove(item);
-                        gvCash.DataSource = _ListCashDetail;
-                        gvCash.DataBind();
+                        if (_ListCashDetail.Count > 0)
+                        {
+                            gvCash.DataSource = _ListCashDetail;
+                            gvCash.DataBind();
+                        }
+                        else
+                        {
+                            dtBlank = MakeNamesTableC();
+                            dtBlank.Rows.Add(1, "", "", "", 1);
+                            gvCash.DataSource = dtBlank;
+                            gvCash.DataBind();
+                        }
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Record deleted successfully');", true);
                         return;
                     }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Web;
@@ -18,6 +19,9 @@ namespace IMS.Report
         {
             if (!IsPostBack)
             {
+                Query.FillDDNon(ddlCompany, "SELECT PayrollCompanyId,PayrollCompanyName  FROM tbl_PayrollCompany", "PayrollCompanyName", "PayrollCompanyId");
+                ddlCompany.Items.Insert(0, new ListItem("---Select---", "0"));
+
                 Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
                 ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
                 if (Session["SId"] != null)
@@ -31,18 +35,24 @@ namespace IMS.Report
                     Query.FillDDNon(ddlVendor, "SELECT [VendorId],[VendorName] FROM [tbl_Vendor] ORDER BY [VendorName]", "VendorName", "VendorId");
                     ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 }
-                if(Request.QueryString["EODDt"]!=null)
+                if (Session["mRoleID"] != null && Session["mRoleID"].ToString() == "2")
                 {
-                    txtDate.Text = Request.QueryString["EODDt"];
-                    txtToDate.Text = Request.QueryString["EODDt"];
-                    btnView_Click(null,null);
+                    company.Visible = false;
+                    bindSite(Session["SId"].ToString());
+                }
+                else
+                {
+                    company.Visible = true;
                 }
             }
         }
-
+        public override void VerifyRenderingInServerForm(Control control)
+        {
+            // Required for rendering controls
+        }
         protected void btnView_Click(object sender, EventArgs e)
         {
-            if (ddlSite.SelectedIndex > 0 && txtDate.Text.Trim() != "" && txtToDate.Text.Trim() != "")
+            if (ddlSite.SelectedValue != null && txtDate.Text.Trim() != "" && txtToDate.Text.Trim() != "")
             {
                 lblSite.Text = ddlSite.SelectedItem.Text + "(" + txtDate.Text + " to " + txtToDate.Text + ")";
                 DataTable dt = new DataTable();
@@ -55,11 +65,11 @@ namespace IMS.Report
                     StringBuilder strBuilder = new StringBuilder();
                     if (ddlVendor.SelectedIndex > 0)
                     {
-                        strBuilder.Append("SELECT ROW_NUMBER() OVER(ORDER BY InvoiceID ASC) AS Row,[InvoiceNo],FORMAT([InvoiceDate], 'dd-MMM-yyyy') AS [InvoiceDate],convert(varchar(15),[ReceiptDate],106) AS [ReceiptDate],[ReceiptNo],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceAmount],[InvoiceGSTAmount],[InvoiceTotalAmount],[InvoiceID] FROM [tbl_Invoice] WHERE [InvoiceDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND [VendorID]='" + ddlVendor.SelectedValue + "' AND SiteId='" + ddlSite.SelectedValue + "' ORDER BY [InvoiceDate],[InvoiceNo]");
+                        strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],convert(varchar(15),[ReceiptDate], 106) AS[ReceiptDate],[ReceiptNo],[dbo].[udf_VendorById](t1.[VendorID]) AS[VendorID],[InvoiceAmount],[InvoiceGSTAmount],[InvoiceTotalAmount],[InvoiceID],t2.MOPID,t3.ModeOfPaymentName, t1.InvoiceFileName, e.SaleLink FROM[tbl_Invoice] t1 Join tbl_Vendor t2 on t2.VendorID = t1.VendorID JOIN ModeOfPayment t3 on t3.ModeOfPaymentID = t2.MOPID INNER JOIN tbl_EODFile e on e.PhysicalName=t1.InvoiceFileName and e.siteid=t1.siteid and e.InitDate=t1.InvoiceDate WHERE SaleType='Purchase/Invoice' AND [InvoiceDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND t1.[VendorID]='" + ddlVendor.SelectedValue + "' AND t1.SiteId='" + ddlSite.SelectedValue + "' ORDER BY [InvoiceDate],[InvoiceNo]");
                     }
                     else
                     {
-                        strBuilder.Append("SELECT ROW_NUMBER() OVER(ORDER BY InvoiceID ASC) AS Row,[InvoiceNo],FORMAT([InvoiceDate], 'dd-MMM-yyyy') AS [InvoiceDate],convert(varchar(15),[ReceiptDate],106) AS [ReceiptDate],[ReceiptNo],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceAmount],[InvoiceGSTAmount],[InvoiceTotalAmount],[InvoiceID] FROM [tbl_Invoice] WHERE [InvoiceDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND SiteId='" + ddlSite.SelectedValue + "' ORDER BY [InvoiceDate],[InvoiceNo]");
+                        strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],convert(varchar(15),[ReceiptDate], 106) AS[ReceiptDate],[ReceiptNo],[dbo].[udf_VendorById](t1.[VendorID]) AS[VendorID],[InvoiceAmount],[InvoiceGSTAmount],[InvoiceTotalAmount],[InvoiceID],t2.MOPID,t3.ModeOfPaymentName, t1.InvoiceFileName, e.SaleLink FROM[tbl_Invoice] t1 Join tbl_Vendor t2 on t2.VendorID = t1.VendorID JOIN ModeOfPayment t3 on t3.ModeOfPaymentID = t2.MOPID INNER JOIN tbl_EODFile e on e.PhysicalName=t1.InvoiceFileName and e.siteid=t1.siteid and e.InitDate=t1.InvoiceDate WHERE SaleType='Purchase/Invoice' AND [InvoiceDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND t1.SiteId='" + ddlSite.SelectedValue + "' ORDER BY [InvoiceDate],[InvoiceNo]");
                     }
                     //strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID] FROM [tbl_EODBankDrop] WHERE [SaleDocDate] BETWEEN '" + _employeeId[1].ToString() + "' AND '" + _employeeId[2].ToString() + "'");
                     string sqlQuery = strBuilder.ToString();
@@ -106,28 +116,37 @@ namespace IMS.Report
             }
         }
 
-        protected void GridView1_RowCommand(object sender, GridViewCommandEventArgs e)
+        protected void ddlCompany_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (e.CommandName == "date")
+            var selectedVal = ddlCompany.SelectedValue;
+            Query.FillDDNon(ddlSite, "EXEC usp_GetSiteByCompanyID '" + selectedVal + "'", "SiteName", "SiteCode");
+
+        }
+        private void bindSite(string selectedVal)
+        {
+            Query.FillDDNon(ddlSite, "EXEC usp_GetSiteBySiteID '" + selectedVal + "'", "SiteName", "SiteCode");
+        }
+        protected void btnExportToExcel_Click(object sender, EventArgs e)
+        {
+            Response.Clear();
+            Response.Buffer = true;
+            Response.AddHeader("content-disposition", "attachment;filename=GridViewExport.xls");
+            Response.Charset = "";
+            Response.ContentType = "application/vnd.ms-excel";
+            using (StringWriter sw = new StringWriter())
             {
-                int index = Convert.ToInt32(e.CommandArgument);
+                using (HtmlTextWriter hw = new HtmlTextWriter(sw))
+                {
+                    // Remove controls like buttons, links, etc.
+                    GridView1.AllowPaging = false;
+                    // Rebind data if needed (optional, for cases with paging)
+                    // BindGridData();
 
-                // Retrieve the control within the cell to get the text value
-                LinkButton linkButton = GridView1.Rows[index-1].Cells[2].FindControl("lblgvInDate") as LinkButton;
-                string date = linkButton.Text;
-
-                // Similarly, if the VendorId is also a LinkButton, you need to retrieve its value
-                int vid = Convert.ToInt32(GridView1.Rows[index-1].Cells[9].Text);
-                //int vid = Convert.ToInt32(vendorLinkButton.Text); // Assuming the VendorId is represented as text in the LinkButton
-
-                // Redirect with the retrieved values
-                //Response.Redirect("../eod/invoice.aspx?EODDt=" + date + "&SId=" + ddlSite.SelectedValue + "&vid=" + vid+" target=_blank");
-
-                string redirectUrl = "../eod/invoice.aspx?EODDt=" + date + "&SId=" + ddlSite.SelectedValue + "&vid=" + vid;
-                string script = "window.open('" + redirectUrl + "', '_blank');";
-                ClientScript.RegisterStartupScript(this.GetType(), "openInvoiceInNewTab", script, true);
-
-                //Response.Redirect("../eod/invoice.aspx?EODDt=" + date + "&SId=" + ddlSite.SelectedValue + "&vid=" + vid + "&target=_blank");
+                    GridView1.RenderControl(hw);
+                    Response.Output.Write(sw.ToString());
+                    Response.Flush();
+                    Response.End();
+                }
             }
         }
     }

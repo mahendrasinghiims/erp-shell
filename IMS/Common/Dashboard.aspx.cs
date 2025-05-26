@@ -30,7 +30,7 @@ namespace IMS.Common
             //
             if (!IsPostBack)
             {
-                Session["EODDt"] = null;
+
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["EId"] != null)
                 {
@@ -168,6 +168,10 @@ namespace IMS.Common
                     //appPending();
                     if (Session["mRoleID"].ToString().Trim() == "2")
                     {
+                        if (Session["EODDt"] != null)
+                        {
+                            txtdate.Text = Session["EODDt"].ToString();
+                        }
                         if (!string.IsNullOrWhiteSpace(txtdate.Text))
                             _sessionEntryDate = Convert.ToDateTime(txtdate.Text);
 
@@ -192,16 +196,21 @@ namespace IMS.Common
                     }
                     if (Session["mRoleID"].ToString().Trim() == "1")
                     {
+                        if (Session["DEODt"] != null)
+                        {
+                            txtDEOEntryDate.Text = Session["DEODt"].ToString();
+                        }
                         auditorPanel.Visible = true;
                         BindInvoices();
-                        if (Session["DEODt"] != null) { txtDEOEntryDate.Text = Session["DEODt"].ToString(); }
                         BindPendingInvoices();
                     }
+
                 }
                 else
                 {
                     Response.Redirect("../default.aspx");
                 }
+
             }
         }
 
@@ -1093,7 +1102,7 @@ namespace IMS.Common
                     DataTable dtssvr = Query.ShowResult.FetchDataTable("SELECT SaleDate FROM tbl_ConsolidateFile WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND SaleDate='" + txtDEOEntryDate.Text.Trim() + "'");
                     if (dtssvr.Rows.Count > 0)
                     {
-                        if (Session["mRoleID"].ToString().Trim() == "1"|| Session["stype"].ToString().Trim() == "1")
+                        if (Session["mRoleID"].ToString().Trim() == "1" || Session["stype"].ToString().Trim() == "1")
                         {
                             DataTable dtDEOEnty = Query.ShowResult.FetchDataTable("SELECT [EntryDate] FROM [Tbl_DEOEntryDate] WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND [InitBy]='" + Session["EId"].ToString() + "'");
                             if (dtDEOEnty != null)
@@ -1134,6 +1143,7 @@ namespace IMS.Common
                     {
                         txtDEOEntryDate.Focus();
                         txtDEOEntryDate.BorderColor = System.Drawing.Color.Red;
+                        txtDEOEntryDate.Text = "";
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('please select another date, selected date not consolidate by ssvr!...!');", true); return;
                     }
                 }

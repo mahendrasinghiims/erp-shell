@@ -26,14 +26,18 @@ namespace IMS.EOD
             db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             if (!IsPostBack)
             {
-                Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
-                ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
-                ddlSite.SelectedValue = Session["SId"].ToString();
-                //ddlType.Items.Clear();
-                //ddlType.Items.Insert(0, new ListItem("---Select---", "0"));
-                //ddlType.Items.Insert(1, new ListItem("Bank Drop/Invoice", "1"));
-                //ddlType.Items.Insert(2, new ListItem("Credit Card", "2"));
-                BindGridview();
+                if (Session["SId"] != null)
+                {
+                    Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                    ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
+                    ddlSite.SelectedValue = Session["SId"].ToString();
+                    //ddlType.Items.Clear();
+                    //ddlType.Items.Insert(0, new ListItem("---Select---", "0"));
+                    //ddlType.Items.Insert(1, new ListItem("Bank Drop/Invoice", "1"));
+                    //ddlType.Items.Insert(2, new ListItem("Credit Card", "2"));
+                    BindGridview();
+                }
+                else { Response.Redirect("../Deafult.aspx"); }
             }
         }
         protected void btnView_Click(object sender, EventArgs e)
@@ -69,7 +73,7 @@ namespace IMS.EOD
                 GridView1.DataSource = GridView1.EmptyDataText;
                 GridView1.DataBind();
             }
-            ConsoTable2 = Query.ShowResult.FetchDataTable("SELECT [SNo],REPLACE(CONVERT(varchar(20),[TransactionDate], 106),' ','-') AS [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[BankDropId],[TotalAmt],[Bank],[InvoiceId],[InvoiceReturnId],[CreditCardSNo],[FrBank],[ToBank],[SattlementNo],[DirConcile] FROM [BankTranSave] WHERE [TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND [BStatus]='" + "1" + "' ORDER BY [TransactionDate]");// AND [TransactionType]='" + "BDropInv" + "'
+            ConsoTable2 = Query.ShowResult.FetchDataTable("SELECT [SNo],REPLACE(CONVERT(varchar(20),[TransactionDate], 106),' ','-') AS [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[BankDropId],[TotalAmt],[Bank],[InvoiceId],[InvoiceReturnId],[CreditCardSNo],[FrBank],[ToBank],[SattlementNo],[DirConcile],SiteId FROM [BankTranSave] WHERE [TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND [BStatus]='" + "1" + "' ORDER BY [TransactionDate]");// AND [TransactionType]='" + "BDropInv" + "'
             if (ConsoTable2 != null)
             {
                 gvRecon2.DataSource = ConsoTable2;
@@ -939,6 +943,22 @@ namespace IMS.EOD
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindGridview();
+        }
+
+        protected void tblUpdate_Click(object sender, EventArgs e)
+        {            
+            foreach (GridViewRow rw in gvRecon2.Rows)
+            {
+                Label hfSNo = (Label)rw.FindControl("hfSNoRe");
+                TextBox txtDesc = (TextBox)rw.FindControl("txtDesc");
+                if (hfSNo.Text != "")
+                {
+                    Query.ShowResult.DMLanguage("UPDATE [BankTranSave] SET [Description]='"+ txtDesc.Text + "' WHERE [sno] IN('" + hfSNo.Text + "')");
+                }                
+            }
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Records Updated Successfully.');", true);
+            return;
+            BindGridview();           
         }
 
         [System.Web.Services.WebMethod]

@@ -78,6 +78,7 @@ namespace IMSDataProvider
                                                                                               CreatedDate = cc.CreatedDate,
                                                                                               CreatedBy = 1,
                                                                                               App1Comment = cc.App1Comment,
+                                                                                              IsApproved = Convert.ToBoolean(cc.IsApproved),
                                                                                               SaleVoucherDetailModelList = cc.SaleDocDetails
                                                                                               .Select(dd => new SubCategorySaleDocDetailModel
                                                                                               {
@@ -173,7 +174,7 @@ namespace IMSDataProvider
                         var itemPhysicalInvetoryInfo = (from c in db.Tbl_FrontOfficePhysicalInventory
                                                         join e in db.Tbl_FrontOfficePhysicalInventoryDetail
                                          on c.FrontOfficePhysicalInventoryID equals e.FrontOfficePhysicalInventoryID
-                                                        where (c.SiteId == SiteCode && e.ItemSubCategoryID == itemSubCategory.SubCategoryId 
+                                                        where (c.SiteId == SiteCode && e.ItemSubCategoryID == itemSubCategory.SubCategoryId
                                                         && EntityFunctions.TruncateTime(e.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime))
                                                         select new
                                                         {
@@ -200,11 +201,6 @@ namespace IMSDataProvider
                                                              ReturnQuantity = e.ReturnQuantity
                                                          }).ToList();
 
-                        //var itemPhysicalInvetoryInfo = db.Tbl_FrontOfficePhysicalInventoryDetail.Where(ii => ii.ItemSubCategoryID == itemSubCategory.SubCategoryId &&
-                        //    EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
-                        //var itemPhysicalInvetoryInfo1 = db.Tbl_FrontOfficePhysicalInventoryDetail.Where(ii => ii.ItemSubCategoryID == itemSubCategory.SubCategoryId &&
-                        //    EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) <= EntityFunctions.TruncateTime(dateTime1)).ToList();
-                        //itemModel1.ItemQuantityForDayBefore = itemPhysicalInvetoryInfo.Sum(ii => ii.Quantity) + itemModel1.TransferredQuantity; for new logic
                         itemModel1.ItemQuantityForDayBefore = itemPhysicalInvetoryInfo.Sum(ii => ii.Quantity);
                         itemModel1.Difference1 = itemPhysicalInvetoryInfo.Sum(ii => ii.DifferenceQuantity);
                         itemModel1.Difference2 = itemPhysicalInvetoryInfo1.Sum(ii => ii.DifferenceQuantity);
@@ -250,9 +246,13 @@ namespace IMSDataProvider
                     SaleDocDetail tbl_PhysicalInventoryDetail = new SaleDocDetail();
                     DEOSaleDocVoucher tbl_physicalInventoryNew = new DEOSaleDocVoucher();
                     tbl_physicalInventoryNew = db.DEOSaleDocVouchers.Where(cc => cc.SiteId == physicalInventoryModel.SiteId && cc.SaleDocDate == physicalInventoryModel.SaleDocDate && cc.ItemCategoryID == itemCategoryId).FirstOrDefault();
-                    if (tbl_physicalInventoryNew != null)
+                    if (tbl_physicalInventoryNew != null && physicalInventoryModel.SaleDocId == null)
                     {
                         physicalInventoryModel.SaleDocId = tbl_physicalInventoryNew.SaleDocID;
+                    }
+                    if (!string.IsNullOrEmpty(physicalInventoryModel.SaleDocId.ToString()))
+                    {
+                        physicalInventoryModel.SaleDocId = physicalInventoryModel.SaleDocId;
                     }
                     tbl_physicalInventory.Status = physicalInventoryModel.Status;
                     if (physicalInventoryModel.SaleDocId > 0)

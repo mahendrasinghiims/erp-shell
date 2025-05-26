@@ -86,9 +86,9 @@
                     <div class="box box-primary">
                         <div class="box-header with-border">
                             <h3 class="box-title">Other Sales</h3>
-                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow:auto;">
+                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
-                                    <ItemTemplate>
+                                    <itemtemplate>
                                         <table class="table">
                                             <tr>
                                                 <td colspan="2">
@@ -98,7 +98,7 @@
                                                 </td>
                                             </tr>
                                         </table>
-                                    </ItemTemplate>
+                                    </itemtemplate>
                                 </asp:DataList>
                             </asp:Panel>
                         </div>
@@ -116,7 +116,8 @@
                                     <div class="input-group date">
                                         <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                         <asp:TextBox ID="txtDate" runat="server" class="form-control pull-right"
-                                            ClientIDMode="Static" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
+                                            ClientIDMode="Static" OnTextChanged="txtDate_TextChanged">
+                                        </asp:TextBox>
 
                                         <asp:HiddenField ID="pk_SalesDocId" runat="server"></asp:HiddenField>
                                     </div>
@@ -127,71 +128,71 @@
                                 </div>
                             </div>
                             <asp:GridView ID="gvOthers" runat="server" AutoGenerateColumns="false" class="table table-bordered" ShowFooter="true">
-                                <Columns>
+                                <columns>
                                     <asp:TemplateField HeaderText="SNo">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:Label ID="lblSNo" runat="server" Text='<%#Container.DataItemIndex+1 %>'></asp:Label>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Item">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:HiddenField ID="hdfItemId" runat="server" Value='<%# Eval("Pk_ItemId") %>'></asp:HiddenField>
                                             <asp:Label ID="lblFuelGrade" runat="server" Text='<%# Eval("Item") %>'></asp:Label>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
+                                        </itemtemplate>
+                                        <footertemplate>
                                             <asp:Label ID="lblFT" runat="server" Text="Total"></asp:Label>
-                                        </FooterTemplate>
+                                        </footertemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Stock In hand">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:TextBox ID="txtStockInhand" CssClass="txtStockInhand" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("StockInHand") %>' ReadOnly="true"></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteStockInhand" runat="server" TargetControlID="txtStockInhand" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
+                                        </itemtemplate>
+                                        <footertemplate>
                                             <asp:TextBox ID="lblFStockInhand" runat="server" CssClass="txtFStockInhand" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
-                                        </FooterTemplate>
+                                        </footertemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Used Outside">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:TextBox ID="txtUsedOutside" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("UsedOutsideQuantity") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteOutside1" runat="server" TargetControlID="txtUsedOutside" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Sold Qty">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:TextBox ID="txtVolume" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtVolume" Text='<%# Eval("VoucherQuantity") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fte1" runat="server" TargetControlID="txtVolume" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
+                                        </itemtemplate>
+                                        <footertemplate>
                                             <asp:TextBox ID="lblFVolume" runat="server" CssClass="txtFVolume" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
-                                        </FooterTemplate>
+                                        </footertemplate>
                                     </asp:TemplateField>
 
                                     <asp:TemplateField HeaderText="Balance Stock" Visible="false">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:TextBox ID="txtBalanceStock" CssClass="txtBalanceStock" runat="server" Style="text-align: right; padding-right: 5px;" ReadOnly="true" Text='<%# Eval("BalanceQuantity") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteBalanceStock" runat="server" TargetControlID="txtBalanceStock" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
+                                        </itemtemplate>
+                                        <footertemplate>
                                             <asp:TextBox ID="lblFBalanceStock" runat="server" CssClass="txtFBalanceStock" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
-                                        </FooterTemplate>
+                                        </footertemplate>
                                     </asp:TemplateField>
 
                                     <asp:TemplateField HeaderText="Sold Amnt." Visible="false">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:TextBox ID="txtValueSold" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="lblValueSold" Text='<%# Eval("VoucherNetAmount") %>'></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fte2" runat="server" TargetControlID="txtValueSold" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
+                                        </itemtemplate>
+                                        <footertemplate>
                                             <asp:TextBox ID="lblFValueSold" runat="server" CssClass="lblFValueSold" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
-                                        </FooterTemplate>
+                                        </footertemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Avg. Price" Visible="false">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:Label ID="lblSellPrice" runat="server" Text='<%# Eval("VoucherUnitPrice") %>' CssClass="lblSellPrice"></asp:Label>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
-                                </Columns>
+                                </columns>
                             </asp:GridView>
                             <div class="col-md-12">
                                 <div class="col-md-6">
@@ -201,80 +202,90 @@
                                     </div>
                                     <div id="dvApp" runat="server">
                                         <div>
-                                            <asp:Label ID="lblInit" runat="server" Text="DEO"></asp:Label><br />
+                                            <asp:Label ID="lblInit" runat="server" Text="DEO"></asp:Label>
+                                            <br />
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
-                                        <div>
-                                            <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
+                                       <%-- <div>
+                                            <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label>
+                                            <br />
                                             <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
                                         <div>
                                             <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
                                             <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
-                                        </div>
+                                        </div>--%>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="box-body table-responsive no-padding">
                                         <asp:GridView ID="gvUpload" runat="server" AutoGenerateColumns="false" class="table table-hover">
-                                            <Columns>
+                                            <columns>
                                                 <asp:TemplateField HeaderText="SNo.">
-                                                    <ItemTemplate>
+                                                    <itemtemplate>
                                                         <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                    </ItemTemplate>
+                                                    </itemtemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="File Name">
-                                                    <ItemTemplate>
+                                                    <itemtemplate>
                                                         <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
-                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
+                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label>
+                                                        </a>
                                                         <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
-                                                    </ItemTemplate>
+                                                    </itemtemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField>
-                                                    <ItemTemplate>
+                                                    <itemtemplate>
                                                         <asp:LinkButton ID="lnkRemove" runat="server"
                                                             OnClientClick="return confirm('Do you want to delete?')"
-                                                            Text="Delete" OnClick="DeleteCustomer" CommandName='<%# Eval("SaleLink")%>'></asp:LinkButton>
-                                                    </ItemTemplate>
+                                                            Text="Delete" OnClick="DeleteCustomer" CommandName='<%# Eval("SaleLink")%>'>
+                                                        </asp:LinkButton>
+                                                    </itemtemplate>
                                                 </asp:TemplateField>
-                                            </Columns>
+                                            </columns>
                                         </asp:GridView>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="box-header with-border" style="color: #00C0EF">
-                                <h3 class="box-title">Conversation On Other Sales</h3>
+                        <div class="col-md-12">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                    <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                </div>
                             </div>
-                            <div style="height: 150px; width: 100%; overflow: scroll;">
-                                <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"
-                                    class="table table-bordered" ShowHeader="true">
-                                    <Columns>
-                                        <asp:TemplateField HeaderText="SNo">
-                                            <ItemTemplate>
-                                                <asp:Label ID="lblIconsno" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-                                        <asp:BoundField HeaderText="Forwarded By" DataField="ForwardedBy" />
-                                        <asp:BoundField HeaderText="Forwarded To" DataField="ForwardedTo" />
-                                        <asp:BoundField HeaderText="Datetime" DataField="Datetime" />
-                                        <asp:BoundField HeaderText="Remarks" DataField="Remarks" />
-                                    </Columns>
-                                </asp:GridView>
+                            <div class="col-md-6">
+                                <div class="box-header with-border" style="color: #00C0EF">
+                                    <h3 class="box-title">Conversation On Other Sales</h3>
+                                </div>
+                                <div style="height: 150px; width: 100%; overflow: scroll;">
+                                    <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"
+                                        class="table table-bordered" ShowHeader="true">
+                                        <columns>
+                                            <asp:TemplateField HeaderText="SNo">
+                                                <itemtemplate>
+                                                    <asp:Label ID="lblIconsno" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                </itemtemplate>
+                                            </asp:TemplateField>
+                                            <asp:BoundField HeaderText="Forwarded By" DataField="ForwardedBy" />
+                                            <asp:BoundField HeaderText="Forwarded To" DataField="ForwardedTo" />
+                                            <asp:BoundField HeaderText="Datetime" DataField="Datetime" />
+                                            <asp:BoundField HeaderText="Remarks" DataField="Remarks" />
+                                        </columns>
+                                    </asp:GridView>
+                                </div>
                             </div>
                         </div>
-
                     </div>
                     <div class="box-footer">
                         <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
-                            Text="Re Submit" OnClick="btnSubmit_Click"></asp:Button>
+                            Text="Save And Update" OnClick="btnSubmit_Click"></asp:Button>
                         <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
-                            Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
-                        <asp:Button ID="btnReturn" runat="server" class="btn btn-danger"
-                            Text="Return" OnClick="btnReturn_Click"></asp:Button>&nbsp;&nbsp;
+                            Text="Approved" OnClick="btnApproved_Click"></asp:Button>
+                        &nbsp;&nbsp;                        
                      <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
-                         Text="Forward To Management" OnClick="btnForwardToManagement_Click"></asp:Button>
+                         Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
                         <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
                     </div>
                 </div>

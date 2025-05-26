@@ -382,6 +382,12 @@
                             </asp:Panel>
                             <div class="col-md-12">
                                 <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                        <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
                                     <div id="dvApp" runat="server">
                                         <div>
                                             <asp:Label ID="lblInit" runat="server" Text="Comment"></asp:Label>
@@ -416,13 +422,11 @@
                             <div class="clearfix"></div>
                             <div class="clearfix"></div>
                             <div class="box-footer">
-                                <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary" OnClick="btnSubmit_Click" Text="Re Submit"></asp:Button>
+                               <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary" OnClick="btnSubmit_Click" Text="Save And Update"></asp:Button>
                                 <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
                                     Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
-                <asp:Button ID="btnReturn" runat="server" class="btn btn-danger"
-                    Text="Return" OnClick="btnReturn_Click"></asp:Button>&nbsp;&nbsp; 
-                 <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
-                     Text="Forward To Management" OnClick="btnForwardToManagement_Click"></asp:Button>
+                               <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
+                                   Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
                                 <asp:Label ID="lblMsg" runat="server"></asp:Label>
                             </div>
                         </div>

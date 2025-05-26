@@ -71,19 +71,19 @@ namespace IMS.EOD
         }
         protected void btnUpload_Click(object sender, EventArgs e)
         {
-            if (ddlBank.SelectedItem.Text == "ATB")
+            if (ddlBank.SelectedItem.Value.Contains("ATB"))
             {
                 ATBBankImport();
             }
-            else if (ddlBank.SelectedItem.Text == "CIBC")
+            else if (ddlBank.SelectedItem.Text.Contains("CIBC"))
             {
                 CibcBankImport();
             }
-            else if (ddlBank.SelectedItem.Text == "RBC")
+            else if (ddlBank.SelectedItem.Text.Contains("RBC"))
             {
                 RBCBankImport();
             }
-            else if (ddlBank.SelectedItem.Text == "Scotia")
+            else if (ddlBank.SelectedItem.Text.Contains("Scotia"))
             {
                 ScotiaBankImport();
             }

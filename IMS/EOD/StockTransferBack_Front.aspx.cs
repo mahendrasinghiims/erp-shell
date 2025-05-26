@@ -52,15 +52,30 @@ namespace IMS.EOD
         }
         private void BindStockPoint()
         {
-            List<StockTransferModel> result = new StockTransferProvider().StockPointList();
-            ddlFrom.DataSource = result.Where(cc => cc.StockPointId == (int)StockPointEnum.Store);
-            ddlFrom.DataTextField = "StockPointName";
-            ddlFrom.DataValueField = "StockPointId";
-            ddlFrom.DataBind();
-            ddlTo.DataSource = result.Where(cc => cc.StockPointId == (int)StockPointEnum.FrontOffice);
-            ddlTo.DataTextField = "StockPointName";
-            ddlTo.DataValueField = "StockPointId";
-            ddlTo.DataBind();
+            if (ddlCategory.SelectedValue == "2")
+            {
+                List<StockTransferModel> result = new StockTransferProvider().StockPointList();
+                ddlFrom.DataSource = result;
+                ddlFrom.DataTextField = "StockPointName";
+                ddlFrom.DataValueField = "StockPointId";
+                ddlFrom.DataBind();
+                ddlTo.DataSource = result;
+                ddlTo.DataTextField = "StockPointName";
+                ddlTo.DataValueField = "StockPointId";
+                ddlTo.DataBind();
+            }
+            else
+            {
+                List<StockTransferModel> result = new StockTransferProvider().StockPointList();
+                ddlFrom.DataSource = result.Where(cc => cc.StockPointId == (int)StockPointEnum.Store);
+                ddlFrom.DataTextField = "StockPointName";
+                ddlFrom.DataValueField = "StockPointId";
+                ddlFrom.DataBind();
+                ddlTo.DataSource = result.Where(cc => cc.StockPointId == (int)StockPointEnum.FrontOffice);
+                ddlTo.DataTextField = "StockPointName";
+                ddlTo.DataValueField = "StockPointId";
+                ddlTo.DataBind();
+            }
         }
         private void BindItemCategory()
         {
@@ -80,15 +95,34 @@ namespace IMS.EOD
         }
         private void BindItemsInGrid(int itemCategoryId = 0, int itemSubCategoryId = 0)
         {
-            ItemList = new StockTransferProvider().GetAllItemsForStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            List<ItemModel> lstItems = ItemList
-                                .Where(cc => (cc.ItemCategoryId == itemCategoryId || itemCategoryId == 0)
-                                && (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && cc.ParentItem==0).OrderBy(cc => cc.ItemCategoryId).ToList();
-            CommonFunctions.BindGridViewGeneric(lstItems, gvItems);
+            if (ddlCategory.SelectedValue == "2" && ddlFrom.SelectedValue == "2" && ddlTo.SelectedValue == "1")
+            {
+                var voucherRecord = new StockTransferProvider().GetLottoPhysicalInventoryVoucher(Convert.ToDateTime(txtDate.Text), itemCategoryId, Session["SId"].ToString());
+                var result = voucherRecord.PhysicalInventoryVoucherItemList.Where(cc => (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && (cc.SubSubCategoryId == itemSubCategoryId || itemSubCategoryId == 0)).OrderBy(cc => cc.ItemCategoryId).ToList();
+                CommonFunctions.BindGridViewGeneric(result, gvItems);
+                //TextBox txtStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtStockInHand");
+                //TextBox txtConvertedStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtConvertedStockInHand");
+                //TextBox txtVoucherQuantity = (TextBox)gvItems.FooterRow.FindControl("txtVoucherQuantity");
+                //TextBox lblFVolume = (TextBox)gvItems.FooterRow.FindControl("lblFVolume");
+
+                //txtStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.ItemQuantity).ToString();
+                //txtConvertedStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => Convert.ToDecimal(cc.StrStockInHand)).ToString();
+                //txtVoucherQuantity.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.VoucherQuantity).ToString();
+                //lblFVolume.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.TransferredQuantity).ToString();
+            }
+            else
+            {
+                ItemList = new StockTransferProvider().GetAllItemsForStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+                List<ItemModel> lstItems = ItemList
+                                    .Where(cc => (cc.ItemCategoryId == itemCategoryId || itemCategoryId == 0)
+                                    && (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && cc.ParentItem == 0).OrderBy(cc => cc.ItemCategoryId).ToList();
+                CommonFunctions.BindGridViewGeneric(lstItems, gvItems);
+            }
         }
 
         protected void ddlCategory_SelectedIndexChanged(object sender, EventArgs e)
         {
+            BindStockPoint();
             int.TryParse(ddlCategory.SelectedValue, out int itemCatId);
             var subCatList = new ProductItemProvider().GetItemSubCategoryByCategoryId(itemCatId);
             subCatList.Insert(0, new ItemCategoryModel
@@ -103,9 +137,26 @@ namespace IMS.EOD
             int.TryParse(ddlCategory.SelectedValue, out int itemCategoryId);
             BindItemsInGrid(itemCategoryId, itemSubCatId);
         }
+        protected void ddlFrom_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int.TryParse(ddlSubCategory.SelectedValue, out int itemSubCatId);
+            int.TryParse(ddlCategory.SelectedValue, out int itemCategoryId);
+            BindItemsInGrid(itemCategoryId, itemSubCatId);
+        }
 
+        protected void ddlTo_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int.TryParse(ddlSubCategory.SelectedValue, out int itemSubCatId);
+            int.TryParse(ddlCategory.SelectedValue, out int itemCategoryId);
+            BindItemsInGrid(itemCategoryId, itemSubCatId);
+        }
         protected void btnShift_Click(object sender, EventArgs e)
         {
+            if (ddlFrom.SelectedValue == ddlTo.SelectedValue)
+            {
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Invalid Stock Transfer From and Stock Transfer To..');", true);
+                return;
+            }
             btnShift.Enabled = false;
             List<StockTransferDetailModel> lstItem = new List<StockTransferDetailModel>();
             StockTransferModel model = new StockTransferModel();
@@ -159,8 +210,15 @@ namespace IMS.EOD
             }
             if (model.StockTransferVoucherDetailModelList.Count > 0)
             {
-                int msgCode = new StockTransferProvider().SaveStockTransferredQuantity(model);
+                bool isLottoFront = false;
+                if (ddlCategory.SelectedValue == "2" && ddlFrom.SelectedValue == "2" && ddlTo.SelectedValue == "1")
+                {
+                    isLottoFront = true;
+                }
+                int msgCode = new StockTransferProvider().SaveStockTransferredQuantity(model,isLottoFront);
                 //lblMsg.Text = ScreenMessage.GetScreenMessage(msgCode);
+                int.TryParse(ddlCategory.SelectedValue, out int itemCatId);
+                BindItemsInGrid(itemCatId);
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Stock Transfred Successful..');", true);
             }
             else lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.FieldsCannotBeLeftBlank);

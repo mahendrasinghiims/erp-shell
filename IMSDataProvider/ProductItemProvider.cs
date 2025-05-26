@@ -147,6 +147,7 @@ namespace IMSDataProvider
                         product.GST = productitem.GST;
                         product.ActivationFee = productitem.ActivationFee;
                         product.ParentItem = productitem.ParentItem;
+                        product.IsDeleted = productitem.IsDeleted;
                         if (productitem.Pk_ItemId == 0)
                         { product.CreatedDate = DateTime.Now; db.tbl_Item.AddObject(product); }
                         var priceMasterinfo = db.PriceMasters.Where(cc => cc.Pk_ItemId == productitem.Pk_ItemId).OrderByDescending(cc => cc.PriceMasterID).FirstOrDefault();

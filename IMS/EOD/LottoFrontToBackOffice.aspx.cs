@@ -159,7 +159,7 @@ namespace IMS.EOD
             }
             if (model.StockTransferVoucherDetailModelList.Count > 0)
             {
-                int msgCode = new StockTransferProvider().SaveStockTransferredQuantity(model);
+                int msgCode = new StockTransferProvider().SaveStockTransferredQuantity(model,false);
                 //lblMsg.Text = ScreenMessage.GetScreenMessage(msgCode);
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Stock Transfred Successful..');", true);
             }

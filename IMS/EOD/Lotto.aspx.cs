@@ -89,7 +89,8 @@ namespace IMS.EOD
 
                             BindLottoGrid(Convert.ToDateTime(txtDate.Text));
                             BindEODfile();
-                            var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(txtDate.Text, ItemCategoryEnum.Lotto, Session["SId"].ToString());                            
+                            var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(txtDate.Text, ItemCategoryEnum.Lotto, Session["SId"].ToString());
+                            
                             BindOnlineLotoSaleDetails();
                             //GetCashPayoutFromTill(Convert.ToDateTime(txtDate.Text));
                             if (Session["mDesig"].ToString().Trim() == "1")
@@ -190,10 +191,11 @@ namespace IMS.EOD
                     txtLottoReportPayout.TabIndex = ++currentTabIndex;
                     txtBackOffice.TabIndex = ++currentTabIndex;
                     txtBackOfficePayout.TabIndex = ++currentTabIndex;
+                    //````GetNextDayRecord();
                 } // Is Post Back Ends.
 
             }
-            catch
+            catch(Exception ex)
             { Response.Redirect("../default.aspx"); }
         }
         #endregion
@@ -314,10 +316,29 @@ namespace IMS.EOD
                 txtTotalLotto.Text = model.TotalLottoSold.ToString("0.00");
                 txtScratchWin.Text = model.ScratchWinQty.ToString("0.00");
                 HfOnlineLottoSaleID.Value = model.OnlineLottoSaleId.ToString();
+                //txtyesterdaySold.Text = model.YesterdaySold.ToString("0.00");
+                //txtYesterdayPayout.Text = model.YesterdayPayout.ToString("0.00");
+                txtnextdaysold.Text = model.NextdaySold.ToString("0.00");
+                txtnextdaypayout.Text = model.NextdayPayout.ToString("0.00");
+                txtCut1.Text = model.NextdayPayout.ToString("0.00");
+                txtCut2.Text = model.NextdayPayout.ToString("0.00");
+                txtremark.Text = model.Remark.ToString();
                 CalculationOnlineLotto();
+                GetNextDayRecord();
             }
             else
             { GetCashPayoutFromTill(Convert.ToDateTime(txtDate.Text)); }
+        }
+        private void GetNextDayRecord()
+        {
+            var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(Convert.ToDateTime(txtDate.Text).AddDays(-1).ToString("dd-MMM-yyyy"), ItemCategoryEnum.Lotto, Session["SId"].ToString());
+            Pk_SalesDocId = voucherRecord.SalesDocId;
+            SalesDocVoucherModel model = new LottoryProvider().GetOnlineLottoDetails(Pk_SalesDocId);
+            if (model != null)
+            {
+                txtyesterdaySold.Text = model.YesterdaySold.ToString("0.00");
+                txtYesterdayPayout.Text = model.YesterdayPayout.ToString("0.00");
+            }
         }
         void BindSalesDocVoucherDetais()
         {
@@ -404,7 +425,12 @@ namespace IMS.EOD
         {
             string saleType = "Lotto";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
-            dlImg.DataSource = result;
+
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+            List<EODFileModel> finnal = result.Concat(result1).ToList();
+
+            dlImg.DataSource = finnal;
             dlImg.DataBind();
         }
         public void BindUploadedEODfile()
@@ -494,6 +520,13 @@ namespace IMS.EOD
                 salesDocVoucherModel.ShiftDiffPayout = shiftDiffPayout;
                 salesDocVoucherModel.TotalLottoSold = TotalLottoSold;
                 salesDocVoucherModel.ScratchWinQty = ScratchWinQty;
+                salesDocVoucherModel.YesterdaySold = Convert.ToDecimal(txtyesterdaySold.Text);
+                salesDocVoucherModel.YesterdayPayout = Convert.ToDecimal(txtYesterdayPayout.Text);
+                salesDocVoucherModel.NextdaySold = Convert.ToDecimal(txtnextdaysold.Text);
+                salesDocVoucherModel.NextdayPayout = Convert.ToDecimal(txtnextdaypayout.Text);
+                salesDocVoucherModel.CutOffRpt1 = Convert.ToDecimal(txtCut1.Text);
+                salesDocVoucherModel.CutOffRpt2 = Convert.ToDecimal(txtCut2.Text);
+                salesDocVoucherModel.Remark = txtremark.Text;
                 //sql = "";
                 //sql = "INSERT INTO tbl_EODMilk([SaleDocId],[SaleDocDate],[SaleType],[InitiateBy],[InitiateDate],[InitiateComment],[App1],[App2],[App3],[App4],[App5],[App1Comment],[CompId],[SiteId]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text.Trim() + "','Milk','" + Session["EId"].ToString() + "','" + DateTime.Now.ToString("dd-MMM-yyyy hh:mm:ss") + "','','" + arr[0].ToString() + "','" + arr[1].ToString() + "','" + arr[2].ToString() + "','" + arr[3].ToString() + "','" + arr[4].ToString() + "','" + txtApp1.Text.Trim().Replace("'", "''") + "','" + Session["VId"].ToString() + "','" + ddlSite.SelectedValue + "')";
                 //cmd = new SqlCommand(sql, contran);

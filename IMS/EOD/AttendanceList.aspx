@@ -26,6 +26,22 @@
                         <div class="box-header with-border">
                             <h3 class="box-title">Attendance</h3>
                         </div>
+                        <div class="box-header with-border">
+                            <h2 class="box-title">Attendance</h2>
+                        </div>
+                        <div class="box-header with-border">
+                            <h3 class="box-title">Contact info of concerned peroson to be add on attdance section for changes and updates</h3>
+                        </div>
+                        <div class="col-md-12">
+                            <asp:GridView ID="grdContactInfo" runat="server" AutoGenerateColumns="false"
+                                CssClass="table table-bordered">
+                                <Columns>
+                                    <asp:BoundField HeaderText="Name" DataField="Name" />
+                                    <asp:BoundField HeaderText="Mobile No" DataField="MobileNo" />
+                                    <asp:BoundField HeaderText="Eail" DataField="Email" />
+                                </Columns>
+                            </asp:GridView>
+                        </div>
                         <!-- /.box-header -->
                         <div class="box-body">
                             <div class="col-md-4">

@@ -1800,22 +1800,6 @@ namespace IMSEntityModel
         /// <summary>
         /// No Metadata Documentation available.
         /// </summary>
-        public ObjectSet<tbl_EmployeeApproval> tbl_EmployeeApproval
-        {
-            get
-            {
-                if ((_tbl_EmployeeApproval == null))
-                {
-                    _tbl_EmployeeApproval = base.CreateObjectSet<tbl_EmployeeApproval>("tbl_EmployeeApproval");
-                }
-                return _tbl_EmployeeApproval;
-            }
-        }
-        private ObjectSet<tbl_EmployeeApproval> _tbl_EmployeeApproval;
-    
-        /// <summary>
-        /// No Metadata Documentation available.
-        /// </summary>
         public ObjectSet<tbl_EmpRate> tbl_EmpRate
         {
             get
@@ -3012,6 +2996,22 @@ namespace IMSEntityModel
             }
         }
         private ObjectSet<tbl_VendorPayment> _tbl_VendorPayment;
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        public ObjectSet<tbl_EmployeeApproval> tbl_EmployeeApproval
+        {
+            get
+            {
+                if ((_tbl_EmployeeApproval == null))
+                {
+                    _tbl_EmployeeApproval = base.CreateObjectSet<tbl_EmployeeApproval>("tbl_EmployeeApproval");
+                }
+                return _tbl_EmployeeApproval;
+            }
+        }
+        private ObjectSet<tbl_EmployeeApproval> _tbl_EmployeeApproval;
 
         #endregion
 
@@ -3850,14 +3850,6 @@ namespace IMSEntityModel
         }
     
         /// <summary>
-        /// Deprecated Method for adding a new object to the tbl_EmployeeApproval EntitySet. Consider using the .Add method of the associated ObjectSet&lt;T&gt; property instead.
-        /// </summary>
-        public void AddTotbl_EmployeeApproval(tbl_EmployeeApproval tbl_EmployeeApproval)
-        {
-            base.AddObject("tbl_EmployeeApproval", tbl_EmployeeApproval);
-        }
-    
-        /// <summary>
         /// Deprecated Method for adding a new object to the tbl_EmpRate EntitySet. Consider using the .Add method of the associated ObjectSet&lt;T&gt; property instead.
         /// </summary>
         public void AddTotbl_EmpRate(tbl_EmpRate tbl_EmpRate)
@@ -4455,6 +4447,14 @@ namespace IMSEntityModel
         public void AddTotbl_VendorPayment(tbl_VendorPayment tbl_VendorPayment)
         {
             base.AddObject("tbl_VendorPayment", tbl_VendorPayment);
+        }
+    
+        /// <summary>
+        /// Deprecated Method for adding a new object to the tbl_EmployeeApproval EntitySet. Consider using the .Add method of the associated ObjectSet&lt;T&gt; property instead.
+        /// </summary>
+        public void AddTotbl_EmployeeApproval(tbl_EmployeeApproval tbl_EmployeeApproval)
+        {
+            base.AddObject("tbl_EmployeeApproval", tbl_EmployeeApproval);
         }
 
         #endregion
@@ -33918,17 +33918,13 @@ namespace IMSEntityModel
         /// <summary>
         /// Create a new tbl_EmployeeApproval object.
         /// </summary>
-        /// <param name="pK_Id">Initial value of the PK_Id property.</param>
         /// <param name="sno">Initial value of the Sno property.</param>
-        /// <param name="sno1">Initial value of the Sno1 property.</param>
-        /// <param name="sno2">Initial value of the Sno2 property.</param>
-        public static tbl_EmployeeApproval Createtbl_EmployeeApproval(global::System.Int32 pK_Id, global::System.Int32 sno, global::System.Int32 sno1, global::System.Int32 sno2)
+        /// <param name="pK_Id">Initial value of the PK_Id property.</param>
+        public static tbl_EmployeeApproval Createtbl_EmployeeApproval(global::System.Int32 sno, global::System.Int32 pK_Id)
         {
             tbl_EmployeeApproval tbl_EmployeeApproval = new tbl_EmployeeApproval();
-            tbl_EmployeeApproval.PK_Id = pK_Id;
             tbl_EmployeeApproval.Sno = sno;
-            tbl_EmployeeApproval.Sno1 = sno1;
-            tbl_EmployeeApproval.Sno2 = sno2;
+            tbl_EmployeeApproval.PK_Id = pK_Id;
             return tbl_EmployeeApproval;
         }
 
@@ -33939,26 +33935,29 @@ namespace IMSEntityModel
         /// <summary>
         /// No Metadata Documentation available.
         /// </summary>
-        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
         [DataMemberAttribute()]
-        public Nullable<global::System.Int32> srno
+        public global::System.Int32 Sno
         {
             get
             {
-                return _srno;
+                return _Sno;
             }
             set
             {
-                OnsrnoChanging(value);
-                ReportPropertyChanging("srno");
-                _srno = StructuralObject.SetValidValue(value, "srno");
-                ReportPropertyChanged("srno");
-                OnsrnoChanged();
+                if (_Sno != value)
+                {
+                    OnSnoChanging(value);
+                    ReportPropertyChanging("Sno");
+                    _Sno = StructuralObject.SetValidValue(value, "Sno");
+                    ReportPropertyChanged("Sno");
+                    OnSnoChanged();
+                }
             }
         }
-        private Nullable<global::System.Int32> _srno;
-        partial void OnsrnoChanging(Nullable<global::System.Int32> value);
-        partial void OnsrnoChanged();
+        private global::System.Int32 _Sno;
+        partial void OnSnoChanging(global::System.Int32 value);
+        partial void OnSnoChanged();
     
         /// <summary>
         /// No Metadata Documentation available.
@@ -34394,111 +34393,6 @@ namespace IMSEntityModel
         private global::System.Int32 _PK_Id;
         partial void OnPK_IdChanging(global::System.Int32 value);
         partial void OnPK_IdChanged();
-    
-        /// <summary>
-        /// No Metadata Documentation available.
-        /// </summary>
-        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
-        [DataMemberAttribute()]
-        public global::System.Int32 Sno
-        {
-            get
-            {
-                return _Sno;
-            }
-            set
-            {
-                if (_Sno != value)
-                {
-                    OnSnoChanging(value);
-                    ReportPropertyChanging("Sno");
-                    _Sno = StructuralObject.SetValidValue(value, "Sno");
-                    ReportPropertyChanged("Sno");
-                    OnSnoChanged();
-                }
-            }
-        }
-        private global::System.Int32 _Sno;
-        partial void OnSnoChanging(global::System.Int32 value);
-        partial void OnSnoChanged();
-    
-        /// <summary>
-        /// No Metadata Documentation available.
-        /// </summary>
-        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
-        [DataMemberAttribute()]
-        public Nullable<global::System.Int32> srno1
-        {
-            get
-            {
-                return _srno1;
-            }
-            set
-            {
-                Onsrno1Changing(value);
-                ReportPropertyChanging("srno1");
-                _srno1 = StructuralObject.SetValidValue(value, "srno1");
-                ReportPropertyChanged("srno1");
-                Onsrno1Changed();
-            }
-        }
-        private Nullable<global::System.Int32> _srno1;
-        partial void Onsrno1Changing(Nullable<global::System.Int32> value);
-        partial void Onsrno1Changed();
-    
-        /// <summary>
-        /// No Metadata Documentation available.
-        /// </summary>
-        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
-        [DataMemberAttribute()]
-        public global::System.Int32 Sno1
-        {
-            get
-            {
-                return _Sno1;
-            }
-            set
-            {
-                if (_Sno1 != value)
-                {
-                    OnSno1Changing(value);
-                    ReportPropertyChanging("Sno1");
-                    _Sno1 = StructuralObject.SetValidValue(value, "Sno1");
-                    ReportPropertyChanged("Sno1");
-                    OnSno1Changed();
-                }
-            }
-        }
-        private global::System.Int32 _Sno1;
-        partial void OnSno1Changing(global::System.Int32 value);
-        partial void OnSno1Changed();
-    
-        /// <summary>
-        /// No Metadata Documentation available.
-        /// </summary>
-        [EdmScalarPropertyAttribute(EntityKeyProperty=true, IsNullable=false)]
-        [DataMemberAttribute()]
-        public global::System.Int32 Sno2
-        {
-            get
-            {
-                return _Sno2;
-            }
-            set
-            {
-                if (_Sno2 != value)
-                {
-                    OnSno2Changing(value);
-                    ReportPropertyChanging("Sno2");
-                    _Sno2 = StructuralObject.SetValidValue(value, "Sno2");
-                    ReportPropertyChanged("Sno2");
-                    OnSno2Changed();
-                }
-            }
-        }
-        private global::System.Int32 _Sno2;
-        partial void OnSno2Changing(global::System.Int32 value);
-        partial void OnSno2Changed();
 
         #endregion
 
@@ -67142,7 +67036,13 @@ namespace IMSEntityModel
         /// <param name="shiftDiffPayout">Initial value of the ShiftDiffPayout property.</param>
         /// <param name="totalLottoSold">Initial value of the TotalLottoSold property.</param>
         /// <param name="scratchWinQty">Initial value of the ScratchWinQty property.</param>
-        public static Tbl_OnlineLottoSale CreateTbl_OnlineLottoSale(global::System.Decimal onlineLottoSaleID, global::System.Decimal salesDocID, global::System.Decimal onlineLottoSold, global::System.Decimal onlineLottoPayout, global::System.Decimal backOfficeSold, global::System.Decimal backOfficePayout, global::System.Decimal cancelledSold, global::System.Decimal cancelledPayout, global::System.Decimal totalSold, global::System.Decimal totalPayout, global::System.Decimal shiftDiffSold, global::System.Decimal shiftDiffPayout, global::System.Decimal totalLottoSold, global::System.Decimal scratchWinQty)
+        /// <param name="yesterdaySold">Initial value of the YesterdaySold property.</param>
+        /// <param name="yesterdayPayout">Initial value of the YesterdayPayout property.</param>
+        /// <param name="nextdaySold">Initial value of the NextdaySold property.</param>
+        /// <param name="nextdayPayout">Initial value of the NextdayPayout property.</param>
+        /// <param name="cutOffRpt1">Initial value of the CutOffRpt1 property.</param>
+        /// <param name="cutOffRpt2">Initial value of the CutOffRpt2 property.</param>
+        public static Tbl_OnlineLottoSale CreateTbl_OnlineLottoSale(global::System.Decimal onlineLottoSaleID, global::System.Decimal salesDocID, global::System.Decimal onlineLottoSold, global::System.Decimal onlineLottoPayout, global::System.Decimal backOfficeSold, global::System.Decimal backOfficePayout, global::System.Decimal cancelledSold, global::System.Decimal cancelledPayout, global::System.Decimal totalSold, global::System.Decimal totalPayout, global::System.Decimal shiftDiffSold, global::System.Decimal shiftDiffPayout, global::System.Decimal totalLottoSold, global::System.Decimal scratchWinQty, global::System.Decimal yesterdaySold, global::System.Decimal yesterdayPayout, global::System.Decimal nextdaySold, global::System.Decimal nextdayPayout, global::System.Decimal cutOffRpt1, global::System.Decimal cutOffRpt2)
         {
             Tbl_OnlineLottoSale tbl_OnlineLottoSale = new Tbl_OnlineLottoSale();
             tbl_OnlineLottoSale.OnlineLottoSaleID = onlineLottoSaleID;
@@ -67159,6 +67059,12 @@ namespace IMSEntityModel
             tbl_OnlineLottoSale.ShiftDiffPayout = shiftDiffPayout;
             tbl_OnlineLottoSale.TotalLottoSold = totalLottoSold;
             tbl_OnlineLottoSale.ScratchWinQty = scratchWinQty;
+            tbl_OnlineLottoSale.YesterdaySold = yesterdaySold;
+            tbl_OnlineLottoSale.YesterdayPayout = yesterdayPayout;
+            tbl_OnlineLottoSale.NextdaySold = nextdaySold;
+            tbl_OnlineLottoSale.NextdayPayout = nextdayPayout;
+            tbl_OnlineLottoSale.CutOffRpt1 = cutOffRpt1;
+            tbl_OnlineLottoSale.CutOffRpt2 = cutOffRpt2;
             return tbl_OnlineLottoSale;
         }
 
@@ -67504,6 +67410,174 @@ namespace IMSEntityModel
         private global::System.Decimal _ScratchWinQty;
         partial void OnScratchWinQtyChanging(global::System.Decimal value);
         partial void OnScratchWinQtyChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal YesterdaySold
+        {
+            get
+            {
+                return _YesterdaySold;
+            }
+            set
+            {
+                OnYesterdaySoldChanging(value);
+                ReportPropertyChanging("YesterdaySold");
+                _YesterdaySold = StructuralObject.SetValidValue(value, "YesterdaySold");
+                ReportPropertyChanged("YesterdaySold");
+                OnYesterdaySoldChanged();
+            }
+        }
+        private global::System.Decimal _YesterdaySold;
+        partial void OnYesterdaySoldChanging(global::System.Decimal value);
+        partial void OnYesterdaySoldChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal YesterdayPayout
+        {
+            get
+            {
+                return _YesterdayPayout;
+            }
+            set
+            {
+                OnYesterdayPayoutChanging(value);
+                ReportPropertyChanging("YesterdayPayout");
+                _YesterdayPayout = StructuralObject.SetValidValue(value, "YesterdayPayout");
+                ReportPropertyChanged("YesterdayPayout");
+                OnYesterdayPayoutChanged();
+            }
+        }
+        private global::System.Decimal _YesterdayPayout;
+        partial void OnYesterdayPayoutChanging(global::System.Decimal value);
+        partial void OnYesterdayPayoutChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal NextdaySold
+        {
+            get
+            {
+                return _NextdaySold;
+            }
+            set
+            {
+                OnNextdaySoldChanging(value);
+                ReportPropertyChanging("NextdaySold");
+                _NextdaySold = StructuralObject.SetValidValue(value, "NextdaySold");
+                ReportPropertyChanged("NextdaySold");
+                OnNextdaySoldChanged();
+            }
+        }
+        private global::System.Decimal _NextdaySold;
+        partial void OnNextdaySoldChanging(global::System.Decimal value);
+        partial void OnNextdaySoldChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal NextdayPayout
+        {
+            get
+            {
+                return _NextdayPayout;
+            }
+            set
+            {
+                OnNextdayPayoutChanging(value);
+                ReportPropertyChanging("NextdayPayout");
+                _NextdayPayout = StructuralObject.SetValidValue(value, "NextdayPayout");
+                ReportPropertyChanged("NextdayPayout");
+                OnNextdayPayoutChanged();
+            }
+        }
+        private global::System.Decimal _NextdayPayout;
+        partial void OnNextdayPayoutChanging(global::System.Decimal value);
+        partial void OnNextdayPayoutChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal CutOffRpt1
+        {
+            get
+            {
+                return _CutOffRpt1;
+            }
+            set
+            {
+                OnCutOffRpt1Changing(value);
+                ReportPropertyChanging("CutOffRpt1");
+                _CutOffRpt1 = StructuralObject.SetValidValue(value, "CutOffRpt1");
+                ReportPropertyChanged("CutOffRpt1");
+                OnCutOffRpt1Changed();
+            }
+        }
+        private global::System.Decimal _CutOffRpt1;
+        partial void OnCutOffRpt1Changing(global::System.Decimal value);
+        partial void OnCutOffRpt1Changed();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=false)]
+        [DataMemberAttribute()]
+        public global::System.Decimal CutOffRpt2
+        {
+            get
+            {
+                return _CutOffRpt2;
+            }
+            set
+            {
+                OnCutOffRpt2Changing(value);
+                ReportPropertyChanging("CutOffRpt2");
+                _CutOffRpt2 = StructuralObject.SetValidValue(value, "CutOffRpt2");
+                ReportPropertyChanged("CutOffRpt2");
+                OnCutOffRpt2Changed();
+            }
+        }
+        private global::System.Decimal _CutOffRpt2;
+        partial void OnCutOffRpt2Changing(global::System.Decimal value);
+        partial void OnCutOffRpt2Changed();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public global::System.String Remark
+        {
+            get
+            {
+                return _Remark;
+            }
+            set
+            {
+                OnRemarkChanging(value);
+                ReportPropertyChanging("Remark");
+                _Remark = StructuralObject.SetValidValue(value, true, "Remark");
+                ReportPropertyChanged("Remark");
+                OnRemarkChanged();
+            }
+        }
+        private global::System.String _Remark;
+        partial void OnRemarkChanging(global::System.String value);
+        partial void OnRemarkChanged();
 
         #endregion
 
@@ -89741,6 +89815,78 @@ namespace IMSEntityModel
         private Nullable<global::System.Decimal> _TotalPOSDept;
         partial void OnTotalPOSDeptChanging(Nullable<global::System.Decimal> value);
         partial void OnTotalPOSDeptChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public Nullable<global::System.Decimal> ShellWest
+        {
+            get
+            {
+                return _ShellWest;
+            }
+            set
+            {
+                OnShellWestChanging(value);
+                ReportPropertyChanging("ShellWest");
+                _ShellWest = StructuralObject.SetValidValue(value, "ShellWest");
+                ReportPropertyChanged("ShellWest");
+                OnShellWestChanged();
+            }
+        }
+        private Nullable<global::System.Decimal> _ShellWest;
+        partial void OnShellWestChanging(Nullable<global::System.Decimal> value);
+        partial void OnShellWestChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public Nullable<global::System.Decimal> ShellCollage
+        {
+            get
+            {
+                return _ShellCollage;
+            }
+            set
+            {
+                OnShellCollageChanging(value);
+                ReportPropertyChanging("ShellCollage");
+                _ShellCollage = StructuralObject.SetValidValue(value, "ShellCollage");
+                ReportPropertyChanged("ShellCollage");
+                OnShellCollageChanged();
+            }
+        }
+        private Nullable<global::System.Decimal> _ShellCollage;
+        partial void OnShellCollageChanging(Nullable<global::System.Decimal> value);
+        partial void OnShellCollageChanged();
+    
+        /// <summary>
+        /// No Metadata Documentation available.
+        /// </summary>
+        [EdmScalarPropertyAttribute(EntityKeyProperty=false, IsNullable=true)]
+        [DataMemberAttribute()]
+        public Nullable<global::System.Decimal> ShellWeaver
+        {
+            get
+            {
+                return _ShellWeaver;
+            }
+            set
+            {
+                OnShellWeaverChanging(value);
+                ReportPropertyChanging("ShellWeaver");
+                _ShellWeaver = StructuralObject.SetValidValue(value, "ShellWeaver");
+                ReportPropertyChanged("ShellWeaver");
+                OnShellWeaverChanged();
+            }
+        }
+        private Nullable<global::System.Decimal> _ShellWeaver;
+        partial void OnShellWeaverChanging(Nullable<global::System.Decimal> value);
+        partial void OnShellWeaverChanged();
 
         #endregion
 

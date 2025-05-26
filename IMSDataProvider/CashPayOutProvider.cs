@@ -716,6 +716,7 @@ namespace IMSDataProvider
                             ToSafeDrop = cc.ToSafeDrop ?? 0M,
                             CashInHand = cc.CashInHand ?? 0M,
                             Difference = cc.Difference ?? 0M,
+                            IsApproved = cc.IsApproved,
                             CashPayoutModelList = cc.tbl_EODCashPayoutdetail.Select(ii => new CashPayoutDetailModel
                             {
                                 EODCashpayoutDetailId = ii.EODCashpayoutDetailID,

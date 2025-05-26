@@ -3,7 +3,6 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    
     f<script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
     <script type="text/javascript">
         function validateDecimal(input) {
@@ -92,10 +91,10 @@
                                         </div>
                                     </div>
                                     <div class="col-md-12">
-                                         <div class="input-group">
+                                        <div class="input-group">
                                             <span class="input-group-addon"><i>Tobacco Sales</i></span>
                                             <asp:TextBox ID="txtTobaccosale" runat="server" class="form-control ttl2"
-                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtTobaccosale_TextChanged"  oninput="validateDecimalWithNeg(this)"></asp:TextBox>
+                                                Text="0" Style="text-align: right;" AutoPostBack="True" OnTextChanged="txtTobaccosale_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
                                         </div>
                                         <div class="input-group">
                                             <span class="input-group-addon"><i><b>Total Pos Dept Sales</b></i></span>
@@ -137,7 +136,7 @@
                                             <span class="input-group-addon"><i>Day Difference</i></span>
                                             <asp:TextBox ID="txtdaydiff" runat="server" class="form-control ttl" Text="0" Style="text-align: right;" ReadOnly="true"></asp:TextBox>
                                         </div>
-                                         <div class="input-group">
+                                        <div class="input-group">
                                             <span class="input-group-addon"><i>Total Store Sales & Tax(73% Of Tobacco)</i></span>
                                             <asp:TextBox ID="txtTotalStore" runat="server" class="form-control ttl" Text="0" Style="text-align: right;"></asp:TextBox>
                                         </div>
@@ -238,6 +237,45 @@
                                         <div class="col-md-6">
                                             <table class="table">
                                                 <tr>
+                                                    <th style="width: 200px; background-color: #DEB886;">Settlement
+                                                    </th>
+                                                    <th style="width: 100px; text-align: right; background-color: #DEB886;"></th>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Shell Weaver Park</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtShellWeaver" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtShellWeaver_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Shell College Park</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtcollagepark" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtcollagepark_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Shell West</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtShellWest" class="form-control ttltender" runat="server" Text="0" AutoPostBack="True" OnTextChanged="txtShellWest_TextChanged" oninput="validateDecimalWithNeg(this)"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>
+                                                        <span>Total Settlement</span>
+                                                    </td>
+                                                    <td style="text-align: right;">
+                                                        <asp:TextBox ID="txtTotal" class="form-control ttltender" runat="server" Text="0" ReadOnly="true"></asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <table class="table" style="display: none;">
+                                                <tr>
                                                     <th style="width: 200px; background-color: #DEB886;">Difference
                                                     </th>
                                                     <th style="width: 100px; text-align: right; background-color: #DEB886;"></th>
@@ -322,6 +360,12 @@
                             </asp:Panel>
                             <div class="col-md-12">
                                 <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                        <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
                                     <div id="dvApp" runat="server">
                                         <div>
                                             <asp:Label ID="lblInit" runat="server" Text="Comment"></asp:Label>
@@ -336,13 +380,11 @@
                             </div>
                             <div class="clearfix"></div>
                             <div class="col-md-4" style="margin-left: 1%">
-                                <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary" OnClick="btnSubmit_Click" Text="Submit"></asp:Button>
+                                <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary" OnClick="btnSubmit_Click" Text="Save And Update"></asp:Button>
                                 <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
-                                    Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
-                <asp:Button ID="btnReturn" runat="server" class="btn btn-danger"
-                    Text="Return" OnClick="btnReturn_Click"></asp:Button>&nbsp;&nbsp; 
+                                    Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;                
                  <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
-                     Text="Forward To Management" OnClick="btnForwardToManagement_Click"></asp:Button>
+                     Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
                             </div>
                             <div class="col-md-4">
                                 <asp:Label ID="lblMsg" runat="server"></asp:Label>
@@ -402,16 +444,6 @@
                         <br />
                         <div class="clearfix">&nbsp;</div>
                         <div class="col-md-12">
-                            <div class="col-md-6">
-                                <div id="Div1" runat="server">
-                                    <div>
-                                        <asp:Label ID="Label3" runat="server" Text="Comment"></asp:Label>
-                                        <asp:TextBox ID="TextBox1" runat="server" class="form-control" TextMode="MultiLine"
-                                            Style="width: 450px"></asp:TextBox>
-                                    </div>
-
-                                </div>
-                            </div>
                             <div class="col-md-6">
                                 <div style="height: 150px; width: 100%; overflow: scroll;">
                                     <div class="box-header with-border" style="color: #00C0EF;">

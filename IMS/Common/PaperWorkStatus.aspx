@@ -47,7 +47,7 @@
                                                 </div>
                                             </div>
 
-                                            <div class="table-responsive" style="height: 100%; overflow: scroll;">
+                                            <%--<div class="table-responsive" style="height: 100%; overflow: scroll;">--%>
                                                 <asp:GridView ID="gvPaperStatus" ShowHeaderWhenEmpty="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped">
                                                     <Columns>
                                                         <asp:TemplateField HeaderText="SNo">
@@ -83,7 +83,7 @@
                                                         </asp:TemplateField>
                                                     </Columns>
                                                 </asp:GridView>
-                                            </div>
+                                            <%--</div>--%>
                                             <!-- /.table-responsive -->
                                         </div>
                                     </div>

@@ -22,6 +22,7 @@ namespace IMS.Report
         [WebMethod]
         public static string GetBankRecReport(string isDaily, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
         {
+            
             ReportTypeEnum reportType = ReportTypeEnum.BankRecReport;
             List<BankRecReportModel> result = report.GetBankRecReport(reportType, siteCode, fromDate, toDate);
             JavaScriptSerializer serializer = new JavaScriptSerializer();

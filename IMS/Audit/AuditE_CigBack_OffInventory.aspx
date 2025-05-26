@@ -17,7 +17,7 @@
                     Ftotal = Number($(this).val()) + Ftotal;
                 });
                 var currow = $(this).closest('tr');
-                balanceQty = Number(currow.find('td:eq(6)').text());
+                balanceQty = Number(currow.find('td:eq(10)').text());
                 physicalQty = Number($(this).val());
                 differenceQty = physicalQty - balanceQty;
                 $('.txtFVolume').val(Ftotal.toFixed(3));
@@ -155,15 +155,7 @@
         </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
-    <%--<asp:ScriptManager ID="ScriptManager1" runat="server">
-    </asp:ScriptManager>--%>
-
-
-    <div class="content-wrapper" style="min-height: 560px;">
-        <%-- <div class="box-header with-border">
-            <h5 class="box-title">
-                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a></h5>
-        </div>--%>
+      <div class="content-wrapper" style="min-height: 560px;">        
         <section class="content-header">
             <h1>
                 <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
@@ -218,11 +210,7 @@
                                             <asp:HiddenField ID="pk_SalesDocId" runat="server"></asp:HiddenField>
                                         </div>
                                     </div>
-                                </div>
-                                <%--<div class="col-md-4">
-            <asp:Label ID="Label2" runat="server" Text="Site : "></asp:Label>
-            <asp:DropDownList ID="ddlSite" runat="server" class="form-control"></asp:DropDownList>
-            </div>--%>
+                                </div>                              
                             </div>
 
                             <div class="col-md-12">
@@ -249,7 +237,7 @@
                             <div class="clearfix">&nbsp; </div>
 
 
-                            <asp:GridView ID="gvFuel" runat="server" AutoGenerateColumns="false" class="table table-bordered" ShowFooter="true">
+                            <asp:GridView ID="gvFuel" runat="server" AutoGenerateColumns="false" class="table table-bordered" ShowFooter="true" OnRowCommand="gvFuel_RowCommand">
                                 <Columns>
                                     <asp:TemplateField HeaderText="SNo">
                                         <ItemTemplate>
@@ -275,7 +263,8 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Addition(Purchased Qty Packs)">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblPurchasedQuantity" CssClass="lblPurchasedQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("PurchasedQuantity") %>'></asp:Label>
+                                            <asp:Label ID="lblPurchasedQuantity" CssClass="lblPurchasedQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("PurchasedQuantity") %>' Visible="false"></asp:Label>
+                                            <asp:LinkButton ID="lnkInvoice" runat="server" CommandName="Invoice" CommandArgument="<%#((GridViewRow)Container).RowIndex%>" Text='<%# Eval("PurchasedQuantity") %>'></asp:LinkButton>
                                         </ItemTemplate>
                                         <FooterTemplate>
                                             <asp:TextBox ID="lblFPurchaseQty" runat="server" CssClass="lblPurchasedQuantity" Text="0.00" Style="text-align: right;" Enabled="false" Width="100px"></asp:TextBox>
@@ -368,14 +357,14 @@
                                             <asp:Label ID="lblInit" runat="server" Text="Store Supervisor"></asp:Label>
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
-                                        <div>
+                                        <%--<div>
                                             <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
                                             <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
                                         <div>
                                             <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
                                             <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
-                                        </div>
+                                        </div>--%>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -401,6 +390,12 @@
                             </div>
                             <div class="col-md-12">
                                 <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                        <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
                                     <div class="box-header with-border" style="color: #00C0EF">
                                         <h3 class="box-title">Conversation On Physical Inventory</h3>
                                     </div>
@@ -423,7 +418,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="box-footer">
+                       <%-- <div class="box-footer">
                             <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
                                 Text="Re Submit" OnClick="btnSubmit_Click" Visible="false"></asp:Button>&nbsp;&nbsp;
                         <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
@@ -435,6 +430,15 @@
                             &nbsp;
               <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
                   Text="Forward To Management" Visible="false" OnClick="btnForwardToManagement_Click"></asp:Button>
+                            <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
+                        </div>--%>
+                         <div class="box-footer">
+                            <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
+                                Text="Save And Update" OnClick="btnSubmit_Click"></asp:Button>&nbsp;&nbsp;
+                        <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
+                            Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;                       
+              <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
+                  Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
                             <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
                         </div>
                     </div>

@@ -39,6 +39,7 @@ namespace IMS.EOD
                     if (Request.QueryString["dt"] != null && Request.QueryString["tid"] != null)
                     {
                         txtDate.Text = Request.QueryString["dt"].ToString();
+                        FillTenderdataListByIds(Request.QueryString["tid"].ToString());
                         FillTenderSettementdata(Request.QueryString["tid"].ToString(), Request.QueryString["sid"].ToString());
                         DisableEnable();
                         btnSubmit.Visible = false;
@@ -82,6 +83,16 @@ namespace IMS.EOD
         private void FillTenderdataList()
         {
             sql = "EXEC usp_GetTenderNewList '" + Session["SId"].ToString() + "','" + Convert.ToDateTime(txtFromdate.Text).ToString("yyyy-MM-dd") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "'";
+            DataTable dt = Query.ShowResult.FetchDataTable(sql);
+            if (dt.Rows.Count > 0)
+            {
+                gdvTender.DataSource = dt;
+                gdvTender.DataBind();
+            }
+        }
+        private void FillTenderdataListByIds(string TenderNewID)
+        {
+            sql = "EXEC usp_GetTenderNewListByIds '" + Session["SId"].ToString() + "','" + TenderNewID + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -181,7 +192,12 @@ namespace IMS.EOD
             string saleType = "Sale";
             List<EODFileModel> result = new SalesDocProvider().GetEodFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
 
-            dlImg.DataSource = result;
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> combinedResult = result.Concat(result1).ToList();
+
+            dlImg.DataSource = combinedResult;
             dlImg.DataBind();
         }
         protected void DeleteCustomer(object sender, EventArgs e)

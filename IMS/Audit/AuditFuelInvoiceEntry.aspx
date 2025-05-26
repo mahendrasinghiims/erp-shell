@@ -26,7 +26,7 @@
                         <div class="col-md-8">
                             <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 70px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
-                                    <ItemTemplate>
+                                    <itemtemplate>
                                         <table class="table">
                                             <tr>
                                                 <td colspan="2">
@@ -36,7 +36,7 @@
                                                 </td>
                                             </tr>
                                         </table>
-                                    </ItemTemplate>
+                                    </itemtemplate>
                                 </asp:DataList>
                                 <asp:HiddenField ID="hfFuelInvoiceID" runat="server" />
                             </asp:Panel>
@@ -46,42 +46,44 @@
                             <div class="input-group date">
                                 <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                 <asp:TextBox ID="txtDate" runat="server" class="form-control pull-right"
-                                    ClientIDMode="Static"></asp:TextBox>
+                                    ClientIDMode="Static">
+                                </asp:TextBox>
                             </div>
                         </div>
                         <div class="col-md-2" style="pointer-events: none">
                             <asp:Label ID="Label1" runat="server" Text="Entry No : "></asp:Label>
                             <div class="input-group date">
                                 <asp:TextBox ID="txtEntryNo" runat="server" class="form-control pull-right"
-                                    ClientIDMode="Static" ReadOnly="true"></asp:TextBox>
+                                    ClientIDMode="Static" ReadOnly="true">
+                                </asp:TextBox>
 
                             </div>
                         </div>
                         <div class="box-body text-center">
                             <asp:GridView ID="gvFuelInvoiceItemList" runat="server" BackColor="White" BorderColor="#CCCCCC" BorderStyle="None" BorderWidth="1px" CellPadding="3" AutoGenerateColumns="false" Width="100%" OnRowCommand="gvFuelInvoiceItemList_RowCommand">
-                                <Columns>
+                                <columns>
                                     <asp:TemplateField HeaderText="SNo">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:Label ID="lblSNo" runat="server" Text='<%#Container.DataItemIndex+1 %>'></asp:Label>
                                             <asp:HiddenField ID="hdfItemId" runat="server" Value='<%# Eval("PkItem") %>'></asp:HiddenField>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Item Name">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:LinkButton ID="lbSelect" runat="server" CommandArgument='<%#Eval("TransID")+","+Eval("PkItem")%>' CommandName="select" Text='<%#Eval("ItemCategoryName") %>'></asp:LinkButton>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
                                     <asp:BoundField DataField="InvoiceTotalAmount" HeaderText="Invoice Total Amount" />
-                                </Columns>
-                                <FooterStyle BackColor="White" ForeColor="#000066" />
-                                <HeaderStyle BackColor="#006699" Font-Bold="True" ForeColor="White" />
-                                <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
-                                <RowStyle ForeColor="#000066" HorizontalAlign="Left" />
-                                <SelectedRowStyle BackColor="#669999" Font-Bold="True" ForeColor="White" />
-                                <SortedAscendingCellStyle BackColor="#F1F1F1" />
-                                <SortedAscendingHeaderStyle BackColor="#007DBB" />
-                                <SortedDescendingCellStyle BackColor="#CAC9C9" />
-                                <SortedDescendingHeaderStyle BackColor="#00547E" />
+                                </columns>
+                                <footerstyle backcolor="White" forecolor="#000066" />
+                                <headerstyle backcolor="#006699" font-bold="True" forecolor="White" />
+                                <pagerstyle backcolor="White" forecolor="#000066" horizontalalign="Left" />
+                                <rowstyle forecolor="#000066" horizontalalign="Left" />
+                                <selectedrowstyle backcolor="#669999" font-bold="True" forecolor="White" />
+                                <sortedascendingcellstyle backcolor="#F1F1F1" />
+                                <sortedascendingheaderstyle backcolor="#007DBB" />
+                                <sorteddescendingcellstyle backcolor="#CAC9C9" />
+                                <sorteddescendingheaderstyle backcolor="#00547E" />
                             </asp:GridView>
                         </div>
                         <div class="box-body">
@@ -102,7 +104,8 @@
                                             <asp:HiddenField ID="hf1" runat="server" />
                                         </td>
                                         <td>
-                                            <asp:DropDownList ID="ddlFuel" CssClass="form-control" runat="server"></asp:DropDownList></td>
+                                            <asp:DropDownList ID="ddlFuel" CssClass="form-control" runat="server"></asp:DropDownList>
+                                        </td>
                                         <td>
                                             <asp:TextBox ID="txtFuelGrossVolume" runat="server" class="form-control"></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fltxtFuelGrossVolume" runat="server" TargetControlID="txtFuelGrossVolume" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
@@ -139,7 +142,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="col"><asp:HiddenField ID="hf3" runat="server" /></th>
+                                        <th scope="col">
+                                            <asp:HiddenField ID="hf3" runat="server" />
+                                        </th>
                                         <th scope="col">
                                             <asp:Label ID="lblSubTotalPrice" runat="server" Text="Sub Total Price (ex tax)"></asp:Label>
                                         </th>
@@ -155,7 +160,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td><asp:HiddenField ID="hf4" runat="server" /></td>
+                                        <td>
+                                            <asp:HiddenField ID="hf4" runat="server" />
+                                        </td>
                                         <td>
                                             <asp:Label ID="lblPROVINCIALFUELTAX" runat="server" Text="PROVINCIAL FUEL TAX"></asp:Label>
                                         </td>
@@ -171,7 +178,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td><asp:HiddenField ID="hf5" runat="server" /></td>
+                                        <td>
+                                            <asp:HiddenField ID="hf5" runat="server" />
+                                        </td>
                                         <td>
                                             <asp:Label ID="lblFEDERALEXCISETAX" runat="server" Text="FEDERAL EXCISE TAX"></asp:Label>
                                         </td>
@@ -187,7 +196,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td><asp:HiddenField ID="hf6" runat="server" /></td>
+                                        <td>
+                                            <asp:HiddenField ID="hf6" runat="server" />
+                                        </td>
                                         <td>
                                             <asp:Label ID="lblCARBONTAX_LEVY" runat="server" Text="CARBON TAX/LEVY"></asp:Label>
                                         </td>
@@ -203,7 +214,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="col"><asp:HiddenField ID="hf7" runat="server" /></th>
+                                        <th scope="col">
+                                            <asp:HiddenField ID="hf7" runat="server" />
+                                        </th>
                                         <th scope="col">
                                             <asp:Label ID="lblSubTotalGST" runat="server" Text="Sub Total (ex GST/HST/QST )"></asp:Label>
                                         </th>
@@ -219,7 +232,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td><asp:HiddenField ID="hf8" runat="server" /></td>
+                                        <td>
+                                            <asp:HiddenField ID="hf8" runat="server" />
+                                        </td>
                                         <td>
                                             <asp:Label ID="lblGST_HST" runat="server" Text="GST/HST"></asp:Label>
                                         </td>
@@ -235,7 +250,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="col"><asp:HiddenField ID="hf9" runat="server" /></th>
+                                        <th scope="col">
+                                            <asp:HiddenField ID="hf9" runat="server" />
+                                        </th>
                                         <th scope="col">
                                             <asp:Label ID="lblProductTotal" runat="server" Text="Product Total"></asp:Label>
                                         </th>
@@ -251,7 +268,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="col"><asp:HiddenField ID="hf10" runat="server" /></th>
+                                        <th scope="col">
+                                            <asp:HiddenField ID="hf10" runat="server" />
+                                        </th>
                                         <th scope="col">
                                             <asp:Label ID="lblTotalGST_HST" runat="server" Text="Total GST/HST "></asp:Label>
                                         </th>
@@ -264,7 +283,9 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <th scope="col"><asp:HiddenField ID="hf11" runat="server" /></th>
+                                        <th scope="col">
+                                            <asp:HiddenField ID="hf11" runat="server" />
+                                        </th>
                                         <th scope="col">
                                             <asp:Label ID="lblInvoiceTotal" runat="server" Text="Invoice Total"></asp:Label>
                                         </th>
@@ -276,18 +297,26 @@
                                             <asp:FilteredTextBoxExtender ID="fltxtInvoice_Total" runat="server" TargetControlID="txtInvoice_Total" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
                                         </td>
                                     </tr>
+                                    <tr>
+                                        <th scope="col">&nbsp;</th>
+                                        <th scope="col">Fuel Invoice</th>
+                                        <td>&nbsp;</td>
+                                         <td>&nbsp;</td>
+                                        <td colspan="2">
+                                            <asp:DropDownList ID="ddlFuelinvoice" CssClass="form-control" runat="server"></asp:DropDownList></td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
                         <div class="box-body text-center">
 
                             <asp:GridView ID="gvInvoiceEntryList" runat="server" BackColor="White" BorderColor="#CCCCCC" BorderStyle="None" BorderWidth="1px" CellPadding="3" AutoGenerateColumns="false" Width="100%">
-                                <Columns>
+                                <columns>
                                     <asp:TemplateField HeaderText="SNo">
-                                        <ItemTemplate>
+                                        <itemtemplate>
                                             <asp:Label ID="lblSNo" runat="server" Text='<%#Container.DataItemIndex+1 %>'></asp:Label>
                                             <asp:HiddenField ID="hdfItemId" runat="server" Value='<%# Eval("PkItem") %>'></asp:HiddenField>
-                                        </ItemTemplate>
+                                        </itemtemplate>
                                     </asp:TemplateField>
                                     <asp:BoundField DataField="ItemDesc" HeaderText="ItemDesc" />
                                     <asp:BoundField DataField="GrossVolume" HeaderText="GrossVolume" />
@@ -295,16 +324,16 @@
                                     <asp:BoundField DataField="Price" HeaderText="Price" />
                                     <asp:BoundField DataField="Amount" HeaderText="Amount" />
                                     <asp:BoundField DataField="FuelInvoiceID" HeaderText="FuelInvoiceID" />
-                                </Columns>
-                                <FooterStyle BackColor="White" ForeColor="#000066" />
-                                <HeaderStyle BackColor="#006699" Font-Bold="True" ForeColor="White" />
-                                <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
-                                <RowStyle ForeColor="#000066" HorizontalAlign="Left" />
-                                <SelectedRowStyle BackColor="#669999" Font-Bold="True" ForeColor="White" />
-                                <SortedAscendingCellStyle BackColor="#F1F1F1" />
-                                <SortedAscendingHeaderStyle BackColor="#007DBB" />
-                                <SortedDescendingCellStyle BackColor="#CAC9C9" />
-                                <SortedDescendingHeaderStyle BackColor="#00547E" />
+                                </columns>
+                                <footerstyle backcolor="White" forecolor="#000066" />
+                                <headerstyle backcolor="#006699" font-bold="True" forecolor="White" />
+                                <pagerstyle backcolor="White" forecolor="#000066" horizontalalign="Left" />
+                                <rowstyle forecolor="#000066" horizontalalign="Left" />
+                                <selectedrowstyle backcolor="#669999" font-bold="True" forecolor="White" />
+                                <sortedascendingcellstyle backcolor="#F1F1F1" />
+                                <sortedascendingheaderstyle backcolor="#007DBB" />
+                                <sorteddescendingcellstyle backcolor="#CAC9C9" />
+                                <sorteddescendingheaderstyle backcolor="#00547E" />
                             </asp:GridView>
                         </div>
                         <div class="box-body text-center">
@@ -317,17 +346,18 @@
                             <div class="col-md-6">
                                 <div id="dvApp" runat="server">
                                     <div>
-                                        <asp:Label ID="lblInit" runat="server" Text="Store Supervisor"></asp:Label><br />
+                                        <asp:Label ID="lblInit" runat="server" Text="Store Supervisor"></asp:Label>
+                                        <br />
                                         <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 300px"></asp:TextBox>
                                     </div>
-                                    <div>
+                                    <%-- <div>
                                         <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
                                         <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 300px"></asp:TextBox>
                                     </div>
                                     <div>
                                         <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label><br />
                                         <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 300px"></asp:TextBox>
-                                    </div>
+                                    </div>--%>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -338,19 +368,27 @@
                                     <div style="height: 150px; width: 100%; overflow: scroll;">
                                         <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                             class="table table-bordered" ShowHeader="true">
-                                            <Columns>
+                                            <columns>
                                                 <asp:TemplateField HeaderText="SNo">
-                                                    <ItemTemplate>
+                                                    <itemtemplate>
                                                         <asp:Label ID="lblIconsno" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                    </ItemTemplate>
+                                                    </itemtemplate>
                                                 </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Forwarded By" DataField="ForwardedBy" />
                                                 <asp:BoundField HeaderText="Forwarded To" DataField="ForwardedTo" />
                                                 <asp:BoundField HeaderText="Datetime" DataField="Datetime" />
                                                 <asp:BoundField HeaderText="Remarks" DataField="Remarks" />
-                                            </Columns>
+                                            </columns>
                                         </asp:GridView>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Return/Forward To</span>
+                                    <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
                                 </div>
                             </div>
                         </div>
@@ -358,9 +396,8 @@
                             <asp:Button ID="btnResemit" runat="server" class="btn btn-primary"
                                 Text="Re Submit" Visible="false" OnClick="btnResemit_Click"></asp:Button>
                             <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
-                                Text="Approved" OnClick="btnApproved_Click" Visible="false"></asp:Button>&nbsp;&nbsp;
-                        <asp:Button ID="btnReturn" runat="server" class="btn btn-danger"
-                            Text="Return" OnClick="btnReturn_Click" Visible="false"></asp:Button>&nbsp;                    
+                                Text="Approved" OnClick="btnApproved_Click" Visible="false"></asp:Button>
+                            &nbsp;&nbsp;                                         
                     <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
                         Text="Forward To Management" Visible="false" OnClick="btnForwardToManagement_Click"></asp:Button>
                             <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>

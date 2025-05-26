@@ -54,7 +54,7 @@
     </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
-    
+
     <div class="content-wrapper" style="min-height: 560px;">
         <section class="content-header">
             <h1>
@@ -71,7 +71,7 @@
                     <div class="box box-primary">
                         <div class="box-header with-border">
                             <h3 class="box-title"></h3>
-                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow:auto;">
+                            <asp:Panel ID="pnlImg" runat="server" class="form-control" Style="height: 50px; overflow: auto;">
                                 <asp:DataList ID="dlImg" runat="server" RepeatColumns="4" CellSpacing="2" RepeatLayout="Table">
                                     <ItemTemplate>
                                         <table class="table">
@@ -113,7 +113,7 @@
                             </div>
 
                             <div class="col-md-3">
-                               
+
                                 <asp:Label ID="lblSubCat" runat="server" Text="Sub Category : "></asp:Label>
                                 <asp:DropDownList ID="ddlSubCat" runat="server" class="select2 form-control custom-select"
                                     AutoPostBack="true" OnSelectedIndexChanged="ddlSubCat_SelectedIndexChanged">
@@ -129,7 +129,11 @@
                                 <asp:Label ID="lblBrand" runat="server" Text="Brand : "></asp:Label>
                                 <asp:DropDownList ID="ddlBrand" runat="server" class="select2 form-control custom-select"></asp:DropDownList>
                             </div>
-
+                            <div class="col-md-3">
+                                <asp:Label ID="lblTotalLotto" runat="server" Text="Total Lotto Sold : "></asp:Label>
+                                <asp:TextBox ID="txtTotalLotto" runat="server" class="form-control pull-right" OnTextChanged="txtTotalLotto_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                <asp:FilteredTextBoxExtender ID="flttxtTotalLotto" runat="server" TargetControlID="txtTotalLotto" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
+                            </div>
                             <asp:GridView ID="gvTLotto" runat="server" AutoGenerateColumns="false" class="table table-bordered" ShowFooter="true">
                                 <Columns>
                                     <asp:TemplateField HeaderText="SNo">
@@ -140,8 +144,8 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Item">
                                         <ItemTemplate>
-                                            <a href="../EOD/LottoVarianceReport.aspx">
-                                            <asp:Label ID="lblItem" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
+                                            <a href="LottoVarianceReport.aspx">
+                                                <asp:Label ID="lblItem" runat="server" Text='<%# Eval("Item") %>'></asp:Label></a>
                                         </ItemTemplate>
                                         <FooterTemplate>
                                             <asp:Label ID="lblFT" runat="server" Text="Total"></asp:Label>
@@ -149,7 +153,7 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Stock In hand">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="txtStockInhand" CssClass="txtStockInhand" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("StockInHand") %>' ReadOnly="true"></asp:TextBox>
+                                            <asp:TextBox ID="txtStockInhand" CssClass="txtStockInhand" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("StockInHand") %>' ReadOnly="true" Enabled="false"></asp:TextBox>
                                             <asp:FilteredTextBoxExtender ID="fteStockInhand" runat="server" TargetControlID="txtStockInhand" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
                                         </ItemTemplate>
                                         <FooterTemplate>
@@ -168,11 +172,11 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Sold Qty">
                                         <ItemTemplate>
-                                            <asp:TextBox ID="txtSoldQty" runat="server" Style="text-align: right;" CssClass="txtQty" Text='<%# Eval("VoucherQuantity") %>'></asp:TextBox>
-                                            <asp:FilteredTextBoxExtender ID="fte1" runat="server" TargetControlID="txtSoldQty" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
+                                            <asp:TextBox ID="txtValueSold" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="lblValueSold" Text='<%# Eval("VoucherQuantity") %>'></asp:TextBox>
+                                            <asp:FilteredTextBoxExtender ID="fte2" runat="server" TargetControlID="txtValueSold" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:TextBox ID="txtFSoldQty" runat="server" CssClass="txtFQty" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
+                                            <asp:TextBox ID="lblFValueSold" runat="server" CssClass="lblFValueSold" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
                                     </asp:TemplateField>
 
@@ -213,14 +217,14 @@
                                             <asp:Label ID="lblInit" runat="server" Text="DEO"></asp:Label><br />
                                             <asp:TextBox ID="txtInit" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
-                                        <div>
+                                        <%-- <div>
                                             <asp:Label ID="lblApp1" runat="server" Text="Audit"></asp:Label><br />
                                             <asp:TextBox ID="txtApp1" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
                                         </div>
                                         <div>
                                             <asp:Label ID="lblApp2" runat="server" Text="Management"></asp:Label>
                                             <asp:TextBox ID="txtApp2" runat="server" class="form-control" TextMode="MultiLine" Style="width: 450px"></asp:TextBox>
-                                        </div>
+                                        </div>--%>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -231,56 +235,112 @@
                                                     <th>Online</th>
                                                     <th>Sold</th>
                                                     <th>Payout</th>
+                                                    <th>Cut off Report</th>
+                                                    <th></th>
+                                                    <th>Remark</th>
                                                 </tr>
                                                 <tr>
-                                                    <td>Lotto Report
+                                                    <td>Lotto  EOD Report
+                                    <asp:RequiredFieldValidator ID="rflottoreport" runat="server" ControlToValidate="txtLottoReport" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="rftxtLottoReportPayout" runat="server" ControlToValidate="txtLottoReportPayout" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtLottoReport" runat="server" CssClass="form-control" OnTextChanged="txtLottoReport_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtLottoReport" runat="server" CssClass="form-control" OnTextChanged="txtLottoReport_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtLottoReportPayout" runat="server" CssClass="form-control" OnTextChanged="txtLottoReportPayout_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtLottoReportPayout" runat="server" CssClass="form-control" OnTextChanged="txtLottoReportPayout_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtCut1" runat="server" CssClass="form-control">0.00</asp:TextBox></td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtCut2" runat="server" CssClass="form-control">0.00</asp:TextBox></td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtremark" runat="server" CssClass="form-control"></asp:TextBox></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Yesterday
+                                    <asp:RequiredFieldValidator ID="rfYesterday" runat="server" ControlToValidate="txtyesterdaySold" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="rfYesterdayPayout" runat="server" ControlToValidate="txtYesterdayPayout" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtyesterdaySold" runat="server" CssClass="form-control">0.00</asp:TextBox>
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtYesterdayPayout" runat="server" CssClass="form-control">0.00</asp:TextBox>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Next day
+                                    <asp:RequiredFieldValidator ID="rfnextdaydold" runat="server" ControlToValidate="txtnextdaysold" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="rfnextdaypayout" runat="server" ControlToValidate="txtnextdaypayout" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtnextdaysold" runat="server" CssClass="form-control">0.00</asp:TextBox>
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtnextdaypayout" runat="server" CssClass="form-control">0.00</asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td>Back Office
+                                    <asp:RequiredFieldValidator ID="rftxtBackOffice" runat="server" ControlToValidate="txtBackOffice" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="rftxtBackOfficePayout" runat="server" ControlToValidate="txtBackOfficePayout" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtBackOffice" runat="server" CssClass="form-control" OnTextChanged="txtBackOffice_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtBackOffice" runat="server" CssClass="form-control" OnTextChanged="txtBackOffice_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtBackOfficePayout" runat="server" CssClass="form-control" OnTextChanged="txtBackOfficePayout_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtBackOfficePayout" runat="server" CssClass="form-control" OnTextChanged="txtBackOfficePayout_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td>Cancelled
+                                    <asp:RequiredFieldValidator ID="rftxtCancelled" runat="server" ControlToValidate="txtCancelled" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+                                                        <asp:RequiredFieldValidator ID="rftxtCancelledPayout" runat="server" ControlToValidate="txtCancelledPayout" Display="Dynamic" ErrorMessage="*" ForeColor="Red"></asp:RequiredFieldValidator>
+
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtCancelled" runat="server" CssClass="form-control" OnTextChanged="txtCancelled_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtCancelled" runat="server" CssClass="form-control" OnTextChanged="txtCancelled_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtCancelledPayout" runat="server" CssClass="form-control" OnTextChanged="txtCancelledPayout_TextChanged" AutoPostBack="true"></asp:TextBox>
+                                                        <asp:TextBox ID="txtCancelledPayout" runat="server" CssClass="form-control" OnTextChanged="txtCancelledPayout_TextChanged" AutoPostBack="true">0.00</asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td>Total Sold
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtTotalSold" runat="server" CssClass="form-control" Style="background-color: LawnGreen; font-size: 16px; color: black; font-weight: 700"></asp:TextBox>
+                                                        <asp:TextBox ID="txtTotalSold" runat="server" CssClass="form-control" Style="background-color: LawnGreen; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtTotalPayout" runat="server" CssClass="form-control" Style="background-color: LawnGreen; font-size: 16px; color: black; font-weight: 700"></asp:TextBox>
+                                                        <asp:TextBox ID="txtTotalPayout" runat="server" CssClass="form-control" Style="background-color: LawnGreen; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
                                                     </td>
                                                 </tr>
                                                 <tr>
                                                     <td>Shift Diff.
+                                    <asp:HiddenField ID="HfOnlineLottoSaleID" runat="server" />
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtShiftDiff" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700"></asp:TextBox>
+                                                        <asp:TextBox ID="txtShiftDiff" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
                                                     </td>
                                                     <td>
-                                                        <asp:TextBox ID="txtShiftPayout" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700"></asp:TextBox>
+                                                        <asp:TextBox ID="txtShiftPayout" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
                                                     </td>
+                                                    <td>Cut off Lotto Report Match</td>
+                                                    <td>
+                                                        <asp:TextBox ID="TextBox2" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
+                                                    <td>
+                                                        <asp:TextBox ID="TextBox3" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Scratch & Win.
+                                    <asp:HiddenField ID="HiddenField1" runat="server" />
+                                                    </td>
+                                                    <td>
+                                                        <asp:TextBox ID="txtScratchWin" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
+                                                        <asp:FilteredTextBoxExtender ID="fteScratchWin" runat="server" TargetControlID="txtScratchWin" FilterMode="ValidChars" FilterType="Custom" ValidChars="0123456789."></asp:FilteredTextBoxExtender>
+                                                    </td>
+                                                    <td></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -314,10 +374,26 @@
                             </div>
 
                             <div class="col-md-12">
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Forward To</span>
+                                        <asp:DropDownList ID="ddlForwardTo" runat="server" class="form-control"></asp:DropDownList>
+                                    </div>
+                                </div>
                                 <div class="box-header with-border" style="color: #00C0EF">
                                     <h3 class="box-title">Conversation On Lotto Sales</h3>
                                 </div>
                                 <div class="col-md-6">
+
+                                    <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
+                                        Text="Save And Update" OnClick="btnSubmit_Click"></asp:Button>
+                                    <asp:Button ID="btnApproved" runat="server" class="btn btn-warning"
+                                        Text="Approved" OnClick="btnApproved_Click"></asp:Button>&nbsp;&nbsp;
+                                             <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
+                                                 Text="Forward" OnClick="btnForwardToManagement_Click"></asp:Button>
+                                    <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
+                                </div>
+                                <%--<div class="col-md-6">
 
                                     <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
                                         Text="Re Submit" OnClick="btnSubmit_Click"></asp:Button>
@@ -328,7 +404,7 @@
                      <asp:Button ID="btnForwardToManagement" runat="server" class="btn btn-danger"
                          Text="Forward To Management" OnClick="btnForwardToManagement_Click"></asp:Button>
                                     <asp:Label ID="lblMsg" runat="server" Style="font-weight: bold; color: Red;"></asp:Label>
-                                </div>
+                                </div>--%>
                                 <div class="col-md-6">
                                     <div style="height: 150px; width: 100%; overflow: scroll;">
                                         <asp:GridView ID="gvConversation" runat="server" AutoGenerateColumns="false" ShowFooter="true"

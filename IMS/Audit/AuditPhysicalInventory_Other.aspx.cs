@@ -247,7 +247,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 InsertConversation(2, "AOPI", Session["EID"].ToString()); //Forward to management
                 tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is forward to management.');", true);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is forward to next level.');", true);
                 btnApproved.Visible = false;
                 btnReturn.Visible = false;
 

@@ -36,7 +36,7 @@ namespace IMS.Audit
                 {
                     Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                     sql = "";
-                    sql = "EXEC [dbo].[usp_GetAuditStatus] '"+ Session["SId"].ToString()+ "'";
+                    sql = "EXEC [dbo].[usp_GetAuditStatus_V1] '" + Session["SId"].ToString()+ "'";
                     DataSet ds = Query.ShowResult.FetchDataSet(sql);
                     BindBankPayOut(ds.Tables[1]);
                     BindCashPayOut(ds.Tables[0]);

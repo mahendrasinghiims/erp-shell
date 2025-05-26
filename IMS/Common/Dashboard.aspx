@@ -12,8 +12,8 @@
                     <tr>
                         <td>
                             <a href="Dashboard.aspx">
-                                <h5 class="box-title">
-                                Welcome To Retail ERP</h5></a>
+                                <h5 class="box-title">Welcome To Retail ERP</h5>
+                            </a>
                         </td>
                         <td style="padding-left: 20px;">
                             <div class="form-group" id="dvEODLast" runat="server" style="display: none;">
@@ -68,7 +68,7 @@
                         </table>
                     </li>
                 </ol>
-                 <table style="width:100%">
+                <table style="width: 100%">
                     <tr>
                         <td colspan="5">
                             <marquee>
@@ -414,9 +414,9 @@
                 <br />
                 <br />
                 <div class="col-md-12">
-                    <div class="col-md-6">
+                    <div class="col-md-3">
                         <asp:Panel ID="Panel2" runat="server" class="form-control" Style="min-height: 200px;"
-                            GroupingText="Tobacco Varience Report ">
+                            GroupingText="Tobacco Front Varience Report ">
                             <div class="table-responsive">
                                 <table class="table no-margin">
                                     <tbody>
@@ -447,16 +447,63 @@
                             </div>
                         </asp:Panel>
                     </div>
-                    <div class="col-md-6">
-                        <asp:Panel ID="Panel3" runat="server" class="form-control" Style="min-height: 200px;"
-                            GroupingText="Lotto Varience Report ">
+                    <div class="col-md-3">
+                        <asp:Panel ID="Panel4" runat="server" class="form-control" Style="min-height: 200px;"
+                            GroupingText="Tobacco Back Varience Report ">
                             <div class="table-responsive">
                                 <table class="table no-margin">
                                     <tbody>
                                         <tr>
-                                            <td style="text-align: left;"><a href="../EOD/LottoVarianceReport.aspx">Lotto	</a>
+                                            <td style="text-align: left;"><a href="../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=23">Cigarette	</a>
                                             </td>
-                                        </tr>                                        
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=26">Chewing Tobacco	</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=27">Cigars		</a>
+                                            </td>
+
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=28">Singles	</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=7&SubCategortId=0">E-Cigarette	</a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </asp:Panel>
+                    </div>
+                    <div class="col-md-3">
+                        <asp:Panel ID="Panel3" runat="server" class="form-control" Style="min-height: 200px;"
+                            GroupingText="Lotto Front Varience Report ">
+                            <div class="table-responsive">
+                                <table class="table no-margin">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/LottoFrontReport.aspx">Lotto	</a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </asp:Panel>
+                    </div>
+                    <div class="col-md-3">
+                        <asp:Panel ID="Panel5" runat="server" class="form-control" Style="min-height: 200px;"
+                            GroupingText="Lotto Back Varience Report ">
+                            <div class="table-responsive">
+                                <table class="table no-margin">
+                                    <tbody>
+                                        <tr>
+                                            <td style="text-align: left;"><a href="../PhysInventory/LottoBackReport.aspx">Lotto	</a>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -1416,7 +1463,7 @@
         <div class="modal fade" id="myModal">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <div class="modal-header" style="text-align:center;">
+                    <div class="modal-header" style="text-align: center;">
                         <h4 class="modal-title">Audit Approval Status</h4>
                         <button type="button" class="close" data-dismiss="modal">×</button>
                     </div>
@@ -1662,6 +1709,108 @@
                 format: 'dd-M-yyyy'
             });
 
+        });
+    </script>
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            var role = '<%= Session["mRoleID"].ToString() %>'
+            if (role === "1") {
+                const txtLastDate = document.getElementById('<%= txtDEOEntryDate.ClientID %>');
+
+                function isValidDate(dateString) {
+                    // Check for different valid date formats
+                    const datePattern = /^\d{2}-[A-Za-z]{3}-\d{4}$/; // Example: 30-Dec-2024
+                    if (datePattern.test(dateString)) {
+                        // Parse the date using the specified format
+                        const date = new Date(dateString);
+                        return !isNaN(date.getTime());
+                    }
+
+                    // Additional validation for other formats like YYYY-MM-DD or MM/DD/YYYY
+                    const standardDatePattern = /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/;
+                    if (standardDatePattern.test(dateString)) {
+                        const date = new Date(dateString);
+                        return !isNaN(date.getTime());
+                    }
+
+                    // If none of the patterns match, return false
+                    return false;
+                }
+
+                function validateDateInput(event) {
+                    const dateValue = txtLastDate.value.trim();
+
+                    if (!dateValue) {
+                        alert("Please enter a date before proceeding.");
+                        event.preventDefault(); // Prevent the default action
+                        return false;
+                    }
+
+                    if (!isValidDate(dateValue)) {
+                        alert("Please enter a valid date in the format DD-MMM-YYYY, YYYY-MM-DD, or MM/DD/YYYY.");
+                        event.preventDefault(); // Prevent the default action
+                        return false;
+                    }
+
+                    // If date is valid, allow the action
+                    return true;
+                }
+
+                // Attach the validation to all buttons and links
+                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
+                clickableElements.forEach(function (element) {
+                    element.addEventListener("click", validateDateInput);
+                });
+            }
+
+            else if (role === "2") {
+                const txtLastDate = document.getElementById('<%= txtdate.ClientID %>');
+                function isValidDate(dateString) {
+                    // Check for different valid date formats
+                    const datePattern = /^\d{2}-[A-Za-z]{3}-\d{4}$/; // Example: 30-Dec-2024
+                    if (datePattern.test(dateString)) {
+                        // Parse the date using the specified format
+                        const date = new Date(dateString);
+                        return !isNaN(date.getTime());
+                    }
+
+                    // Additional validation for other formats like YYYY-MM-DD or MM/DD/YYYY
+                    const standardDatePattern = /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/;
+                    if (standardDatePattern.test(dateString)) {
+                        const date = new Date(dateString);
+                        return !isNaN(date.getTime());
+                    }
+
+                    // If none of the patterns match, return false
+                    return false;
+                }
+
+                function validateDateInput(event) {
+                    const dateValue = txtLastDate.value.trim();
+
+                    if (!dateValue) {
+                        alert("Please enter a date before proceeding.");
+                        event.preventDefault(); // Prevent the default action
+                        return false;
+                    }
+
+                    if (!isValidDate(dateValue)) {
+                        alert("Please enter a valid date in the format DD-MMM-YYYY, YYYY-MM-DD, or MM/DD/YYYY.");
+                        event.preventDefault(); // Prevent the default action
+                        return false;
+                    }
+
+                    // If date is valid, allow the action
+                    return true;
+                }
+
+                // Attach the validation to all buttons and links
+                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
+                clickableElements.forEach(function (element) {
+                    element.addEventListener("click", validateDateInput);
+                });
+            }
+            else { }
         });
     </script>
 </asp:Content>

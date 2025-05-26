@@ -55,24 +55,52 @@ namespace IMS.Audit
                         siteId = Request.QueryString["Siteid"].ToString();
                         BindSubCategory();
                         gvbind();
-                        BindMilkGrid(Convert.ToDateTime(txtDate.Text), (int)ItemCategoryEnum.ECigarette, 0, 0);
-                        GetCurrentStatusOfTransaction();
+                        BindMilkGrid(Convert.ToDateTime(txtDate.Text), (int)ItemCategoryEnum.ECigarette, 0, 0);                        
                         FillConversation();
                         BindEODfile();
+                        fillForwardTo();
                     }
                 }
                 else { Response.Redirect("../default.aspx"); }
             }
         }
-        public void BindEODfile()
+        private void fillForwardTo()
         {
-            sql = "EXEC usp_GetInvoiceFile '" + txtDate.Text + "',7,'"+Session["SId"].ToString()+"'"; 
-            DataTable dt = Query.ShowResult.FetchDataTable(sql);
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
             if (dt.Rows.Count > 0)
             {
-                dlImg.DataSource = dt;
-                dlImg.DataBind();
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
+        }
+        public void BindEODfile()
+        {
+            //sql = "EXEC usp_GetInvoiceFile '" + txtDate.Text + "',7,'"+Session["SId"].ToString()+"'"; 
+            //DataTable dt = Query.ShowResult.FetchDataTable(sql);
+            //if (dt.Rows.Count > 0)
+            //{
+            //    dlImg.DataSource = dt;
+            //    dlImg.DataBind();
+            //}
+
+            string saleType = "E-Cig Back";
+            List<EODFileModel> result = new SalesDocProvider().GetEodPurchaseFileLinksByDate(saleType, Convert.ToDateTime(txtDate.Text), saleType, Session["SId"].ToString());
+
+            string Merchandise = "PDI Merchandise Sales Report";
+            List<EODFileModel> result1 = new SalesDocProvider().GetEodFileLinksBySurveyShift(Merchandise, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            string SummaryReport = "SummaryReport";
+            List<EODFileModel> result2 = new SalesDocProvider().GetEodFileLinksBySurveyShift(SummaryReport, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+
+            List<EODFileModel> finnal = result.Concat(result1).Concat(result2).ToList();
+
+            dlImg.DataSource = finnal;
+            dlImg.DataBind();
         }
         private void gvbind()
         {
@@ -92,7 +120,7 @@ namespace IMS.Audit
                 gvFuel.DataSource = voucherRecord.PhysicalInventoryVoucherItemList.Where(cc => (cc.SubCategoryId == subCategoryId || subCategoryId == 0)
                                                       && (cc.SubSubCategoryId == subSubCategoryId || subSubCategoryId == 0)).ToList(); ;
                 gvFuel.DataBind();
-
+                GetCurrentStatusOfTransaction(voucherRecord.IsApproved);
                 if (voucherRecord.PhysicalInventoryVoucherItemList.Count > 0)
                 {
                     TextBox txtFVolume = (TextBox)gvFuel.FooterRow.FindControl("lblFVolume");
@@ -115,8 +143,8 @@ namespace IMS.Audit
                     _flag = false;
 
                 }
-                txtApp1.Text = voucherRecord.App1Comment;
-                txtApp2.Text = voucherRecord.App2Comment;
+                //txtApp1.Text = voucherRecord.App1Comment;
+                //txtApp2.Text = voucherRecord.App2Comment;
                 txtInit.Text = voucherRecord.InitiateComment;
                 gvbind();
             }
@@ -162,11 +190,11 @@ namespace IMS.Audit
                 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_PhysicalInventory set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhysicalInventoryID=" + PhysicalInventoryID;
+                    sql = "update tbl_PhysicalInventory set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhysicalInventoryID=" + PhysicalInventoryID;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_PhysicalInventory set IsReturn=0,App2Comment='" + txtApp2.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhysicalInventoryID=" + PhysicalInventoryID;
+                    sql = "update tbl_PhysicalInventory set IsReturn=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  PhysicalInventoryID=" + PhysicalInventoryID;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -174,8 +202,7 @@ namespace IMS.Audit
                 InsertConversation(77, "AECB", Session["EID"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                Disable();
 
             }
             catch (Exception ex)
@@ -187,28 +214,37 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
-                sql = "update tbl_PhysicalInventory set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=2 where  PhysicalInventoryID=" + PhysicalInventoryID;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "AECB", Session["EID"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
 
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
+                    sql = "update tbl_PhysicalInventory set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=2 where  PhysicalInventoryID=" + PhysicalInventoryID;
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "AECB", Session["EID"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is forward to next level.');", true);
+                    btnApproved.Visible = false;
+                    btnSubmit.Visible = false;
+                    btnForwardToManagement.Visible = false;
+
+                }
+                catch (Exception ex)
+                {
+
+                    tran.Rollback();
+                    contran.Close();
+                }
             }
-            catch (Exception ex)
+            else
             {
-
-                tran.Rollback();
-                contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
 
@@ -223,11 +259,11 @@ namespace IMS.Audit
                
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_PhysicalInventory set IsReturn=1,App1Comment='" + txtApp1.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
+                    sql = "update tbl_PhysicalInventory set IsReturn=1,App1Comment='" + txtInit.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_PhysicalInventory set IsReturn=1,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
+                    sql = "update tbl_PhysicalInventory set IsReturn=1,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -236,8 +272,7 @@ namespace IMS.Audit
                 InsertConversation(0, "AECB", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                Disable();
 
             }
             catch
@@ -246,8 +281,128 @@ namespace IMS.Audit
                 contran.Close();
             }
         }
-
         protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+            
+            PhysicalInventoryModel physicalInventoryModel = new PhysicalInventoryModel();
+            physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
+
+            physicalInventoryModel.InitiateBy = _EmployeeId;
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+
+            string NetSale = "", Redn = "", Refunds = "", PackSize = "";
+            contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
+            contran.Open();
+            SqlTransaction tran = contran.BeginTransaction("mytran");
+            try
+            {
+                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
+
+                sql = "";
+                sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='E_CigBack_OffInventory' and [RequestedID]='1' and [SiteId]='" + Session["SId"].ToString() + "'";
+                DataReader = db.ExecuteReader(CommandType.Text, sql);
+                if (DataReader.Read())
+                {
+                    arr.Add(DataReader.GetValue(5).ToString().Trim());
+                    arr.Add(DataReader.GetValue(6).ToString().Trim());
+                    arr.Add(DataReader.GetValue(7).ToString().Trim());
+                    arr.Add(DataReader.GetValue(8).ToString().Trim());
+                    arr.Add(DataReader.GetValue(9).ToString().Trim());
+                    arr.Add(DataReader.GetValue(10).ToString().Trim());
+                    arr.Add(DataReader.GetValue(14).ToString().Trim());
+                    arr.Add(DataReader.GetValue(15).ToString().Trim());
+
+                }
+                else
+                {
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Approval authority details not filled. Contact Administrator.');", true);
+                    return;
+                }
+                DataReader.Close();
+
+                //string txtFValueSold = ((TextBox)gvFuel.FooterRow.FindControl("lblFValueSold")).Text;
+                decimal totalValue = 0;
+                //decimal.TryParse(txtFValueSold, out totalValue);
+                DateTime physicalInventoryDocDate = new DateTime();
+                DateTime.TryParse(txtDate.Text, out physicalInventoryDocDate);
+                physicalInventoryModel.PhysicalInventoryDocNo = txtDocNo.Text.Trim();
+                physicalInventoryModel.PhysicalInventoryDocDate = physicalInventoryDocDate;
+                physicalInventoryModel.CompId = Session["VId"] != null ? Session["VId"].ToString() : string.Empty;
+                physicalInventoryModel.SiteId = Session["SId"].ToString();
+
+                foreach (GridViewRow rw in gvFuel.Rows)
+                {
+                    decimal pk_ItemId = 0;
+                    HiddenField hdfPk_ItemId = (HiddenField)rw.FindControl("hdfItemId");//itemId
+                    decimal.TryParse(hdfPk_ItemId.Value, out pk_ItemId);
+                    Label lblFuelGrade = (Label)rw.FindControl("lblFuelGrade");//item
+                    Label lblBalanceQuantity = (Label)rw.FindControl("lblBalanceQuantity");//balance quantity
+                    Label lblTransferredQuantity = (Label)rw.FindControl("lblTransferredQuantity");//balance quantity
+                    Label lblDifferenceQuantity = (Label)rw.FindControl("lblDifferenceQuantity");//difference quantity
+                    TextBox txtVolume = (TextBox)rw.FindControl("txtVolume");//qty
+                    TextBox txtReturnQuantity = (TextBox)rw.FindControl("txtReturnQuantity");//txtReturnQuantity
+                    if (txtVolume.Text.Trim() == "") txtVolume.Text = "0";
+                    NetSale = "0";
+                    decimal soldAmount = 0, soldQty = 0, diffenceQty = 0M, balanceQty = 0M, ReturnQuantity = 0;
+                    decimal.TryParse(txtVolume.Text, out soldQty);
+                    //decimal.TryParse(lblDifferenceQuantity.Text, out diffenceQty);
+                    decimal.TryParse(lblBalanceQuantity.Text, out balanceQty);
+                    decimal.TryParse(txtReturnQuantity.Text, out ReturnQuantity);
+                    diffenceQty = soldQty - balanceQty;
+                    string uomId = (rw.FindControl("lblUOMId") as Label).Text; ;
+                    string itemCompoundQty = (rw.FindControl("lblCompoundValue") as Label).Text;
+                    decimal.TryParse(itemCompoundQty, out decimal itemCompoundQuantity);
+                    //if (soldQty > 0 && txtVolume.Enabled)
+                    //{
+                    if (itemCompoundQuantity > 0M)
+                    {
+                        physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
+                        {
+                            Pk_ItemId = pk_ItemId,
+                            Quantity = soldQty * itemCompoundQuantity,
+                            DifferenceQuantity = diffenceQty * itemCompoundQuantity,
+                            ReturnQuantity = ReturnQuantity * itemCompoundQuantity,
+                        });
+                    }
+                    else
+                    {
+                        physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
+                        {
+                            Pk_ItemId = pk_ItemId,
+                            Quantity = soldQty,
+                            DifferenceQuantity = diffenceQty,
+                            ReturnQuantity = ReturnQuantity,
+                        });
+                    }
+                    //}
+                }
+
+                /**************************** Saving To New Physical Inventory Table ****************************************/
+                /*****************************************************************************************************/
+                physicalInventoryModel.StockPointId = (int)StockPointEnum.Store;
+
+                physicalInventoryModel.InitiateBy = Session["EId"].ToString();
+                if (!string.IsNullOrEmpty(txtInit.Text))
+                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+                physicalInventoryModel.App1 = arr[0].ToString();
+                physicalInventoryModel.Status = 0;
+                physicalInventoryModel.TotalQuantity = physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);
+                int screenMsgCode = new PhysicalInventoryProvider().SavePhysicalInventoryVoucher(physicalInventoryModel, (int)ItemCategoryEnum.ECigarette);
+                BindMilkGrid(physicalInventoryDocDate, Convert.ToInt32((int)ItemCategoryEnum.ECigarette));
+                tran.Commit(); contran.Close();
+                //lblMsg.Text = ScreenMessage.GetScreenMessage(screenMsgCode);
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Record saved successfully');", true);
+                return;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+                tran.Rollback();
+                //lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.SomethingWentWorng);
+            }
+
+        }
+        protected void btnSubmit_Click1(object sender, EventArgs e)
         {
             PhysicalInventoryModel physicalInventoryModel = new PhysicalInventoryModel();
             physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
@@ -315,8 +470,8 @@ namespace IMS.Audit
                     string uomId = (rw.FindControl("lblUOMId") as Label).Text; ;
                     string itemCompoundQty = (rw.FindControl("lblCompoundValue") as Label).Text;
                     decimal.TryParse(itemCompoundQty, out decimal itemCompoundQuantity);
-                    if (soldQty > 0 && txtVolume.Enabled)
-                    {
+                    //if (soldQty > 0 && txtVolume.Enabled)
+                    //{
                         if (itemCompoundQuantity > 0M)
                         {
                             physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Add(new PhysicalInventoryDetailModel
@@ -335,7 +490,7 @@ namespace IMS.Audit
                                 DifferenceQuantity = diffenceQty,
                             });
                         }
-                    }
+                    //}
                 }
 
                 /**************************** Saving To New Physical Inventory Table ****************************************/
@@ -346,11 +501,11 @@ namespace IMS.Audit
                 if (!string.IsNullOrEmpty(txtInit.Text))
                     physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
                 physicalInventoryModel.App1 = arr[0].ToString();
-                if (!string.IsNullOrEmpty(txtApp1.Text))
-                    physicalInventoryModel.App1Comment = txtApp1.Text.Trim();
-                physicalInventoryModel.App2 = arr[1].ToString();
-                if (!string.IsNullOrEmpty(txtApp2.Text))
-                    physicalInventoryModel.App2Comment = txtApp2.Text.Trim();              
+                //if (!string.IsNullOrEmpty(txtApp1.Text))
+                //    physicalInventoryModel.App1Comment = txtApp1.Text.Trim();
+                //physicalInventoryModel.App2 = arr[1].ToString();
+                //if (!string.IsNullOrEmpty(txtApp2.Text))
+                //    physicalInventoryModel.App2Comment = txtApp2.Text.Trim();              
 
 
                 physicalInventoryModel.TotalQuantity = physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);
@@ -358,8 +513,8 @@ namespace IMS.Audit
                 BindMilkGrid(physicalInventoryDocDate, Convert.ToInt32((int)ItemCategoryEnum.ECigarette));
                 tran.Commit(); contran.Close();
                 lblMsg.Text = ScreenMessage.GetScreenMessage(screenMsgCode);
-                UpdateStatus();
-                InsertConversation(0, "AECB", Session["EID"].ToString());
+                //UpdateStatus();
+                //InsertConversation(0, "AECB", Session["EID"].ToString());
                 lblMsg.Text = ScreenMessage.GetScreenMessage(screenMsgCode);
             }
             catch (Exception ex)
@@ -400,32 +555,14 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation] " + PhysicalInventoryID + ",'" + Session["EId"].ToString() + "','" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','AECB'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
+                sql = "EXEC [dbo].[usp_InsertConversation] " + PhysicalInventoryID + ",'" + Session["EId"].ToString() + "','" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','AECB'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {
 
-                throw ex ;
+                throw ex;
             }
         }
         private void FillConversation()
@@ -462,107 +599,50 @@ namespace IMS.Audit
                 throw ex;
             }
         }
-        private void GetCurrentStatusOfTransaction()
+        private void GetCurrentStatusOfTransaction(bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2,App3,App4,App5 FROM tbl_PhysicalInventory WHERE PhysicalInventoryID=" + PhysicalInventoryID + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + Pk_SalesDocId + ",'AECB'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt != null)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
                             btnForwardToManagement.Visible = true;
-                            //btnUpdate.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            EnableDisable();
-                            //btnAddCashToManagement.Visible = false;
-                            //btnAddEmployee.Visible = false;
-                            //ddlThirdPartyEmp.Enabled = false;
-                            //txtPaidtoEmployee.Enabled = false;
-
-                            //txtCashPaidToManagement.Enabled = false;
-                            //ddlToManagement.Enabled = false;
-                            //txtGiftCerti.Enabled = false;
-                            //txtCashLottoPayoutTill.Enabled = false;
-                            //txtCashShort.Enabled = false;
-                            // txtPayBy.Enabled = false;
-
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            //btnUpdate.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            btnForwardToManagement.Visible = false;
-                            btnReturnAuditor.Visible = true;
-                            //btnAddCashToManagement.Visible = false;
-                            //btnAddEmployee.Visible = false;
-                            //txtCashPaidToManagement.Enabled = false;
-                            //ddlToManagement.Enabled = false;
-                            //txtGiftCerti.Enabled = false;
-                            //txtCashLottoPayoutTill.Enabled = false;
-                            //txtCashShort.Enabled = false;
-                            //txtPayBy.Enabled = false;
-                            EnableDisable();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
                             btnSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            //btnAddCashToManagement.Visible = true;
-                            //btnAddEmployee.Visible = true;
-                            //txtCashPaidToManagement.Enabled = true;
-                            //ddlToManagement.Enabled = true;
-                            //txtGiftCerti.Enabled = true;
-                            //txtCashLottoPayoutTill.Enabled = true;
-                            //txtCashShort.Enabled = true;
-                            //txtPayBy.Enabled = true;
-                            //EnableDisable();
                         }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnSubmit.Visible = false; }
                     }
                     else
                     {
                         btnApproved.Visible = false;
-                        btnReturn.Visible = false;
                         btnSubmit.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        //btnAddCashToManagement.Visible = false;
-                        //btnAddEmployee.Visible = false;
-                        //txtCashPaidToManagement.Enabled = false;
-                        //ddlToManagement.Enabled = false;
-                        //txtGiftCerti.Enabled = false;
-                        //txtCashLottoPayoutTill.Enabled = false;
-                        //txtCashShort.Enabled = false;
-                        //txtPayBy.Enabled = false;
-                        EnableDisable();
-
                     }
-
+                }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    // EnableDisable();
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved == true)
+                {
+                    btnApproved.Visible = false;
+                    btnSubmit.Visible = false;
+                    btnForwardToManagement.Visible = false;
                 }
             }
             catch (Exception ex)
@@ -586,8 +666,7 @@ namespace IMS.Audit
                 cmd.ExecuteNonQuery();
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                Disable();
 
             }
             catch (Exception ex)
@@ -608,7 +687,7 @@ namespace IMS.Audit
             { 
                 if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_PhysicalInventory set IsReturn=0,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=4 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
+                    sql = "update tbl_PhysicalInventory set IsReturn=0,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=4 where  PhysicalInventoryID='" + PhysicalInventoryID + "'";
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -617,8 +696,7 @@ namespace IMS.Audit
                 InsertConversation(3, "AECB", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Physical inventory is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                Disable();
 
             }
             catch
@@ -626,6 +704,30 @@ namespace IMS.Audit
 
                 tran.Rollback();
                 contran.Close();
+            }
+        }
+        private void Disable()
+        {
+            btnApproved.Visible = false;
+            btnSubmit.Visible = false;
+            btnForwardToManagement.Visible = false;
+        }
+        protected void gvFuel_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName == "Invoice")
+            {
+                int index = Convert.ToInt32(e.CommandArgument);
+                GridViewRow row = gvFuel.Rows[index];
+                Label lblPurchasedQuantity = (Label)row.Cells[2].FindControl("lblPurchasedQuantity");
+                string date = txtDate.Text;
+                //Response.Redirect("../EOD/Invoice.aspx?date="+ date+"targe=_blank");
+                if (Convert.ToDecimal(lblPurchasedQuantity.Text) > 0)
+                {
+                    Session["EODDt"] = date;
+                    string url = $"../EOD/Invoice.aspx?d={Server.UrlEncode(date)}";
+                    string script = $"window.open('{url}', '_blank');";
+                    ClientScript.RegisterStartupScript(this.GetType(), "OpenNewTab", script, true);
+                }
             }
         }
     }

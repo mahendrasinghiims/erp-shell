@@ -416,18 +416,15 @@ namespace IMS.EOD
                         decimal soldAmount = 0, soldQty = 0;
                         decimal.TryParse(lblValueSold.Text, out soldAmount);
                         decimal.TryParse(txtVolume.Text, out soldQty);
-                        if (soldQty > 0)
+                        //decimal unitPirce = soldAmount / soldQty;
+                        salesDocVoucherModel.SaleVoucherDetailModelList.Add(new SubCategorySaleDocDetailModel
                         {
-                            decimal unitPirce = soldAmount / soldQty;
-                            salesDocVoucherModel.SaleVoucherDetailModelList.Add(new SubCategorySaleDocDetailModel
-                            {
 
-                                ItemSubCategoryId = pk_ItemId,
-                                //UnitPrice = unitPirce,
-                                Quantity = soldQty,
-                                NetAmount = soldAmount,
-                            });
-                        }
+                            ItemSubCategoryId = pk_ItemId,
+                            //UnitPrice = unitPirce,
+                            Quantity = soldQty,
+                            NetAmount = soldAmount,
+                        });
                     }
                     foreach (GridViewRow rw2 in gvUpload.Rows)
                     {

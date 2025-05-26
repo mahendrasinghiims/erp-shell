@@ -37,7 +37,7 @@ namespace IMS.EOD
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["mRoleID"] != null)
                 {
-                    if (Session["EODDt"].ToString() != "")
+                    if (Session["EODDt"]!=null)
                     {
                         txtDate.Text = Session["EODDt"].ToString();
                     }
@@ -76,7 +76,7 @@ namespace IMS.EOD
         {
             List<ItemCategoryModel> result = ProductItemProvider.GetItemCategoryForDropdown()
                 .Where(cc => cc.ItemCategoryId == (int)ItemCategoryEnum.Tobacco ||
-                cc.ItemCategoryId == (int)ItemCategoryEnum.Milk || cc.ItemCategoryId == (int)ItemCategoryEnum.ECigarette).ToList();
+                cc.ItemCategoryId == (int)ItemCategoryEnum.Milk || cc.ItemCategoryId == (int)ItemCategoryEnum.ECigarette || cc.ItemCategoryId == (int)ItemCategoryEnum.Other).ToList();
             result.Insert(0, new ItemCategoryModel
             {
                 ItemCategoryId = 0,
@@ -90,7 +90,7 @@ namespace IMS.EOD
         }
         private void BindItemsInGrid(int itemCategoryId = 0, int itemSubCategoryId = 0)
         {
-            if(ddlCategory.SelectedValue=="3")
+            if(ddlCategory.SelectedValue=="3" || ddlCategory.SelectedValue=="6")
             { ItemList = new StockTransferProvider().GetMilkItemsInternalStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString()); }
             else
             { ItemList = new StockTransferProvider().GetAllItemsInternalStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString()); }
@@ -120,65 +120,70 @@ namespace IMS.EOD
 
         protected void btnShift_Click(object sender, EventArgs e)
         {
-            btnShift.Enabled = false;
-            List<InternalStockTransferDetailModel> lstItem = new List<InternalStockTransferDetailModel>();
-            InternalStockTransferModel model = new InternalStockTransferModel();
-            string siteId = string.Empty;
-            if (Session["SId"] != null) siteId = Session["SId"].ToString();
-            else siteId = "1";
-            int fromStockPointId = 0, toStockPointId = 0, itemCategoryId = 0;
-            int.TryParse(ddlCategory.SelectedValue, out itemCategoryId);
-            //int.TryParse(ddlSitefrom.SelectedValue, out fromStockPointId);
-            //int.TryParse(ddlSiteTo.SelectedValue, out toStockPointId);
-            //model.FromStockPointId = fromStockPointId;
-            //model.ToStockPointId = toStockPointId;
-            model.SiteIdFrom = ddlSitefrom.SelectedValue;
-            model.SiteIdTo = ddlSiteTo.SelectedValue;
-            model.EmployeeId = Session["EId"].ToString();
-            model.CreatedBy = Session["EId"].ToString();
-            //model.StockTransferVoucherNumber = txtStockVoucherNo.Text.Trim();
-            model.StockTransferVoucherDate = Convert.ToDateTime(txtDate.Text);
-            model.SessionEntryDate = txtDate.Text.Trim();
-            model.ItemCategoryId = itemCategoryId;
-            foreach (GridViewRow row in gvItems.Rows)
+            if (ddlSiteTo.SelectedIndex > 0)
             {
-                StockTransferDetailModel items = new StockTransferDetailModel();
-                decimal itemQuantity = 0M;
-                string itemPrimaryKey = (row.FindControl("lblItemId") as Label).Text; ;
-                string uomId = (row.FindControl("lblUOMId") as Label).Text; ;
-                string uomName = (row.FindControl("lblUOMName") as Label).Text; ;
-                string itemCompoundQty = (row.FindControl("lblCompoundValue") as Label).Text;
-                string itemQty = (row.FindControl("lblTransferredQuantity") as TextBox).Text;
-                string uomValue = (row.FindControl("txtInventoryUOM") as Label).Text;
+                btnShift.Enabled = false;
+                List<InternalStockTransferDetailModel> lstItem = new List<InternalStockTransferDetailModel>();
+                InternalStockTransferModel model = new InternalStockTransferModel();
+                string siteId = string.Empty;
+                if (Session["SId"] != null) siteId = Session["SId"].ToString();
+                else siteId = "1";
+                int fromStockPointId = 0, toStockPointId = 0, itemCategoryId = 0;
+                int.TryParse(ddlCategory.SelectedValue, out itemCategoryId);
+                //int.TryParse(ddlSitefrom.SelectedValue, out fromStockPointId);
+                //int.TryParse(ddlSiteTo.SelectedValue, out toStockPointId);
+                //model.FromStockPointId = fromStockPointId;
+                //model.ToStockPointId = toStockPointId;
+                model.SiteIdFrom = ddlSitefrom.SelectedValue;
+                model.SiteIdTo = ddlSiteTo.SelectedValue;
+                model.EmployeeId = Session["EId"].ToString();
+                model.CreatedBy = Session["EId"].ToString();
+                //model.StockTransferVoucherNumber = txtStockVoucherNo.Text.Trim();
+                model.StockTransferVoucherDate = Convert.ToDateTime(txtDate.Text);
+                model.SessionEntryDate = txtDate.Text.Trim();
+                model.ItemCategoryId = itemCategoryId;
+                foreach (GridViewRow row in gvItems.Rows)
+                {
+                    StockTransferDetailModel items = new StockTransferDetailModel();
+                    decimal itemQuantity = 0M;
+                    string itemPrimaryKey = (row.FindControl("lblItemId") as Label).Text; ;
+                    string uomId = (row.FindControl("lblUOMId") as Label).Text; ;
+                    string uomName = (row.FindControl("lblUOMName") as Label).Text; ;
+                    string itemCompoundQty = (row.FindControl("lblCompoundValue") as Label).Text;
+                    string itemQty = (row.FindControl("lblTransferredQuantity") as TextBox).Text;
+                    string uomValue = (row.FindControl("txtInventoryUOM") as Label).Text;
 
-                decimal.TryParse(itemPrimaryKey, out decimal pkItemId);
-                decimal.TryParse(itemQty, out decimal quantity);
-                decimal.TryParse(itemCompoundQty, out decimal itemCompoundQuantity);
-                if ((int)ItemCategoryEnum.Tobacco == itemCategoryId || (int)ItemCategoryEnum.ECigarette == itemCategoryId)
-                {
-                    if (quantity != 0M)
+                    decimal.TryParse(itemPrimaryKey, out decimal pkItemId);
+                    decimal.TryParse(itemQty, out decimal quantity);
+                    decimal.TryParse(itemCompoundQty, out decimal itemCompoundQuantity);
+                    if ((int)ItemCategoryEnum.Tobacco == itemCategoryId || (int)ItemCategoryEnum.ECigarette == itemCategoryId)
                     {
-                        if (itemCompoundQuantity > 0M)
-                            itemQuantity = quantity * itemCompoundQuantity;
-                        else
-                            itemQuantity = quantity;
+                        if (quantity != 0M)
+                        {
+                            if (itemCompoundQuantity > 0M)
+                                itemQuantity = quantity * itemCompoundQuantity;
+                            else
+                                itemQuantity = quantity;
+                        }
                     }
+                    else
+                    {
+                        itemQuantity = quantity;
+                    }
+                    int.TryParse(uomId, out int uom_Id);
+                    if (itemQuantity != 0)
+                        model.InternalStockTransferDetailModelList.Add(new InternalStockTransferDetailModel { Pk_ItemId = pkItemId, ItemQuantity = itemQuantity });
                 }
-                else
+                if (model.InternalStockTransferDetailModelList.Count > 0)
                 {
-                    itemQuantity = quantity;
+                    int msgCode = new StockTransferProvider().SaveInternalStockTransferVoucher(model);
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Stock Transfred Successful..');", true);
+                    ddlCategory_SelectedIndexChanged(null, null);
                 }
-                int.TryParse(uomId, out int uom_Id);
-                if (itemQuantity != 0)
-                    model.InternalStockTransferDetailModelList.Add(new InternalStockTransferDetailModel { Pk_ItemId = pkItemId, ItemQuantity = itemQuantity });
+                else lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.FieldsCannotBeLeftBlank);
             }
-            if (model.InternalStockTransferDetailModelList.Count > 0)
-            {
-                int msgCode = new StockTransferProvider().SaveInternalStockTransferVoucher(model);
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Stock Transfred Successful..');", true);
-                ddlCategory_SelectedIndexChanged(null, null);
-            }
-            else lblMsg.Text = ScreenMessage.GetScreenMessage((int)ScreenMessageEnum.FieldsCannotBeLeftBlank);
+            else
+            { ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select transfred to..');", true); }
         }
     }
 }

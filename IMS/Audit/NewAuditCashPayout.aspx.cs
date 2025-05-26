@@ -101,7 +101,8 @@ namespace IMS.Audit
                 if (Session["mRoleID"] != null)
                 {
                     db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
-                    PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "' ORDER BY [EmpName]", "EmpName", "EmpId");
+                    //PayrollQuery.FillDDNon(ddlThirdPartyEmp, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "' ORDER BY [EmpName]", "EmpName", "EmpId");
+                    PayrollQuery.FillDDNon(ddlThirdPartyEmp, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                     ddlThirdPartyEmp.Items.Insert(0, new ListItem("---Select---", "0"));
                     //Query.FillDDNon(ddlEmployee, "SELECT [EmpId],[EmpName] FROM [tbl_Employee] ORDER BY [EmpName]", "EmpName", "EmpId");
                     //ddlEmployee.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -117,7 +118,8 @@ namespace IMS.Audit
                     ddlCashReceivedType.DataTextField = "PaymentType";
                     ddlCashReceivedType.DataBind();
 
-                    PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                    //PayrollQuery.FillDDNon(ddlCashreceived, "SELECT [EmpId],[EmpName] FROM [RetailERP].dbo.[tbl_Employee] WHERE [DesignationId]!='4' AND SiteId='" + Session["SId"].ToString() + "'  ORDER BY [EmpName]", "EmpName", "EmpId");
+                    PayrollQuery.FillDDNon(ddlCashreceived, "EXEC usp_GetEmployeeSiteAccess '" + Session["SId"].ToString() + "'", "EmpName", "EmpId");
                     ddlCashreceived.Items.Insert(0, new ListItem("---Select---", "0"));
                     ddlCashreceived.Items.Insert(1, new ListItem("ThirdPary", "Th0001"));
 
@@ -176,8 +178,7 @@ namespace IMS.Audit
 
                         PopulateRecordForStatus();
                         //PopulateRecord();
-                        BindVendorItemsGrid();
-                        GetCurrentStatusOfTransaction(_CashPayoutId);
+                        BindVendorItemsGrid();                        
                     }
                     if (txtCashReceived.Text != "" && txtCashInHand.Text != "")
                     {
@@ -189,6 +190,21 @@ namespace IMS.Audit
                 }
                 else { Response.Redirect("../default.aspx"); }
                 FillConversation();
+                fillForwardTo();
+            }
+        }
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
         }
         void BindReconcileifiles()
@@ -294,6 +310,7 @@ namespace IMS.Audit
                 dlImg.DataSource = fileResult;
                 dlImg.DataBind();
                 txtCashReceived.Text = result.CashRecieved.ToString();
+                GetCurrentStatusOfTransaction(_CashPayoutId, result.IsApproved);
                 //txtTotCPGross.Text = (Convert.ToDecimal(result.GrandTotalCashPaid.ToString()) - Convert.ToDecimal(txtPaidFromSafe.Text)).ToString();
                 txtTotAvailDepositeBank.Text = result.AvailableCashToDepositInBank.ToString();
                 txtDate.Text = result.TransactionDocDate.ToString("dd-MMM-yyyy");
@@ -378,14 +395,14 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-               
+
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
+                    sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=0,App2Comment='" + txtApp2.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
+                    sql = "update tbl_EODCashOut set IsReturn=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -397,11 +414,10 @@ namespace IMS.Audit
                 //cmd.ExecuteNonQuery();
 
                 InsertConversation(77, "CRP", Session["EID"].ToString()); //Forward to management
-                
+
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch (Exception ex)
@@ -418,14 +434,14 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-               
+
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=1,App1Comment='" + txtApp1.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  EODCashPayoutID='" + _CashPayoutId + "'";
+                    sql = "update tbl_EODCashOut set IsReturn=1,App1Comment='" + txtInit.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  EODCashPayoutID='" + _CashPayoutId + "'";
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=1,App2Comment='" + txtApp2.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  EODCashPayoutID='" + _CashPayoutId + "'";
+                    sql = "update tbl_EODCashOut set IsReturn=1,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  EODCashPayoutID='" + _CashPayoutId + "'";
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -434,8 +450,7 @@ namespace IMS.Audit
                 InsertConversation(0, "CRP", Session["EID"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                disable();
 
             }
             catch
@@ -463,11 +478,11 @@ namespace IMS.Audit
             //txtPayOut.Text = (Convert.ToDouble(txtCashPayOutTill.Text.Trim() != "" ? txtCashPayOutTill.Text : "0.000") +
             //    Convert.ToDouble(txtCashLottoPayoutTill.Text.Trim() != "" ? txtCashLottoPayoutTill.Text : "0.000")).ToString("0.000");
             txtPayOut.Text = (//Convert.ToDouble(txtCashPaidToSP.Text.Trim() != "" ? txtCashPaidToSP.Text : "0.000")
-                             //+ Convert.ToDouble(txtGiftCerti.Text.Trim() != "" ? txtGiftCerti.Text : "0.000")
-                             //+ Convert.ToDouble(txtCashShort.Text.Trim() != "" ? txtCashShort.Text : "0.000")
-                             //+ Convert.ToDouble(txtCashPaidToEmp.Text.Trim() != "" ? txtCashPaidToEmp.Text : "0.000")
-                             //+ Convert.ToDouble(txtCashPaidToMgt.Text.Trim() != "" ? txtCashPaidToMgt.Text : "0.000")
-                             + Convert.ToDouble(txtCashLottoPayoutTill.Text.Trim() != "" ? txtCashLottoPayoutTill.Text : "0.000")
+                              //+ Convert.ToDouble(txtGiftCerti.Text.Trim() != "" ? txtGiftCerti.Text : "0.000")
+                              //+ Convert.ToDouble(txtCashShort.Text.Trim() != "" ? txtCashShort.Text : "0.000")
+                              //+ Convert.ToDouble(txtCashPaidToEmp.Text.Trim() != "" ? txtCashPaidToEmp.Text : "0.000")
+                              //+ Convert.ToDouble(txtCashPaidToMgt.Text.Trim() != "" ? txtCashPaidToMgt.Text : "0.000")
+                             +Convert.ToDouble(txtCashLottoPayoutTill.Text.Trim() != "" ? txtCashLottoPayoutTill.Text : "0.000")
                              + Convert.ToDouble(txtCashPayOutTill.Text.Trim() != "" ? txtCashPayOutTill.Text : "0.00")
                              ).ToString("0.000");
             txtInternalPayOut.Text = (Convert.ToDouble(txtGiftCerti.Text.Trim() != "" ? txtGiftCerti.Text : "0.000")
@@ -539,7 +554,7 @@ namespace IMS.Audit
             if (!string.IsNullOrWhiteSpace(txtCashReceived.Text))
             {
                 //txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashInHand.Text.Trim() != "" ? txtCashInHand.Text : "0.000") - (Convert.ToDouble(txtTotCPGross.Text.Trim() != "" ? txtTotCPGross.Text : "0.000"))).ToString("0.00");
-                txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashReceived.Text)+ CashReceived - (Convert.ToDouble(txtInternalPayOut.Text) + Convert.ToDouble(txtPayOut.Text))).ToString();
+                txtTotAvailDepositeBank.Text = (Convert.ToDouble(txtCashReceived.Text) + CashReceived - (Convert.ToDouble(txtInternalPayOut.Text) + Convert.ToDouble(txtPayOut.Text))).ToString();
             }
             else
             {
@@ -917,20 +932,18 @@ namespace IMS.Audit
             try
             {
                 UpdateCashPayOut();
-                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-                contran = new SqlConnection(cmg);
-                contran.Open();
-                SqlTransaction tran = contran.BeginTransaction("mytran");
-                sql = "update tbl_EODCashOut set IsReturn=0,InitiateComment='" + txtInit.Text + "', Status=4 where  EODCashPayoutID=" + _CashPayoutId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(1, "CRP", Session["EID"].ToString()); //Update by initiator
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                //string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                //contran = new SqlConnection(cmg);
+                //contran.Open();
+                //SqlTransaction tran = contran.BeginTransaction("mytran");
+                //sql = "update tbl_EODCashOut set IsReturn=0,InitiateComment='" + txtInit.Text + "', Status=4 where  EODCashPayoutID=" + _CashPayoutId;
+                //cmd = new SqlCommand(sql, contran);
+                //cmd.Transaction = tran;
+                //cmd.ExecuteNonQuery();
+                //InsertConversation(1, "CRP", Session["EID"].ToString()); //Update by initiator
+                //tran.Commit();
+                //ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward back to auditor.');", true);
+                //disable();
             }
             catch (Exception ex)
             {
@@ -939,6 +952,159 @@ namespace IMS.Audit
         }
         private void UpdateCashPayOut()
         {
+            //try
+            //{
+            //    CashPayoutModel model = new CashPayoutModel();
+            //    CashPayoutDetailModel cashPayoutDetailModel = new CashPayoutDetailModel();
+            //    EODFileModel eodFileModel = new EODFileModel();
+            //    decimal cashRecieved, grandTotalCashPaid, availableCashToDepositInBank, actualBankDeposit, cashPayOutFromTill, cashLottoPayOutFromTill = 0M;
+            //    decimal totalPayout, cashPaidToStorePurchase, cashPaidToEmployee, cashPaidToManagement, cashShortAddedChange,
+            //        giftCertificateUSDollar, totalInternalCashPaid, ToSafeDrop, CashInHand, Difference, cashPaidFromSafe = 0M;
+            //    if (!string.IsNullOrWhiteSpace(txtCashReceived.Text))
+            //    {
+            //        db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
+            //        sql = "";
+            //        sql = "select * from [TBL_EMPLOYEEAPPROVAL] where FORM_NAME='Cashpayout' and [RequestedID]='1' and [SiteId]='" + Session["SId"].ToString() + "'";
+            //        DataReader = db.ExecuteReader(CommandType.Text, sql);
+            //        if (DataReader.Read())
+            //        {
+            //            arr.Add(DataReader.GetValue(5).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(6).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(7).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(8).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(9).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(10).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(14).ToString().Trim());
+            //            arr.Add(DataReader.GetValue(15).ToString().Trim());
+
+            //        }
+            //        else
+            //        {
+            //            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Approval authority details not filled. Contact Administrator.');", true);
+            //            return;
+            //        }
+            //        DataReader.Close();
+
+            //        DateTime initiateDate, transactionDocDate = DateTime.MinValue;
+            //        decimal.TryParse(txtCashReceived.Text.Trim(), out cashRecieved);
+            //        decimal.TryParse(txtTotCPGross.Text.Trim(), out grandTotalCashPaid);
+            //        decimal.TryParse(txtTotAvailDepositeBank.Text.Trim(), out availableCashToDepositInBank);
+            //        decimal.TryParse(txtActualBankDeposite.Text.Trim(), out actualBankDeposit);
+            //        decimal.TryParse(txtCashPayOutTill.Text.Trim(), out cashPayOutFromTill);
+            //        decimal.TryParse(txtCashLottoPayoutTill.Text.Trim(), out cashLottoPayOutFromTill);
+            //        decimal.TryParse(txtPaidFromSafe.Text.Trim(), out cashPaidFromSafe);
+            //        decimal.TryParse(txtPayOut.Text.Trim(), out totalPayout);
+            //        decimal.TryParse(txtCashPaidToSP.Text.Trim(), out cashPaidToStorePurchase);
+            //        decimal.TryParse(txtCashPaidToEmp.Text.Trim(), out cashPaidToEmployee);
+            //        decimal.TryParse(txtCashPaidToMgt.Text.Trim(), out cashPaidToManagement);
+            //        decimal.TryParse(txtCashShort.Text.Trim(), out cashShortAddedChange);
+            //        decimal.TryParse(txtGiftCerti.Text.Trim(), out giftCertificateUSDollar);
+            //        decimal.TryParse(txtCashPaid.Text.Trim(), out totalInternalCashPaid);
+            //        decimal.TryParse(txtTotCashPaid.Text.Trim(), out totalInternalCashPaid);
+            //        decimal.TryParse(txtSafeDrop.Text.Trim(), out ToSafeDrop);
+            //        decimal.TryParse(txtCashInHand.Text.Trim(), out CashInHand);
+            //        decimal.TryParse(txtDifference.Text.Trim(), out Difference);
+
+            //        DateTime.TryParse(txtDate.Text.Trim(), out initiateDate);
+            //        model.EODCashpayoutId = _CashPayoutId;
+            //        model.CompId = _CompanyId;
+            //        model.SiteId = _SiteId;
+            //        model.CashRecieved = cashRecieved;
+            //        model.GrandTotalCashPaid = grandTotalCashPaid;
+            //        model.AvailableCashToDepositInBank = availableCashToDepositInBank;
+            //        model.ActualBankDeposit = actualBankDeposit;
+            //        model.InitiateDate = initiateDate;
+            //        model.TransactionDocId = txtDocNo.Text.Trim();
+            //        model.TransactionDocDate = _sessionEntryDate;
+            //        if (_lstCashPayoutDetail.Count > 0)
+            //            model.CashPayoutModelList.AddRange(_lstCashPayoutDetail);
+            //        model.CashPayOutFromTill = cashPayOutFromTill;
+            //        model.CashLottoPayOutFromTill = cashLottoPayOutFromTill;
+            //        model.CashPayoutFromDrawer = cashPaidFromSafe;
+            //        model.TotalPayout = totalPayout;
+            //        if (_lstCashPayoutInvoice.Count > 0)
+            //        {
+            //            foreach (var itemCashPayout in _lstCashPayoutInvoice)
+            //            {
+            //                eodFileModel.SaleLink = itemCashPayout.SaleLink;
+            //                eodFileModel.PhysicalName = itemCashPayout.PhysicalName;
+            //                eodFileModel.Description = itemCashPayout.Description;
+            //                model.EODFileModelList.Add(itemCashPayout);
+            //            }
+            //        }
+            //        if (_lstInternalCashPayoutInvoice.Count > 0)
+            //        {
+            //            foreach (var itemInternalCashPayout in _lstInternalCashPayoutInvoice)
+            //            {
+            //                eodFileModel.SaleLink = itemInternalCashPayout.SaleLink;
+            //                eodFileModel.PhysicalName = itemInternalCashPayout.PhysicalName;
+            //                eodFileModel.Description = itemInternalCashPayout.Description;
+            //                model.EODFileModelList.Add(itemInternalCashPayout);
+            //            }
+            //        }
+            //        if (lstEmp.Count > 0)
+            //        {
+            //            foreach (var employee in lstEmp)
+            //            {
+            //                model.CashPayoutEmployeeList.Add(employee);
+            //            }
+            //        }
+            //        if (lstManagementEmp.Count > 0)
+            //        {
+            //            foreach (var mgmtEmployee in lstManagementEmp)
+            //            {
+            //                model.CashPayoutManagementEmployeeList.Add(mgmtEmployee);
+            //            }
+            //        }
+            //        if (lstEmpReceived.Count > 0)
+            //        {
+            //            foreach (var employee in lstEmpReceived)
+            //            {
+            //                model.CashPayoutReceivedList.Add(employee);
+            //            }
+            //        }
+            //        model.CashPaidToStorePurchase = cashPaidToStorePurchase;
+            //        model.CashPaidToEmployee = cashPaidToEmployee;
+            //        model.CashPaidToEmmployeeName = ddlThirdPartyEmp.SelectedValue.ToString();
+            //        model.CashPaidToManagement = cashPaidToManagement;
+            //        model.CashPaidToManagementName = ddlToManagement.SelectedValue.ToString();
+            //        model.CashShortAddedChange = cashShortAddedChange;
+            //        model.GiftCertificateUSDollar = giftCertificateUSDollar;
+            //        model.TotalInternalCashPaid = totalInternalCashPaid;
+            //        model.PaymentBy = txtPayBy.Text.Trim();
+            //        model.InitiateComment = txtInit.Text.Trim();
+            //        model.InitiateBy = Session["EId"].ToString();
+            //        model.InitiateDate = DateTime.Now;
+            //        model.App1 = arr[0].ToString();
+            //        model.App1Comment = null;
+            //        model.App2 = arr[1].ToString();
+            //        model.App2Comment = null;
+            //        model.App3 = arr[2].ToString();
+            //        model.App3Comment = null;
+            //        if (Session["mRoleID"].ToString() == "3")
+            //            model.IsApproved = true;
+            //        else
+            //            model.IsApproved = false;
+            //        model.ToSafeDrop = ToSafeDrop;
+            //        model.CashInHand = CashInHand;
+            //        model.Difference = Difference;
+            //        var msgCode = new CashPayOutProvider().SaveUpdateCashPayout(model);
+            //        _lstCashPayoutDetail = new List<CashPayoutDetailModel>();
+            //        _lstCashPayoutInvoice = new List<EODFileModel>();
+            //        _lstInternalCashPayoutInvoice = new List<EODFileModel>();
+            //        lstEmp = new List<CashPayoutDetailModel>();
+            //        ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "Audit/NewAuditCashPayout.aspx';", true);
+            //    }
+            //    else
+            //    {
+            //        ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please enter cash recieved!');", true);
+            //    }
+            //}
+            //catch (Exception)
+            //{
+
+            //    throw;
+            //}
             try
             {
                 CashPayoutModel model = new CashPayoutModel();
@@ -1002,7 +1168,7 @@ namespace IMS.Audit
                     model.ActualBankDeposit = actualBankDeposit;
                     model.InitiateDate = initiateDate;
                     model.TransactionDocId = txtDocNo.Text.Trim();
-                    model.TransactionDocDate = _sessionEntryDate;
+                    model.TransactionDocDate = initiateDate;
                     if (_lstCashPayoutDetail.Count > 0)
                         model.CashPayoutModelList.AddRange(_lstCashPayoutDetail);
                     model.CashPayOutFromTill = cashPayOutFromTill;
@@ -1075,12 +1241,16 @@ namespace IMS.Audit
                     model.ToSafeDrop = ToSafeDrop;
                     model.CashInHand = CashInHand;
                     model.Difference = Difference;
+                    model.CashOnHand =0;
+                    model.CarWash = 0;
+                    //model.PaymentTypeId = Convert.ToInt32(ddlpaymenttype.SelectedValue);
+                    model.CashReceivedRentOther = 0; ;
                     var msgCode = new CashPayOutProvider().SaveUpdateCashPayout(model);
                     _lstCashPayoutDetail = new List<CashPayoutDetailModel>();
                     _lstCashPayoutInvoice = new List<EODFileModel>();
                     _lstInternalCashPayoutInvoice = new List<EODFileModel>();
                     lstEmp = new List<CashPayoutDetailModel>();
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !'); window.location='" + Request.ApplicationPath + "Audit/NewAuditCashPayout.aspx';", true);
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Successfully saved !');", true);
                 }
                 else
                 {
@@ -1095,26 +1265,32 @@ namespace IMS.Audit
         }
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
-                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-                contran = new SqlConnection(cmg);
-                contran.Open();
-                SqlTransaction tran = contran.BeginTransaction("mytran");
-                sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtApp1.Text + "', Status=2 where  EODCashPayoutID=" + _CashPayoutId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "CRP", Session["EID"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
+                try
+                {
+                    string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                    contran = new SqlConnection(cmg);
+                    contran.Open();
+                    SqlTransaction tran = contran.BeginTransaction("mytran");
+                    sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=2 where  EODCashPayoutID=" + _CashPayoutId;
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "CRP", Session["EID"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Cashpayout is forward to next level.');", true);
+                    disable();
 
+                }
+                catch (Exception ex)
+                {
+
+                }
             }
-            catch (Exception ex)
+            else
             {
-
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
 
@@ -1131,123 +1307,55 @@ namespace IMS.Audit
                 ((Button)item.FindControl("btnDelete")).Visible = false;
             }
         }
-        private void GetCurrentStatusOfTransaction(decimal EODCashpayoutID)
+        private void GetCurrentStatusOfTransaction(decimal EODCashpayoutID, bool IsApproved)
         {
             try
             {
                 sql = "";
-                sql = "SELECT Status,InitiateBy,App1,App2,App3,App4,App5 FROM tbl_EODCashOut WHERE EODCashpayoutID=" + EODCashpayoutID + "";
+                sql = "EXEC usp_GetTransactionCurrentStatus " + _CashPayoutId + ",'CRP'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnForwardToManagement.Visible = true;
-                            btnUpdate.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            btnAddCashToManagement.Visible = false;
-                            btnAddEmployee.Visible = false;
-                            ddlThirdPartyEmp.Enabled = false;
-                            txtPaidtoEmployee.ReadOnly = true;
-
-                            txtCashPaidToManagement.ReadOnly = true;
-                            ddlToManagement.Enabled = false;
-                            txtGiftCerti.ReadOnly = true;
-                            txtCashLottoPayoutTill.ReadOnly = true;
-                            txtCashShort.ReadOnly = true;
-                            txtPayBy.Enabled = false;
-                            EnableDisable();
+                            btnForwardToManagement.Visible = true; btnUpdate.Visible = true;
                         }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnUpdate.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            btnForwardToManagement.Visible = false;
-                            btnAddCashToManagement.Visible = false;
-                            btnAddEmployee.Visible = false;
-                            txtCashPaidToManagement.Enabled = false;
-                            ddlToManagement.Enabled = false;
-                            txtGiftCerti.ReadOnly = true;
-                            txtCashLottoPayoutTill.ReadOnly = true;
-                            txtCashShort.ReadOnly = false;
-                            txtPayBy.Enabled = false;
-                            EnableDisable();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["InitiateBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
-                            btnUpdate.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            btnAddCashToManagement.Visible = true;
-                            btnAddEmployee.Visible = true;
-                            txtCashPaidToManagement.Enabled = true;
-                            ddlToManagement.Enabled = true;
-                            txtGiftCerti.ReadOnly = false;
-                            txtCashLottoPayoutTill.ReadOnly = false;
-                            txtCashShort.ReadOnly = false;
-                            txtPayBy.Enabled = true;
-                        }
-                        else
-                        {
-                            btnApproved.Visible = false;
-                            btnReturn.Visible = false;
-                            btnUpdate.Visible = false;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                            btnAddCashToManagement.Visible = false;
-                            btnAddEmployee.Visible = false;
-                            txtCashPaidToManagement.Enabled = false;
-                            ddlToManagement.Enabled = false;
-                            txtGiftCerti.ReadOnly = true;
-                            txtCashLottoPayoutTill.ReadOnly = true;
-                            txtCashShort.ReadOnly = true;
-                            txtPayBy.Enabled = false;
-                            EnableDisable();
-                        }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnUpdate.Visible = false; }
                     }
                     else
                     {
                         btnApproved.Visible = false;
-                        btnReturn.Visible = false;
-                        btnUpdate.Visible = false;
                         btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        btnAddCashToManagement.Visible = false;
-                        btnAddEmployee.Visible = false;
-                        txtCashPaidToManagement.Enabled = false;
-                        ddlToManagement.Enabled = false;
-                        txtGiftCerti.ReadOnly = true;
-                        txtCashLottoPayoutTill.ReadOnly = true;
-                        txtCashShort.ReadOnly = true;
-                        txtPayBy.Enabled = false;
+                        btnUpdate.Visible = false;
                         EnableDisable();
                     }
+                    //EnableDisable();
 
                 }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    //EnableDisable();
+                    //btnUpdate.Visible = false;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                else
+                {
+                    btnUpdate.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+                if (IsApproved)
+                {
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = false;
+                    btnUpdate.Visible = false;
+                    EnableDisable();
+                }
+
             }
             catch (Exception ex)
             {
@@ -1268,8 +1376,8 @@ namespace IMS.Audit
                 EmployeeCode = ddlThirdPartyEmp.SelectedValue.ToString(),
                 CreatedBy = Session["EId"].ToString(),
                 SessionEntryDate = Convert.ToDateTime(txtDate.Text),
-                PaymentTypeId=Convert.ToInt32(ddlpaymenttype.SelectedValue),
-                PaymentType=ddlpaymenttype.SelectedItem.Text
+                PaymentTypeId = Convert.ToInt32(ddlpaymenttype.SelectedValue),
+                PaymentType = ddlpaymenttype.SelectedItem.Text
             });
             lstEmp = lstEmployee;
             gvInternalPayment.DataSource = lstEmp;
@@ -1315,27 +1423,8 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  " + _CashPayoutId + "," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','CPO'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + _CashPayoutId + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','CRP'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {
@@ -1348,7 +1437,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='CPO' AND TransactionID=" + _CashPayoutId + " ORDER BY Datetime DESC";
+                sql = "SELECT TransactionID,dbo.udf_Emp(ForwardedBy)ForwardedBy,dbo.udf_Emp(ForwardedTo)ForwardedTo,Remarks,Datetime FROM Tbl_Conversation WHERE TransactionType='CRP' AND TransactionID=" + _CashPayoutId + " ORDER BY Datetime DESC";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
                 if (dt.Rows.Count > 0)
                 {
@@ -1445,6 +1534,12 @@ namespace IMS.Audit
             {
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", ex.Message, true);
             }
+        }
+        private void disable()
+        {
+            btnApproved.Visible = false;
+            btnForwardToManagement.Visible = false;
+            btnUpdate.Visible = false;
         }
     }
 }

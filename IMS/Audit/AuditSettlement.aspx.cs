@@ -63,8 +63,23 @@ namespace IMS.Audit
                     }
                     GetCurrentStatusOfTransaction();
                     FillConversation();
+                    fillForwardTo();
                 }
 
+            }
+        }
+        private void fillForwardTo()
+        {
+            DataTable dt = Query.ShowResult.FetchDataTable("EXEC usp_getforwardto '" + Session["EId"].ToString() + "','" + Session["SId"].ToString() + "'");
+            if (dt.Rows.Count > 0)
+            {
+
+                ddlForwardTo.Items.Clear();
+                ddlForwardTo.DataSource = dt;
+                ddlForwardTo.DataTextField = "EmpName";
+                ddlForwardTo.DataValueField = "ForwardedTo";
+                ddlForwardTo.DataBind();
+                ddlForwardTo.Items.Insert(0, "<-Select->");
             }
         }
         void GetSettlementRecord(decimal id)
@@ -75,7 +90,7 @@ namespace IMS.Audit
             {
                 bool isSubmitted = model.IsSubmitted;
                 txtDocNo.Text = model.VoucherNo;
-                txtApp1.Text = model.InitiatorComment;
+                txtInit.Text = model.InitiatorComment;
                 ddlSite.SelectedValue = model.SiteId;
                 _SettlementList = model.SettlementVoucherDetailModelList;
                 int i = 0;
@@ -1068,7 +1083,7 @@ namespace IMS.Audit
             }
             SettlementVoucherModel model = new SettlementVoucherModel();
 
-            
+
 
             decimal id = 0M;
             if (ViewState["SettlementVoucherId"] != null)
@@ -1079,7 +1094,7 @@ namespace IMS.Audit
             model.VoucherDate = Convert.ToDateTime(txtDate.Text);
             model.StrVoucherDate = txtDate.Text;
             model.CreatedBy = Session["EId"].ToString();
-            model.InitiatorComment = txtApp1.Text.Trim();
+            model.InitiatorComment = txtInit.Text.Trim();
             model.IsSubmitted = false;
             model.App1 = arr[0].ToString();
             model.App2 = arr[1].ToString();
@@ -1194,7 +1209,7 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-                
+
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
                     sql = "update Tbl_SettlementVoucher set IsReturned=0, Status=3,IsApproved=1, ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SettlementVoucherID=" + SettlementVoucherId;
@@ -1209,9 +1224,7 @@ namespace IMS.Audit
                 InsertConversation(77, "ASA", Session["EId"].ToString()); //Forward to management
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Settlement is approved.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch (Exception ex)
             {
@@ -1228,7 +1241,7 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-                
+
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
                     sql = "update Tbl_SettlementVoucher set IsReturned=1,Status=1 where  SettlementVoucherID=" + SettlementVoucherId;
@@ -1244,9 +1257,7 @@ namespace IMS.Audit
                 InsertConversation(0, "ASA", Session["EId"].ToString());
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Settlement is returned back to initiator.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                disable();
             }
             catch
             {
@@ -1288,7 +1299,7 @@ namespace IMS.Audit
             SqlTransaction tran = contran.BeginTransaction("mytran");
             try
             {
-                
+
                 sql = "update Tbl_SettlementVoucher set IsReturned=0 ,Status=4 where  SettlementVoucherID=" + SettlementVoucherId;
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -1296,9 +1307,7 @@ namespace IMS.Audit
                 InsertConversation(1, "ASA", Session["EId"].ToString()); //Update by initiator
                 tran.Commit();
                 ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Settelement is forward back to auditor.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-
+                disable();
             }
             catch (Exception ex)
             {
@@ -1311,64 +1320,29 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT Status,App1,App2,CreatedBy FROM Tbl_SettlementVoucher WHERE SettlementVoucherID=" + SettlementVoucherId;
+                sql = "EXEC usp_GetTransactionCurrentStatus " + SettlementVoucherId + ",'ASA'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
-                if (dt.Rows.Count > 0)
+                if (Session["mRoleID"].ToString() == "3" || Session["mRoleID"].ToString() == "4")
                 {
-                    if (dt.Rows[0]["Status"].ToString() == "0" || dt.Rows[0]["Status"].ToString() == "4") // 0 initial status.
+                    if (dt.Rows.Count > 0)
                     {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App1"].ToString())
+                        if (Session["EId"].ToString() == dt.Rows[0]["ForwardedTo"].ToString())
                         {
                             btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnForwardToManagement.Visible = true;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = true;
-                            txtApp2.Enabled = false;
-                            btnReSubmit.Visible = false;
-                            DisableEnable();
+                            btnForwardToManagement.Visible = true; btnReSubmit.Visible = true;
                         }
+                        else { btnApproved.Visible = false; btnForwardToManagement.Visible = false; btnReSubmit.Visible = false; }
                     }
-                    else if (dt.Rows[0]["Status"].ToString() == "2") // 2 Forward To Management status.
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["App2"].ToString())
-                        {
-                            btnApproved.Visible = true;
-                            btnReturn.Visible = true;
-                            btnReSubmit.Visible = false;
-                            txtInit.Enabled = false;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = true;
-                            btnForwardToManagement.Visible = false;
-                            DisableEnable();
-                        }
-                    }
-                    else if (dt.Rows[0]["Status"].ToString() == "1")
-                    {
-                        if (Session["EId"].ToString() == dt.Rows[0]["CreatedBy"].ToString())
-                        {
-                            btnReturn.Visible = false;
-                            btnApproved.Visible = false;
-                            btnReSubmit.Visible = true;
-                            btnForwardToManagement.Visible = false;
-                            txtInit.Enabled = true;
-                            txtApp1.Enabled = false;
-                            txtApp2.Enabled = false;
-                        }
-                    }
-                    else
-                    {
-                        btnApproved.Visible = false;
-                        btnReturn.Visible = false;
-                        btnReSubmit.Visible = false;
-                        btnForwardToManagement.Visible = false;
-                        txtInit.Enabled = false;
-                        txtApp1.Enabled = false;
-                        txtApp2.Enabled = false;
-                        DisableEnable();
-                    }
-
+                    //DisableEnable();
+                    btnReSubmit.Visible = true;
                 }
+                else
+                {
+                    btnReSubmit.Visible = true;
+                    btnApproved.Visible = false;
+                    btnForwardToManagement.Visible = true;
+                }
+
             }
             catch (Exception ex)
             {
@@ -1379,28 +1353,33 @@ namespace IMS.Audit
 
         protected void btnForwardToManagement_Click(object sender, EventArgs e)
         {
-            string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
-            contran = new SqlConnection(cmg);
-            contran.Open();
-            SqlTransaction tran = contran.BeginTransaction("mytran");
-            try
+            if (ddlForwardTo.SelectedIndex > 0 && txtInit.Text != "")
             {
-                
-                sql = "update Tbl_SettlementVoucher set IsReturned=0,Status=2 where  SettlementVoucherID=" + SettlementVoucherId;
-                cmd = new SqlCommand(sql, contran);
-                cmd.Transaction = tran;
-                cmd.ExecuteNonQuery();
-                InsertConversation(2, "ASA", Session["EId"].ToString()); //Forward to management
-                tran.Commit();
-                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Settelement is forward to management.');", true);
-                btnApproved.Visible = false;
-                btnReturn.Visible = false;
-                btnForwardToManagement.Visible = false;
+                string cmg = System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString();
+                contran = new SqlConnection(cmg);
+                contran.Open();
+                SqlTransaction tran = contran.BeginTransaction("mytran");
+                try
+                {
+
+                    sql = "update Tbl_SettlementVoucher set IsReturned=0,Status=2 where  SettlementVoucherID=" + SettlementVoucherId;
+                    cmd = new SqlCommand(sql, contran);
+                    cmd.Transaction = tran;
+                    cmd.ExecuteNonQuery();
+                    InsertConversation(2, "ASA", Session["EId"].ToString()); //Forward to management
+                    tran.Commit();
+                    ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Settelement is forward to management.');", true);
+                    disable();
+                }
+                catch (Exception ex)
+                {
+                    tran.Rollback();
+                    contran.Close();
+                }
             }
-            catch (Exception ex)
+            else
             {
-                tran.Rollback();
-                contran.Close();
+                ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Please select forward to and enter remark');", true);
             }
         }
 
@@ -1409,27 +1388,8 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "SELECT ForwardedTo FROM Tbl_AuditFlow WHERE FlowType='" + FlowType + "' AND ForwardedBy='" + ForwardedBy + "' and AuditStatus=" + Status;
-                DataTable dtFlow = Query.ShowResult.FetchDataTable(sql);
-                if (dtFlow.Rows.Count > 0)
-                {
-                    string Remark = "";
-                    if (txtInit.Enabled == true)
-                    { Remark = txtInit.Text; }
-                    else if (txtApp1.Enabled == true)
-                    {
-                        Remark = txtApp1.Text;
-                    }
-                    else if (txtApp2.Enabled == true)
-                    { Remark = txtApp2.Text; }
-                    sql = "";
-                    //string str = "EXEC [dbo].[usp_GetCurrentStatusBankDrops]  " + _CashPayoutId + ",'" + dtFlow.Rows[0][0].ToString() + "' " + Convert.ToInt32(Session["EId"]) + "";
-                    sql = "EXEC [dbo].[usp_InsertConversation]  '1'," + Session["EId"].ToString() + ",'" + dtFlow.Rows[0][0].ToString() + "','" + Remark + "','ASA'";
-                    bool val = Query.ShowResult.DMLanguage(sql);
-
-                }
-
-
+                sql = "EXEC [dbo].[usp_InsertConversation]  '1'," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ASA'";
+                bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
             {
@@ -1455,6 +1415,12 @@ namespace IMS.Audit
 
                 throw;
             }
+        }
+        private void disable()
+        {
+            btnForwardToManagement.Visible = false;
+            btnApproved.Visible = false;
+            btnReSubmit.Visible = false;
         }
     }
 }

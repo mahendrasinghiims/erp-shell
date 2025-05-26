@@ -625,7 +625,25 @@ namespace IMSDataProvider
             }
         }
         #endregion
-
+        public List<CommonModel> GetSiteBySiteId(string SiteCode)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<CommonModel> result = db.tbl_Site.Where(cc => cc.SiteCode == SiteCode).Select(cc => new CommonModel
+                    {
+                        SiteId = cc.SiteCode,
+                        SiteName = cc.SiteName
+                    }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception)
+            {
+                return new List<CommonModel>();
+            }
+        }
         public CommonModel GetApproversId(string formName, string siteId)
         {
             using (RetailERPEntities db = new RetailERPEntities())

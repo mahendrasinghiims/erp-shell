@@ -92,6 +92,32 @@
             parentDiv.appendChild(scrollableDiv);
         }
     </script>
+    <script type="text/javascript">
+        function highlightRow(element) {
+            // Get the parent row of the textbox
+            var row = element.closest('tr');
+            // Check if the value is not empty
+            if (element.value.trim() !== "") {
+                // Change the background color of the row
+                row.style.backgroundColor = "#ffcccc"; // Light red
+            } else {
+                // Reset the background color if empty
+                row.style.backgroundColor = "";
+            }
+        }
+        function highlightRowReturn(element) {
+            // Get the parent row of the textbox
+            var row = element.closest('tr');
+            // Check if the value is not empty
+            if (element.value.trim() !== "") {
+                // Change the background color of the row
+                row.style.backgroundColor = "#8bc992"; // Light red
+            } else {
+                // Reset the background color if empty
+                row.style.backgroundColor = "";
+            }
+        }
+</script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
     <%--<asp:ScriptManager ID="ScriptManager1" runat="server">

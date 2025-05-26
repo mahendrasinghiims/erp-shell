@@ -317,6 +317,7 @@
                 }));
             });
         }
+
         function bindTable() {
             let siteId = $("#ddlSite").val() || "";
             var compId = $('#ddlCompany option:selected').val();
@@ -380,7 +381,9 @@
 
                                 // Initialize total hours for each employee
                                 let totalHours = Array(noOfEmp).fill(0);
-
+                                let totalWorkingHours = 0;
+                                let totalBusinessHours = 0;
+                                let totalDiff = 0;
                                 for (let d = 1; d <= data.NumOfDaysInMonth; d++) {
                                     someRow = someRow + '<tr>';
                                     let innerTableRow = '';
@@ -394,6 +397,10 @@
                                         innerTableRow = innerTableRow + '<td style="width: 60px; min-width: 60px;max-width: 60px;">' + empData[0].Timings + '</td>' +
                                             '<td style="width: 60px; min-width: 60px;max-width: 60px;"> ' + empData[0].StrHours + ' </td>';
                                     }
+
+                                    totalWorkingHours += parseFloat(rowDate[rowDate.length - 1].WorkingHours || 0);
+                                    totalBusinessHours += parseFloat(data.TimesheetDetail[0].BusinessHours || 0);
+                                    totalDiff += parseFloat(rowDate[rowDate.length - 1].HoursDifference || 0);
 
                                     innerTableRow = innerTableRow +
                                         '<td > - </td>' // Placeholder for Total Hours
@@ -411,7 +418,11 @@
                                 totalHours.forEach((total) => {
                                     totalRow += `<td colspan="2" style="font-weight:bold;text-align:right">${total.toFixed(2)}</td>`;
                                 });
-                                totalRow += '<td colspan="4"></td></tr>';
+                                totalRow +=`<td style="font-weight:bold;"> - </td>`
+                                +`<td style="font-weight:bold;">${totalWorkingHours.toFixed(2)}</td>`
+                                +`<td style="font-weight:bold;">${totalBusinessHours.toFixed(2)}</td>`
+                                +`<td style="font-weight:bold;">${totalDiff.toFixed(2)}</td><td></td></tr>`;
+                                totalRow += '</tr>';
                                 someRow += totalRow;
 
                                 someRow = someRow + '</table>';
