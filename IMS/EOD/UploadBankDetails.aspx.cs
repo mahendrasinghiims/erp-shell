@@ -117,7 +117,7 @@ namespace IMS.EOD
                                     CreditAmount = values[6],
                                     PrincipalBalanceAmount = values[7],
                                     ExtendedText = values[8],
-                                    BankReferenceNumber = values[9]
+                                    //BankReferenceNumber = values[9]
                                 };
                                 csvData.Add(transaction);
                             }
@@ -332,7 +332,7 @@ namespace IMS.EOD
                 {
                     //if (ddlType.SelectedIndex == 1)
                     //{
-                    if (Query.ShowResult.DMLanguage("DELETE FROM [BankTrans] WHERE [SiteId]='" + ddlSite.SelectedValue + "' AND Bank='" + ddlBank.SelectedItem + "' AND TransactionType='" + "BDropInv" + "'"))
+                    if (Query.ShowResult.DMLanguage("DELETE FROM [BankTrans] WHERE [SiteId]='" + ddlSite.SelectedValue + "' AND Bank='" + ddlBank.SelectedItem + "' AND TransactionType='" +"BDropInv" + "'"))
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Records Deleted Successfully.');", true);
                         BindGridview();

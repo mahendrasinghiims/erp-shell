@@ -363,7 +363,7 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                decimal id = db.tbl_EODCashOut.Where(cc => cc.InitiateBy == loginId && cc.TransactionDocDate == sessionEntryDate && cc.SiteId == SiteCode).Select(cc => cc.EODCashpayoutID).FirstOrDefault();
+                decimal id = db.tbl_EODCashOut.Where(cc => cc.TransactionDocDate == sessionEntryDate && cc.SiteId == SiteCode).Select(cc => cc.EODCashpayoutID).FirstOrDefault();
                 return id;
             }
         }

@@ -73,7 +73,7 @@ namespace IMS.Common
                         }
                     }
                     if (Session["SiteInfo"].ToString().Length > 10)
-                        Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [VendorId]='" + Session["VId"].ToString() + "' AND [SiteCode] IN(" + Session["SiteInfo"].ToString() + ") ORDER BY [SiteName]", "SiteName", "SiteCode");
+                        Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [VendorId]='" + Session["VId"].ToString() + "' AND [SiteCode] IN('" + Session["SiteInfo"].ToString() + ") ORDER BY [SiteName]", "SiteName", "SiteCode");
                     else
                         Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [VendorId]='" + Session["VId"].ToString() + "' AND [SiteCode] IN('" + Session["SiteInfo"].ToString() + "') ORDER BY [SiteName]", "SiteName", "SiteCode");
                     ddlSite.SelectedValue = Session["SId"].ToString();
@@ -83,7 +83,7 @@ namespace IMS.Common
                     }
                     else
                     {
-                        ddlSite.Enabled = true;
+                        ddlSite.Enabled = false;
                     }
                     _siteId = ddlSite.SelectedValue.ToString();
                     BindMonthlyFuelGrid();
@@ -449,7 +449,7 @@ namespace IMS.Common
             var firstDayOfMonth = new DateTime(date.Year, date.Month, 1);
             var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             var fuelList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Fuel, _siteId);
-            var TobaccoList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tobacco, _siteId);
+            var TobaccoList = new CommonProvider().GetDeoSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tobacco, _siteId);
             var LottoList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Lotto, _siteId);
             var MilkList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Milk, _siteId);
             var OtherList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Other, _siteId);
@@ -494,16 +494,18 @@ namespace IMS.Common
             var firstDayOfMonth = new DateTime(date.Year, date.Month, 1);
             var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             var fuelList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Fuel, _siteId);
-            var TobaccoList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tobacco, _siteId);
+            var TobaccoList = new CommonProvider().GetDeoSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tobacco, _siteId);
             var LottoList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Lotto, _siteId);
             var MilkList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Milk, _siteId);
-            var TenderList = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tender, _siteId);
-            decimal fuelAmount, tobaccoAmount, lottoAmount, milkAmount, tenderAmount = 0M;
+            var TenderList = new CommonProvider().GetDeoTenderDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Tender, _siteId);
+            var wwflist = new CommonProvider().GetSalesDocVoucherTotalAmount(firstDayOfMonth, lastDayOfMonth, ItemCategoryEnum.Other, _siteId);
+            decimal fuelAmount, tobaccoAmount, lottoAmount, milkAmount, tenderAmount = 0M, wwfAmount = 0M;
             fuelAmount = fuelList.Sum(cc => cc.TotalAmount);
             tobaccoAmount = TobaccoList.Sum(cc => cc.TotalAmount);
             lottoAmount = LottoList.Sum(cc => cc.TotalAmount);
             milkAmount = MilkList.Sum(cc => cc.TotalAmount);
             tenderAmount = TenderList.Sum(cc => cc.TotalAmount);
+            wwfAmount = wwflist.Sum(cc => cc.TotalAmount);
             if (fuelAmount > 0M)
                 lblFuelSaleAmount.Text = "$ " + fuelAmount.ToString("#.##");
             else
@@ -524,8 +526,12 @@ namespace IMS.Common
                 lblTenderSaleAmount.Text = "$ " + tenderAmount.ToString("#.##");
             else
                 lblTenderSaleAmount.Text = "$ " + "0";
-            lblGrandTotalOfSale.Text = "CAD " + (fuelAmount + tobaccoAmount + lottoAmount + milkAmount + tenderAmount).ToString("#.##");
-            lblOtherSaleAmount.Text = "$ 0";
+            if (wwfAmount > 0M)
+                lblOtherSaleAmount.Text = "$ " + wwfAmount.ToString("#.##");
+            else
+                lblOtherSaleAmount.Text = "$ " + "0";
+            lblGrandTotalOfSale.Text = "CAD " + (fuelAmount + tobaccoAmount + lottoAmount + milkAmount + tenderAmount+wwfAmount).ToString("#.##");
+            //lblOtherSaleAmount.Text = "$ 0";
             //gvFuel.DataSource = lst;
             //gvFuel.DataBind();
         }

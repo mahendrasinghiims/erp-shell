@@ -679,7 +679,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                decimal workingHours = 0;
+                int workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();
@@ -781,7 +781,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                decimal workingHours = 0;
+                int workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();
@@ -1251,7 +1251,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                decimal workingHours = 0;
+                int workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();

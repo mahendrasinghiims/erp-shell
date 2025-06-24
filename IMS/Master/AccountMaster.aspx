@@ -54,7 +54,7 @@
                             <div class="box-footer">
                                 <asp:Button ID="btnAdd" runat="server" Text="Add" class="btn btn-primary pull-left" OnClick="btnAdd_Click"></asp:Button>
                                 <asp:Button ID="btnUpdate" runat="server" Text="Update" class="btn btn-info" OnClick="btnUpdate_Click"
-                                    Style="display: none;"></asp:Button>
+                                   ></asp:Button>
                                 <asp:Label ID="lblMsg" runat="server" Style="color: Red; font-weight: bold;"></asp:Label>
                             </div>
                             <div class="box-body">

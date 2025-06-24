@@ -3,6 +3,11 @@
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <link href="../dist/css/jquery-ui.css" rel="stylesheet" />
+    <style type="text/css">
+        .gridview th, .gridview td {
+            border: 1px solid #ccc !important;
+        }
+    </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="content-wrapper" style="min-height: 560px;">
@@ -93,6 +98,7 @@
                                             <asp:TemplateField HeaderText="SNo" ItemStyle-HorizontalAlign="Center" HeaderStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="50px" />
                                                 <ItemStyle Width="50px" />
+                                                <ItemStyle BorderWidth="1px" />
                                                 <ItemTemplate>
                                                     <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex + 1 %>'></asp:Label>
                                                 </ItemTemplate>
@@ -118,7 +124,7 @@
                                                     <asp:TextBox ID="txtDescript" runat="server" CssClass="form-control"
                                                         Text='<%# Eval("Description") %>' Width="290px" Height="50px" TextMode="MultiLine"
                                                         Style="overflow-y: auto;"></asp:TextBox>
-                                                    <i class="fa fa-edit" style="margin-left: 5px; color: green;">Update</i>
+                                                    <i class="fa fa-edit" id="iDescp" style="cursor: default; color: green;">Update</i>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
@@ -142,7 +148,7 @@
                                                 <ItemStyle Width="100px" />
                                             </asp:BoundField>
 
-                                            <asp:TemplateField HeaderText="Bank Drops" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="BankDrops" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="120px" />
                                                 <ItemStyle Width="120px" />
                                                 <ItemTemplate>
@@ -169,7 +175,7 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
-                                            <asp:TemplateField HeaderText="From Bank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="FromBank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="100px" />
                                                 <ItemStyle Width="100px" />
                                                 <ItemTemplate>
@@ -178,7 +184,7 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
-                                            <asp:TemplateField HeaderText="To Bank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="ToBank" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="100px" />
                                                 <ItemStyle Width="100px" />
                                                 <ItemTemplate>
@@ -214,7 +220,7 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
-                                            <asp:TemplateField HeaderText="SNO" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="50px" />
                                                 <ItemStyle Width="50px" />
                                                 <ItemTemplate>
@@ -228,6 +234,10 @@
                                         <SelectedRowStyle BackColor="#669999" Font-Bold="True" ForeColor="White" />
                                         <PagerStyle BackColor="White" ForeColor="#000066" HorizontalAlign="Left" />
                                         <FooterStyle BackColor="White" ForeColor="#000066" />
+                                        <SortedAscendingCellStyle BackColor="#F1F1F1" />
+                                        <SortedAscendingHeaderStyle BackColor="#007DBB" />
+                                        <SortedDescendingCellStyle BackColor="#CAC9C9" />
+                                        <SortedDescendingHeaderStyle BackColor="#00547E" />
                                     </asp:GridView>
                                 </div>
                                 <div style="height: 20px;">
@@ -296,7 +306,7 @@
                                                         <%--<asp:Label ID="lblSettlement" runat="server" Text='<%# Eval("SattlementNo") %>'></asp:Label>--%>
                                                         <a href='<%# String.Format("../EOD/TenderDetailsNew.aspx?tid={0}&dt={1}&sid={2}", Eval("SattlementNo"), Eval("TransactionDate"),Eval("SiteId")) %>' target="_blank">
                                                             <%# Eval("SattlementNo") %>
-                                                         </a>
+                                                        </a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="Direct Reconcile">
@@ -329,6 +339,12 @@
                                     </thead>
                                     <tbody>
                                     </tbody>
+                                </table>
+                                <br />
+                                <h4>Bank Transactions</h4>
+                                <table id="tbl_trans" class="table table-bordered">
+                                    <thead></thead>
+                                    <tbody></tbody>
                                 </table>
 
                             </div>
@@ -958,9 +974,120 @@
             });
 
         });
+
         $(document).on("click", "[id*=iToBank]", function (ele) {
+            debugger;
+            var sid = '<%= Session["SId"] %>';
             var row = $(this).closest("tr");
-            var eid = row.find("td").eq(16).find("span").eq(0).html();
+            var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
+            var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
+
+            $.ajax({
+                type: "POST",
+                url: "/EOD/ConsolidateBankStatement.aspx/GetToBank",
+                data: '{eid: "' + eid + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    var result = JSON.parse(response.d);
+                    var banks = result.Banks;
+                    var transactions = result.Transactions;
+
+                    // Clear old data
+                    $('#tbl_rpt thead, #tbl_rpt tbody, #tbl_trans thead, #tbl_trans tbody').empty();
+
+                    // Render Bank Table
+                    $('#tbl_rpt thead').append('<tr><th>Select</th><th>Site Name</th><th>Bank Name</th><th>Account No</th><th>SiteId</th></tr>');
+                    banks.forEach(function (bank) {
+                        var row = '<tr><td><input type="radio" name="bankinfo"></td>';
+                        row += `<td>${bank.SiteName}</td><td>${bank.BankName}</td><td>${bank.AcNo}</td><td>${bank.SiteId}</td></tr>`;
+                        $('#tbl_rpt tbody').append(row);
+                    });
+
+                    // Render Transaction Table
+                    $('#tbl_trans thead').append('<tr><th>Select</th><th>Transaction Date</th><th>Description</th><th>Total Amount</th><th>To Bank</th></tr>');
+                    transactions.forEach(function (txn) {
+                        var row = `<tr><td><input type="radio" name="Transinfo"></td><td>${txn.TransactionDate}</td><td>${txn.Description}</td><td>${txn.TotalAmt}</td><td>${txn.ToBank}</td></tr>`;
+                        $('#tbl_trans tbody').append(row);
+                    });
+
+                    // Add search box
+                    if ($('#searchInput').length === 0) {
+                        $('#searchWrapper').html('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular...">');
+                    }
+
+                    // Filter both tables
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                        });
+                    });
+
+                    // Open dialog for selection
+                    $("#dialog").dialog({
+                        title: "Bank Name",
+                        maxWidth: 720,
+                        maxHeight: 400,
+                        width: 720,
+                        height: 400,
+                        buttons: {
+                            "Match": {
+                                text: 'Match',
+                                class: 'btn btn-primary',
+                                click: function () {
+                                    var bdid = "";
+                                    $("#tbl_rpt input[type=radio]:checked").each(function () {
+                                        var this_row = $(this).closest("tr")[0];
+                                        bdid = this_row.cells[4].innerHTML;
+                                        bdid += "|" + this_row.cells[2].innerHTML;
+                                    });
+                                    $("#tbl_trans input[type=radio]:checked").each(function () {
+                                        var this_row = $(this).closest("tr")[0];
+                                        bdid = this_row.cells[4].innerHTML;
+                                        bdid += "|" + this_row.cells[2].innerHTML;
+                                    });
+                                    var eids = eid + "|" + bdid;
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "/EOD/ConsolidateBankStatement.aspx/ConsoToBank",
+                                        data: '{eid: "' + eids + '" }',
+                                        contentType: "application/json; charset=utf-8",
+                                        dataType: "json",
+                                        success: function (response) {
+                                            $("#dialog").dialog("close");
+                                            alert('This Record Successfully Reconciled');
+                                            location.reload();
+                                        },
+                                        error: function (response) {
+                                            alert(response.responseText);
+                                        }
+                                    });
+                                }
+                            },
+                            "Cancel": {
+                                text: 'Cancel',
+                                class: 'btn btn-default',
+                                click: function () {
+                                    $(this).dialog("close");
+                                }
+                            }
+                        },
+                        modal: true
+                    });
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
+
+
+        $(document).on("click", "[id*=iToBank1]", function (ele) {
+            debugger;
+            var row = $(this).closest("tr");
+            var date = $(row[0].cells[2]).find("span").text().trim();
+            var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date;
             $.ajax({
                 type: "POST",
                 url: "/EOD/ConsolidateBankStatement.aspx/GetToBank",
@@ -971,7 +1098,7 @@
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
-                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Bank Name</label></th><th><label style="font-size:16px;">Account No</label></th></tr>');
+                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Bank Name</label></th><th><label style="font-size:16px;">Account No</label></th><th><label style="font-size:16px;">SiteId</label></th></tr>');
                     row = "";
                     row1 = "";
                     var flag = 1;
@@ -985,6 +1112,13 @@
                     if ($('#searchInput').length === 0) {
                         $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
                     }
+                    // Render Transaction Table
+                    $('#tbl_trans thead').append('<tr><th>Select</th><th>Transaction Date</th><th>Description</th><th>Total Amount</th><th>From Bank</th></tr>');
+                    transactions.forEach(function (txn) {
+                        var row = `<tr><td><input type=radio id=rbt name=transinfo ></td><td>${txn.TransactionDate}</td><td>${txn.Description}</td><td>${txn.TotalAmt}</td><td>${txn.FrBank}</td></tr>`;
+                        $('#tbl_trans tbody').append(row);
+                    });
+
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
                         $("#tbl_rpt tbody tr").filter(function () {
@@ -1005,7 +1139,7 @@
                                     var bdid = "";
                                     $("#tbl_rpt input[type=radio]:checked").each(function () {
                                         var this_row = $(this).closest("tr")[0];
-                                        bdid = this_row.cells[1].innerHTML;
+                                        bdid = this_row.cells[4].innerHTML;
                                         bdid += "|" + this_row.cells[2].innerHTML;
                                     });
                                     eids = eid + "|" + bdid,
@@ -1049,9 +1183,120 @@
             });
 
         });
+
         $(document).on("click", "[id*=iFrBank]", function (ele) {
+            debugger;
+            var sid = '<%= Session["SId"] %>';
             var row = $(this).closest("tr");
-            var eid = row.find("td").eq(16).find("span").eq(0).html();
+            var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
+            var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
+
+            $.ajax({
+                type: "POST",
+                url: "/EOD/ConsolidateBankStatement.aspx/GetFrBank",
+                data: '{eid: "' + eid + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    var result = JSON.parse(response.d);
+                    var banks = result.Banks;
+                    var transactions = result.Transactions;
+
+                    // Clear old data
+                    $('#tbl_rpt thead, #tbl_rpt tbody, #tbl_trans thead, #tbl_trans tbody').empty();
+
+                    // Render Bank Table
+                    $('#tbl_rpt thead').append('<tr><th>Select</th><th>Site Name</th><th>Bank Name</th><th>Account No</th><th>SiteId</th></tr>');
+                    banks.forEach(function (bank) {
+                        var row = '<tr><td><input type="radio" name="bankinfo"></td>';
+                        row += `<td>${bank.SiteName}</td><td>${bank.BankName}</td><td>${bank.AcNo}</td><td>${bank.SiteId}</td></tr>`;
+                        $('#tbl_rpt tbody').append(row);
+                    });
+
+                    // Render Transaction Table
+                    $('#tbl_trans thead').append('<tr><th>Select</th><th>Transaction Date</th><th>Description</th><th>Total Amount</th><th>To Bank</th></tr>');
+                    transactions.forEach(function (txn) {
+                        var row = `<tr><td><input type="radio" name="Transinfo"></td><td>${txn.TransactionDate}</td><td>${txn.Description}</td><td>${txn.TotalAmt}</td><td>${txn.ToBank}</td></tr>`;
+                        $('#tbl_trans tbody').append(row);
+                    });
+
+                    // Add search box
+                    if ($('#searchInput').length === 0) {
+                        $('#searchWrapper').html('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular...">');
+                    }
+
+                    // Filter both tables
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                        });
+                    });
+
+                    // Open dialog for selection
+                    $("#dialog").dialog({
+                        title: "Bank Name",
+                        maxWidth: 720,
+                        maxHeight: 400,
+                        width: 720,
+                        height: 400,
+                        buttons: {
+                            "Match": {
+                                text: 'Match',
+                                class: 'btn btn-primary',
+                                click: function () {
+                                    var bdid = "";
+                                    $("#tbl_rpt input[type=radio]:checked").each(function () {
+                                        var this_row = $(this).closest("tr")[0];
+                                        bdid = this_row.cells[4].innerHTML;
+                                        bdid += "|" + this_row.cells[2].innerHTML;
+                                    });
+                                    $("#tbl_trans input[type=radio]:checked").each(function () {
+                                        var this_row = $(this).closest("tr")[0];
+                                        bdid = this_row.cells[4].innerHTML;
+                                        bdid += "|" + this_row.cells[2].innerHTML;
+                                    });
+                                    var eids = eid + "|" + bdid;
+                                    $.ajax({
+                                        type: "POST",
+                                        url: "/EOD/ConsolidateBankStatement.aspx/ConsofrBank",
+                                        data: '{eid: "' + eids + '" }',
+                                        contentType: "application/json; charset=utf-8",
+                                        dataType: "json",
+                                        success: function (response) {
+                                            $("#dialog").dialog("close");
+                                            alert('This Record Successfully Reconciled');
+                                            location.reload();
+                                        },
+                                        error: function (response) {
+                                            alert(response.responseText);
+                                        }
+                                    });
+                                }
+                            },
+                            "Cancel": {
+                                text: 'Cancel',
+                                class: 'btn btn-default',
+                                click: function () {
+                                    $(this).dialog("close");
+                                }
+                            }
+                        },
+                        modal: true
+                    });
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
+
+        $(document).on("click", "[id*=iFrBank1]", function (ele) {
+            var row = $(this).closest("tr");
+            var sid = '<%= Session["SId"] %>';
+            var row = $(this).closest("tr");
+            var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
+            var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
             $.ajax({
                 type: "POST",
                 url: "/EOD/ConsolidateBankStatement.aspx/GetFrBank",
@@ -1059,10 +1304,11 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    $('#tbl_rpt thead, #tbl_rpt tbody, #tbl_trans thead, #tbl_trans tbody').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
-                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Bank Name</label></th><th><label style="font-size:16px;">Account No</label></th></tr>');
+                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Bank Name</label></th><th><label style="font-size:16px;">Account No</label></th><th><label style="font-size:16px;">SiteId</label></th></tr>');
                     row = "";
                     row1 = "";
                     var flag = 1;
@@ -1096,7 +1342,7 @@
                                     var bdid = "";
                                     $("#tbl_rpt input[type=radio]:checked").each(function () {
                                         var this_row = $(this).closest("tr")[0];
-                                        bdid = this_row.cells[1].innerHTML;
+                                        bdid = this_row.cells[4].innerHTML;
                                         bdid += "|" + this_row.cells[2].innerHTML;
                                     });
                                     eids = eid + "|" + bdid,
@@ -1166,6 +1412,8 @@
             });
         });
         $(document).on("click", "[id*=iSattlement]", function (ele) {
+            debugger;
+            var sid = '<%= Session["SId"] %>';
             $("#divamt").hide();
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
@@ -1184,10 +1432,17 @@
                     $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Settlement Date</label></th><th><label style="font-size:16px;">Settlement Amount</label></th><th><label style="font-size:16px;">Site</label></th><th><label style="font-size:16px;">Settlement Id</label></th></tr>');
                     var row = "";
                     var row1 = "";
+                    var tid = 0;
                     for (var key in data) {
                         row1 = "<tr><td><input type='checkbox' id='chk1' onclick='calculateAmount()'></td>";
                         for (var k in data[key]) {
-                            row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            if (k === "TenderNewID") {
+                                var url = "/EOD/TenderDetailsNew.aspx?sid=" + sid + "&dt=" + encodeURIComponent(data[key]["TenderNewID"]) + "&tid=" + encodeURIComponent(data[key]["TenderNewID"]);
+                                row1 = row1 + '<td><a href="' + url + '" target="_blank">' + data[key]["TenderNewID"] + '</a></td>';
+                            }
+                            else {
+                                row1 = row1 + '<td>' + data[key][k] + '</td>';
+                            }
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
@@ -1313,7 +1568,7 @@
             for (var i = 0; i < headerCells.length; i++) {
                 var width = Math.max(headerCellWidths[i], dataCells[i] ? dataCells[i].offsetWidth : 0);
                 headerRow.cells[i].style.width = width + "px";
-                
+
                 // Set the same width for all cells in that column
                 for (var j = 0; j < grid.rows.length; j++) {
                     if (grid.rows[j].cells[i]) {
@@ -1343,7 +1598,7 @@
             wrapperDiv.appendChild(scrollDiv);
 
             // Sync horizontal scroll
-            scrollDiv.addEventListener("scroll", function() {
+            scrollDiv.addEventListener("scroll", function () {
                 headerDiv.scrollLeft = scrollDiv.scrollLeft;
             });
         }

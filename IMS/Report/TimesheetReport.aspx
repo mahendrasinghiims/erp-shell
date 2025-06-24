@@ -207,7 +207,7 @@
 
         const tblTimesheetSiteReportThead = $('#tblTimesheetSiteReport thead');
 
-
+        debugger;
         var sessionSiteCode = '<%= Session["SId"] %>';
         
         $(document).ready(function () {
@@ -238,6 +238,7 @@
             }
         }
         function getCompantList() {
+            debugger;
             $.ajax({
                 type: 'POST',
                 url: 'TimesheetReport.aspx/GetCompanyForDropdown',
@@ -262,6 +263,7 @@
             });
         }
         function populateCompanyDropdown(data) {
+            debugger;
             const dropdown = $('#ddlCompany');
             dropdown.empty();
             dropdown.append($('<option>', {

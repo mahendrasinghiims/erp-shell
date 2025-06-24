@@ -318,42 +318,7 @@
                                     </div>
                                 </div>
                                 <div class="clearfix">&nbsp;</div>
-                                <div class="col-md-12">
-                                    <div class="col-md-4">
-                                        <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <asp:Button ID="btnUpload" runat="server" Text="Upload" OnClick="btnUpload_Click"></asp:Button>
-                                    </div>
-                                </div>
-                                <div class="col-md-12">
-                                    <div class="box-body table-responsive no-padding">
-                                        <asp:GridView ID="gvUpload" runat="server" AutoGenerateColumns="false" class="table table-hover">
-                                            <Columns>
-                                                <asp:TemplateField HeaderText="SNo.">
-                                                    <ItemTemplate>
-                                                        <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
-                                                    </ItemTemplate>
-                                                </asp:TemplateField>
-                                                <asp:TemplateField HeaderText="File Name">
-                                                    <ItemTemplate>
-                                                        <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
-                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
-                                                        <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
-                                                    </ItemTemplate>
-                                                </asp:TemplateField>
-                                                <asp:TemplateField>
-                                                    <ItemTemplate>
-                                                        <asp:LinkButton ID="lnkRemove" runat="server"
-                                                            OnClientClick="return confirm('Do you want to delete?')"
-                                                            Text="Delete" OnClick="DeleteCustomer" CommandName='<%# Eval("SaleLink")%>'></asp:LinkButton>
-                                                    </ItemTemplate>
-                                                </asp:TemplateField>
-                                            </Columns>
-                                        </asp:GridView>
-                                    </div>
 
-                                </div>
 
                             </asp:Panel>
                             <div class="col-md-12">
@@ -403,6 +368,43 @@
                             </div>
                         </div>
                         <div class="clearfix">&nbsp;</div>
+                    </div>
+                    <div class="clearfix">&nbsp;</div>
+                    <div class="col-md-12">
+                        <div class="col-md-4">
+                            <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
+                        </div>
+                        <div class="col-md-4">
+                            <asp:Button ID="btnUpload" runat="server" Text="Upload" OnClick="btnUpload_Click"></asp:Button>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="box-body table-responsive no-padding">
+                            <asp:GridView ID="gvUpload" runat="server" AutoGenerateColumns="false" class="table table-hover">
+                                <Columns>
+                                    <asp:TemplateField HeaderText="SNo.">
+                                        <ItemTemplate>
+                                            <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="File Name">
+                                        <ItemTemplate>
+                                            <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
+                                            <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:TemplateField>
+                                        <ItemTemplate>
+                                            <asp:LinkButton ID="lnkRemove" runat="server"
+                                                OnClientClick="return confirm('Do you want to delete?')"
+                                                Text="Delete" OnClick="DeleteCustomer" CommandName='<%# Eval("SaleLink")%>'></asp:LinkButton>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                </Columns>
+                            </asp:GridView>
+                        </div>
+
                     </div>
                     <div class="col-md-12" style="overflow: auto;">
                         <asp:GridView ID="gdvTender" runat="server" AutoGenerateColumns="false" class="table table-bordered table-striped" OnRowCommand="gdvTender_RowCommand">

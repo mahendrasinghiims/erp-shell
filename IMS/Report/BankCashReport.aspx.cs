@@ -27,6 +27,7 @@ namespace IMS.Report
             {
                 ID = 0;
             }
+            else { ID = Convert.ToInt32(id); }
             ReportTypeEnum reportType = ReportTypeEnum.BankRecReport;
             List<BankRecReportModel> result = report.GetBankCashReport(reportType, siteCode, fromDate, toDate, ID);
             JavaScriptSerializer serializer = new JavaScriptSerializer();

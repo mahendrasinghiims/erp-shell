@@ -38,16 +38,16 @@
     <script type="text/javascript">
         $(document).ready(function () {
             $('#<%=GridView1.ClientID%>').gridviewScroll({
-                      width: 500,
-                      height: 500,
-                      freezesize: 1,
-                      arrowsize: 30,
-                      varrowtopimg: "images/arrowvt.png",
-                      varrowbottomimg: "images/arrowvb.png",
-                      harrowleftimg: "images/arrowhl.png",
-                      harrowrightimg: "images/arrowhr.png"
-                  });
-              });
+                width: 500,
+                height: 500,
+                freezesize: 1,
+                arrowsize: 30,
+                varrowtopimg: "images/arrowvt.png",
+                varrowbottomimg: "images/arrowvb.png",
+                harrowleftimg: "images/arrowhl.png",
+                harrowrightimg: "images/arrowhr.png"
+            });
+        });
     </script>
 
 
@@ -55,25 +55,26 @@
 
 <body>
     <form id="frm" runat="server">
+        <h2>Session Cleared</h2>
+        <div style="display: none;">
+            <h1 style="color: green">GeeksforGeeks
+            </h1>
 
+            <b>Detect browser or tab closing</b>
 
-        <h1 style="color: green">GeeksforGeeks
-        </h1>
-
-        <b>Detect browser or tab closing</b>
-
-        <h3>Freeze gridview column using jquery in asp.net</h3>
-        <br />
-        <div id="gridContainer">
-            <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="false" CellPadding="5"
-                CssClass="myGrid" AlternatingRowStyle-CssClass="alt">
-                <Columns>
-                    <asp:BoundField DataField="Description" HeaderText="Description" ItemStyle-Width="120px" />
-                    <asp:BoundField DataField="UOMName" HeaderText="UOMName" ItemStyle-Width="200px" />
-                    <asp:BoundField DataField="CompoundUOMName" HeaderText="CompoundUOMName" ItemStyle-Width="200px" />
-                    <asp:BoundField DataField="CombinedUOMName" HeaderText="CombinedUOMName" ItemStyle-Width="200px" />
-                </Columns>
-            </asp:GridView>
+            <h3>Freeze gridview column using jquery in asp.net</h3>
+            <br />
+            <div id="gridContainer">
+                <asp:GridView ID="GridView1" runat="server" AutoGenerateColumns="false" CellPadding="5"
+                    CssClass="myGrid" AlternatingRowStyle-CssClass="alt">
+                    <Columns>
+                        <asp:BoundField DataField="Description" HeaderText="Description" ItemStyle-Width="120px" />
+                        <asp:BoundField DataField="UOMName" HeaderText="UOMName" ItemStyle-Width="200px" />
+                        <asp:BoundField DataField="CompoundUOMName" HeaderText="CompoundUOMName" ItemStyle-Width="200px" />
+                        <asp:BoundField DataField="CombinedUOMName" HeaderText="CombinedUOMName" ItemStyle-Width="200px" />
+                    </Columns>
+                </asp:GridView>
+            </div>
         </div>
     </form>
 

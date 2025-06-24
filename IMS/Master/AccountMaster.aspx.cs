@@ -22,6 +22,7 @@ namespace IMS.Master
             {
                 LoadSiteDropdown();
                 LoadGrid();
+                btnUpdate.Visible = false;
             }
         }
 

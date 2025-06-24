@@ -170,6 +170,53 @@ namespace IMSDataProvider
             }
 
         }
+        public List<SalesDocVoucherModel> GetDeoSalesDocVoucherTotalAmount(DateTime startDt, DateTime endDate, ItemCategoryEnum itemCategory, string siteId)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<SalesDocVoucherModel> result = db.DEOSaleDocVouchers.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate && cc.ItemCategoryID == (int)itemCategory).ToList()
+                        .Select(cc => new SalesDocVoucherModel
+                        {
+                            SalesDocId = cc.SaleDocID,
+                            SaleDocNo = cc.SaleDocNo,
+                            TotalAmount = cc.TotalAmount ?? 0M,
+                        }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = ex.Message;
+                return new List<SalesDocVoucherModel>();
+            }
+
+        }
+
+        public List<SalesDocVoucherModel> GetDeoTenderDocVoucherTotalAmount(DateTime startDt, DateTime endDate, ItemCategoryEnum itemCategory, string siteId)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<SalesDocVoucherModel> result = db.TenderDetailNews.Where(cc => cc.SiteCode == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate).ToList()
+                        .Select(cc => new SalesDocVoucherModel
+                        {
+                            SalesDocId = cc.TenderNewID,
+                            SaleDocNo = cc.TenderNewDocNo,
+                            TotalAmount = cc.TotalPosSale ?? 0M,
+                        }).ToList();
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = ex.Message;
+                return new List<SalesDocVoucherModel>();
+            }
+
+        }
         #endregion
 
         #region [Get FuelSurvey By Day]
@@ -312,6 +359,7 @@ namespace IMSDataProvider
                 return result;
             }
         }
+
 
         #region [Get Sales Doc Voucher By Item Category]
         /// <summary>

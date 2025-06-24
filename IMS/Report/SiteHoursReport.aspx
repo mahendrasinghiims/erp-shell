@@ -349,7 +349,7 @@
                                             someRow = someRow + '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Timing</th>';
                                     }
                                 }
-                                someRow = someRow + '<th class="thead1" style="width: ;">Wroking Hours</th><th class="thead1" style="width: ">Business Hours</th><th class="thead1" style="width: ">Diff.</th><th class="thead1" style="width:">Extra Hr. Reasons</th></tr></thead>';
+                                someRow = someRow + '<th class="thead1" style="width: ;">Working Hours</th><th class="thead1" style="width: ">Business Hours</th><th class="thead1" style="width: ">Diff.</th><th class="thead1" style="width:">Extra Hr. Reasons</th></tr></thead>';
                                 someRow = someRow + '<tbody>';
                                 let noOfEmp = data.EmployeeList.length;
 

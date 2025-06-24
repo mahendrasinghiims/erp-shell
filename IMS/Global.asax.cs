@@ -9,6 +9,25 @@ namespace IMS
 {
     public class Global : System.Web.HttpApplication
     {
+        protected void Application_BeginRequest(object sender, EventArgs e)
+        {
+            string origin = HttpContext.Current.Request.Headers["Origin"];
+
+            // Allow only specific origins
+            if (origin == "http://localhost:1848" || origin == "https://clockin.in")
+            {
+                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Origin", origin);
+                HttpContext.Current.Response.AddHeader("Vary", "Origin"); // Important to avoid caching issues
+            }
+
+            if (HttpContext.Current.Request.HttpMethod == "OPTIONS")
+            {
+                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+                HttpContext.Current.Response.End();
+            }
+        }
+
 
         void Application_Start(object sender, EventArgs e)
         {

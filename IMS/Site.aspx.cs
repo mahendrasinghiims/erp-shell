@@ -21,14 +21,21 @@ namespace IMS
         {
             if (!IsPostBack)
             {
-                if(Session["mRoleID"].ToString() == "8") { ddlrole.Visible = true; }
-                Query.FillDDNon(ddlSite, "EXEC usp_GetUserSiteList '" + Session["UserId"].ToString() + "'", "SiteName", "SiteCode");
-                ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
-                ddlSite.SelectedValue = Session["SId"].ToString();
-                Session.Remove("DEODt");
-                Session.Remove("VId");
-                Session.Remove("VName");
-                Session.Remove("SId");
+                if (Session["mRoleID"] != null)
+                {
+                    if (Session["mRoleID"].ToString() == "8") { ddlrole.Visible = true; }
+                    Query.FillDDNon(ddlSite, "EXEC usp_GetUserSiteList '" + Session["UserId"].ToString() + "'", "SiteName", "SiteCode");
+                    ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
+                    ddlSite.SelectedValue = Session["SId"].ToString();
+                    Session.Remove("DEODt");
+                    Session.Remove("VId");
+                    Session.Remove("VName");
+                    Session.Remove("SId");
+                }
+                else
+                {
+                    Response.Redirect("Default.aspx");
+                }
                
 
             }
