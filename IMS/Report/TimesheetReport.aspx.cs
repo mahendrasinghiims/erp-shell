@@ -68,9 +68,9 @@ namespace IMS.Report
         /// <param name="companyName"></param>
         /// <returns></returns>
         [WebMethod]
-        public static string GetSiteByCompanyNameForDropdown(string companyName="")
+        public static string GetSiteByCompanyNameForDropdown(int companyId=0,int year=0,int month=0)
         {
-            List<SiteCommonModel> result = report.GetSiteByCompanyNameForDropdown(companyName);
+            List<SiteCommonModel> result = report.GetSiteByEmployeeAttendance(companyId,year,month);
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             string jsonData = serializer.Serialize(result);
             HttpContext.Current.Response.ContentType = "application/json";

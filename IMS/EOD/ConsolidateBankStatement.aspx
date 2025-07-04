@@ -152,7 +152,7 @@
                                                 <HeaderStyle Width="120px" />
                                                 <ItemStyle Width="120px" />
                                                 <ItemTemplate>
-                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iBankPay"></i>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iBankDrop"></i>
                                                     <asp:Label ID="lblBDrop" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
@@ -1426,6 +1426,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    debugger;
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
@@ -1461,6 +1462,7 @@
                                 text: 'Match',
                                 class: 'btn btn-primary',
                                 click: function () {
+                                    debugger;
                                     var amt = 0.00;
                                     var bdid = "";
                                     $("#tbl_rpt input[type=checkbox]:checked").each(function () {
@@ -1468,7 +1470,7 @@
                                         var _Site = this_row.cells[1].innerHTML;
                                         var _VNo = this_row.cells[2].innerHTML;
                                         var _Amt = this_row.cells[2].innerHTML;
-                                        var _bid = this_row.cells[4].innerHTML;
+                                        var _bid = this_row.cells[4].textContent;
                                         amt = parseFloat(amt) + parseFloat(_Amt);
                                         if (bdid == "") {
                                             bdid = _bid;
@@ -1480,7 +1482,7 @@
                                         $.ajax({
                                             type: "POST",
                                             url: "/EOD/ConsolidateBankStatement.aspx/ConsoSattlement",
-                                            data: '{eid: "' + eids + '" }',
+                                            data: JSON.stringify({ eid: eids }),
                                             contentType: "application/json; charset=utf-8",
                                             dataType: "Json",
                                             success: function (response) {

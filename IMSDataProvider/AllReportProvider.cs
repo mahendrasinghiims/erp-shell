@@ -679,7 +679,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                int workingHours = 0;
+                decimal workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();
@@ -759,8 +759,8 @@ namespace IMSDataProvider
                                 timesheetDetail.RowRank = e;
                                 doBlankEntry = false;
                             }
-                            if (workingHours > timesheetDetail.BusinessHours)
-                                timesheetDetail.HoursDifference = workingHours - timesheetDetail.BusinessHours;
+                            //if (workingHours > timesheetDetail.BusinessHours)
+                            timesheetDetail.HoursDifference = workingHours - timesheetDetail.BusinessHours;
                             timesheetDetail.WorkingHours = workingHours;
                             result.TimesheetDetail.Add(timesheetDetail);
                         }
@@ -781,7 +781,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                int workingHours = 0;
+                decimal workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();
@@ -1051,6 +1051,27 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<SiteCommonModel>(); }
         }
+        public List<SiteCommonModel> GetSiteByEmployeeAttendance(int companyId = 0,int year = 0,int month=0)
+        {
+            try
+            {
+
+                DateTime fromDate = new DateTime(Convert.ToInt32(year), Convert.ToInt32(month), 1);
+                int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
+                DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
+
+                var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@PayrollCompanyId",Value=companyId},
+                          new SqlParameter {ParameterName="@FromDate",Value=fromDate},
+                          new SqlParameter {ParameterName="@ToDate",Value=toDate}
+                    };
+                var _proc = @"usp_GetSiteByCompanyIDWithAtte @PayrollCompanyId,@FromDate,@ToDate";
+                var queryResult = ExecuteSQLQueryToList<SiteCommonModel>(_proc, sqlparams);
+                return queryResult;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<SiteCommonModel>(); }
+        }
         #region [Get USD Receive Report]
         /// <summary>
         /// Data Provider -Get USD Receive Report
@@ -1251,7 +1272,7 @@ namespace IMSDataProvider
                 DateTime fromDate = new DateTime(year, month, 1);
                 int lastDay = DateTime.DaysInMonth(fromDate.Date.Year, fromDate.Date.Month);
                 DateTime toDate = new DateTime(fromDate.Year, fromDate.Month, lastDay);
-                int workingHours = 0;
+                decimal workingHours = 0;
 
                 var result = new TimesheetReportModel();
                 var timesheetEmployee = new TimesheetEmployeeModel();

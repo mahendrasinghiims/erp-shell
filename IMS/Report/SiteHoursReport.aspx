@@ -111,26 +111,6 @@
 
                                 <div class="row mb-3">
                                     <br />
-                                    
-                                    <div class="row mb-3 col-sm-4">
-                                        <label for="Site" title="Site" style="padding: 5px"
-                                            class="col-sm-2 col-form-label col-form-label-sm">
-                                            Site</label>
-                                        <div class="col-sm-10">
-                                            <select class="form-control" id="ddlSite">
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 col-sm-4">
-                                        <label for="Employee" title="Employee" style="padding: 5px"
-                                            class="col-sm-2 col-form-label col-form-label-sm">
-                                            Employee</label>
-                                        <div class="col-sm-10">
-                                            <select class="form-control" id="ddlEmployee"
-                                                onchange="bindTable()">
-                                            </select>
-                                        </div>
-                                    </div>
                                     <div class="row mb-3 col-sm-4">
                                         <label for="Year" title="Year" style="padding: 5px"
                                             class="col-sm-2 col-form-label col-form-label-sm">
@@ -149,6 +129,25 @@
                                             <select class="form-control" id="ddlMonth"></select>
                                         </div>
                                     </div>
+                                    <div class="row mb-3 col-sm-4">
+                                        <label for="Site" title="Site" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Site</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlSite">
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 col-sm-4">
+                                        <label for="Employee" title="Employee" style="padding: 5px"
+                                            class="col-sm-2 col-form-label col-form-label-sm">
+                                            Employee</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlEmployee"
+                                                onchange="bindTable()">
+                                            </select>
+                                        </div>
+                                    </div>                                    
                                     <div class="row mb-3 col-sm-4">
                                         <label for="From" title="From" style="padding: 5px"
                                             class="col-sm-2 col-form-label col-form-label-sm">
@@ -296,6 +295,133 @@
             });
         }
         function bindTable() {
+            let siteId = $("#ddlSite").val() || "";
+            var empId = $("#ddlEmployee").val() || "";
+            var yearVal = $('#yearDropdown').val() || 0;
+            var monthVal = $("#ddlMonth").val();
+
+            var dataToSend = {
+                siteCode: siteId,
+                empId: empId,
+                year: yearVal,
+                month: monthVal
+            };
+
+            if (yearVal > 0 && monthVal > 0) {
+                $.ajax({
+                    type: 'POST',
+                    url: 'SiteHoursReport.aspx/GetTimesheetReport',
+                    data: JSON.stringify(dataToSend),
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    async: true,
+                    success: function (response) {
+                        tblTimesheetSiteReportBody.empty();
+                        tblTimesheetSiteReportThead.empty();
+
+                        if (response != null && response.d != null) {
+                            var data = JSON.parse(response.d);
+
+                            if (data.EmployeeList.length > 0) {
+                                let rowHead = '<tr><th class="thead1" style="width: 162px; min-width: 162px;max-width: 162px;">NAMES:</th>';
+                                $.each(data.EmployeeList, function (index, item) {
+                                    rowHead += '<th class="thead1" style="width: 120px; min-width: 120px;max-width: 120px;">' + item.EmployeeName + '</th>';
+                                });
+                                rowHead += '<th colspan="4" class="thead1"></th></tr>';
+                                tblTimesheetSiteReportThead.append(rowHead);
+
+                                let someRow = '<tr><td id="nTable" colspan="' + (data.EmployeeList.length + 6) + '" style="padding: 0;"></td></tr>';
+                                tblTimesheetSiteReportBody.append(someRow);
+
+                                let newTable = $("#nTable");
+                                someRow = '';
+                                someRow += '<table style="width: 100%;"><thead><tr>';
+
+                                const noColumn = 2 + (data.EmployeeList.length * 2);
+
+                                for (let i = 1; i <= noColumn; i++) {
+                                    if (i === 1)
+                                        someRow += '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Date</th>';
+                                    else if (i === 2)
+                                        someRow += '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Day</th>';
+                                    else {
+                                        if (i % 2 == 1)
+                                            someRow += '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Timing</th>';
+                                        else
+                                            someRow += '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Hours</th>';
+                                    }
+                                }
+
+                                someRow += '<th class="thead1">Working Hours</th><th class="thead1">Business Hours</th><th class="thead1">Diff.</th><th class="thead1">Extra Hr. Reasons</th></tr></thead>';
+                                someRow += '<tbody>';
+
+                                let noOfEmp = data.EmployeeList.length;
+                                let totalHoursPerEmp = new Array(noOfEmp).fill(0);
+                                let totalWorkingHours = 0;
+                                let totalBusinessHours = 0;
+                                let totalDiff = 0;
+
+                                for (let d = 1; d <= data.NumOfDaysInMonth; d++) {
+                                    someRow += '<tr>';
+                                    let innerTableRow = '';
+                                    let rowDate = data.TimesheetDetail.filter(item => item.RowDateRank === d);
+
+                                    innerTableRow += '<td style="width:80px;">' + rowDate[0].StrDate + '</td>';
+                                    innerTableRow += '<td style="width:80px;">' + rowDate[0].Day + '</td>';
+
+                                    for (let k = 1; k <= noOfEmp; k++) {
+                                        let empData = rowDate.find(c => c.RowRank === k);
+                                        let hourVal = parseFloat(empData?.StrHours || 0);
+                                        totalHoursPerEmp[k - 1] += hourVal;
+
+                                        innerTableRow += '<td style="width: 60px;">' + (empData?.Timings || '') + '</td>';
+                                        innerTableRow += '<td style="width: 60px;">' + (empData?.StrHours || '') + '</td>';
+                                    }
+
+                                    let workingHr = parseFloat(rowDate[rowDate.length - 1].WorkingHours || 0);
+                                    let businessHr = parseFloat(data.TimesheetDetail[0].BusinessHours || 0);
+                                    let diff = workingHr - businessHr;
+
+                                    totalWorkingHours += workingHr;
+                                    totalBusinessHours += businessHr;
+                                    totalDiff += diff;
+
+                                    innerTableRow += '<td>' + workingHr.toFixed(2) + '</td>';
+                                    innerTableRow += '<td>' + businessHr.toFixed(2) + '</td>';
+                                    innerTableRow += '<td>' + diff.toFixed(2) + '</td>';
+                                    innerTableRow += '<td>' + (rowDate[rowDate.length - 1].Remark || '') + '</td>';
+
+                                    someRow += innerTableRow + '</tr>';
+                                }
+
+                                // ✅ Add Total Row
+                                someRow += '<tr style="font-weight:bold; background-color:#f0f0f0;">';
+                                someRow += '<td></td><td>Total</td>';
+
+                                for (let i = 0; i < noOfEmp; i++) {
+                                    someRow += '<td></td><td>' + totalHoursPerEmp[i].toFixed(2) + '</td>';
+                                }
+
+                                someRow += '<td>' + totalWorkingHours.toFixed(2) + '</td>';
+                                someRow += '<td>' + totalBusinessHours.toFixed(2) + '</td>';
+                                someRow += '<td>' + totalDiff.toFixed(2) + '</td>';
+                                someRow += '<td></td></tr>';
+
+                                someRow += '</tbody></table>';
+                                newTable.append(someRow);
+                            } else {
+                                let row = '<tr><td colspan="13" class="text-center"> NO RECORDS FOUND </td></tr>';
+                                tblTimesheetSiteReportBody.append(row);
+                            }
+                        }
+                    },
+                    error: function (error) {
+                        console.log('Error:', error);
+                    }
+                });
+            }
+        }
+        function bindTable1() {
             let siteId = $("#ddlSite").val() || "";
            // var compId = $('#ddlCompany option:selected').val();
             var empId = $("#ddlEmployee").val() || "";
