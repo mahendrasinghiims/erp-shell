@@ -175,9 +175,12 @@
                                                     <th class="thead1" style="text-align: center;">G.S.T Paid </th>
                                                     <th class="thead1" style="text-align: center;">Outflow</th>
                                                     <th class="thead1" style="text-align: center;">Balance CAD</th>
+                                                    <th class="thead1" style="text-align: center;">Bank Statment Bal</th>
+                                                    <th class="thead1" style="text-align: center;">Diff</th>
                                                     <th class="thead1" style="text-align: center;">BankDropId</th>
                                                     <th class="thead1" style="text-align: center;">InvoiceId</th>
                                                     <th class="thead1" style="text-align: center;">SattlementNo</th>
+                                                    <th class="thead1" style="text-align: center;">DirConcile</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -320,7 +323,16 @@
                             data = $.parseJSON(data);
                             if (data.length > 0) {
                                 count = data.length;
+                                var totalBCredit = 0, totalGstCollect = 0, totalGstPaid = 0, totalBDebit = 0;
+                                var totalBalance = 0, totalPrincipalBalanceAmount = 0, totalDiff = 0;
                                 $.each(data, function (index, item) {
+                                    totalBCredit += parseFloat(item.BCredit) || 0;
+                                    totalGstCollect += parseFloat(item.gstCollect) || 0;
+                                    totalGstPaid += parseFloat(item.gstPaid) || 0;
+                                    totalBDebit += parseFloat(item.BDebit) || 0;
+                                    totalBalance += parseFloat(item.Balance) || 0;
+                                    totalPrincipalBalanceAmount += parseFloat(item.PrincipalBalanceAmount) || 0;
+                                    totalDiff += parseFloat(item.Diff) || 0;
                                     var row = '<tr>' +
                                         '<td style="text-align: center;">' + (index + 1) + '</td>' +
                                         '<td style="text-align:center">' + item.StrTransactionDate + '</td>' +
@@ -331,18 +343,34 @@
                                         '<td style="text-align: center;">' + parseFloat(item.gstPaid).toFixed(2) + '</td>' +                                        
                                         '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
                                         '<td style="text-align: center;">' + item.Balance + '</td>' +
+                                        '<td style="text-align: center;">' + item.PrincipalBalanceAmount + '</td>' +
+                                        '<td style="text-align: center;">' + item.Diff + '</td>' +
                                         '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?vid=' + item.BankDropId + '&SId=' + item.SiteId + '" target="_blank">' + item.BankDropId + '</a></td>' +
                                         '<td style="text-align:center"><a href="../EOD/Invoice.aspx?EODDt=' + item.StrTransactionDate + '&VId=' + item.InvoiceId + '&SId=' + item.SiteId + '" target="_blank">' + item.InvoiceId + '</a></td>' +
                                         '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?tid=' + item.SattlementNo + '&sid=' + item.SiteId + '&dt=' + item.StrTransactionDate + '" target="_blank">' + item.SattlementNo + '</a></td>' +
+                                        '<td style="text-align: center;">' + item.DirConcile + '</td>' +
                                         '</tr>';
                                     tblDailyReportBody.append(row);
                                 });
+                                var totalRow = '<tr style="font-weight:bold; background-color:#f0f0f0;">' +
+                                    '<td colspan="4" style="text-align:right">TOTAL</td>' +
+                                    '<td>' + totalBCredit.toFixed(2) + '</td>' +
+                                    '<td>' + totalGstCollect.toFixed(2) + '</td>' +
+                                    '<td>' + totalGstPaid.toFixed(2) + '</td>' +
+                                    '<td>' + totalBDebit.toFixed(2) + '</td>' +
+                                    '<td>' + totalBalance.toFixed(2) + '</td>' +
+                                    '<td>' + totalPrincipalBalanceAmount.toFixed(2) + '</td>' +
+                                    '<td>' + totalDiff.toFixed(2) + '</td>' +
+                                    '<td colspan="4"></td>' + // Adjust colspan depending on total column count
+                                    '</tr>';
+
+                                tblDailyReportBody.append(totalRow);
                             }
                             else {
                                 count = 0;
                                 reset();
                                 var row = '<tr>' +
-                                    '<td colspan="12" class="text-center"> NO RECORDS FOUND </td>' +
+                                    '<td colspan="15" class="text-center"> NO RECORDS FOUND </td>' +
                                     '</tr>';
                                 tblDailyReportBody.append(row);
                             }

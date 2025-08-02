@@ -603,6 +603,8 @@ namespace IMSCommon
         public string InvoiceId { get; set; }
         public decimal gstCollect { get; set; }
         public decimal gstPaid { get; set; }
+        public decimal Diff { get; set; }
+        public decimal PrincipalBalanceAmount { get; set; }
 
     }
     public class CreditCardRecReportModel
@@ -772,5 +774,25 @@ namespace IMSCommon
         public string AccountNo { get; set; }
         public DateTime AccountOpeningDate { get; set; }
         public decimal AccountOpeningBalance { get; set; }        
+    }
+    public class PnlReport
+    {
+        public int ID { get; set; }
+        public string SiteId { get; set; }
+        public string SiteName { get; set; }
+        public string  MonthName { get; set; }
+        public decimal SalePos { get; set; }
+        public decimal BankDeposit { get; set; }
+        public decimal DepositEFT { get; set; }
+        public decimal Purchase { get; set; }
+        public decimal PnL { get; set; }
+        public decimal VendorPayment { get; set; }
+        public decimal CreditCardPayment { get; set; }
+        public decimal SettlementCredit { get; set; }
+        public decimal SettlementDebit { get; set; }
+        public decimal DirectReconsileDebit { get; set; }
+        public decimal DirectReconsileCredit { get; set; }
+        public decimal FromBank { get; set; }
+
     }
 }

@@ -62,6 +62,9 @@ namespace IMS.EOD
                 string[] typeCard = ddlType.SelectedItem.Text.Split('_');
                 typeCard[0] = typeCard[0].ToString().Replace("CIB", "CIBC").Replace("WAL", "Wallmart");
                 cmd.Parameters.AddWithValue("@TYPE_NAME", SqlDbType.VarChar).Value = typeCard[0].ToString().Trim();
+                cmd.Parameters.AddWithValue("@FromDate", SqlDbType.VarChar).Value = txtDate.Text.Trim();
+                cmd.Parameters.AddWithValue("@ToDate", SqlDbType.VarChar).Value = txtToDate.Text.Trim();
+                cmd.Parameters.AddWithValue("@SiteId", SqlDbType.VarChar).Value = ddlSite.SelectedIndex;
                 //}
                 //else
                 //{

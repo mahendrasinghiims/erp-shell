@@ -393,7 +393,7 @@ namespace Data_Access
             dr = cmd1.ExecuteReader();
             return dr;
         }
-        public DataSet FetchDataSet(string sql)
+        public DataSet FetchDataSet_old(string sql)
         {
             cmd.CommandText = sql;
             DataSet ds = new DataSet();
@@ -406,6 +406,26 @@ namespace Data_Access
             catch(Exception ex)
             {
                 return null;
+            }
+        }
+
+        public DataSet FetchDataSet(string sql)
+        {
+            cmd.CommandText = sql;
+            DataSet ds = new DataSet();
+            try
+            {
+                da.MissingSchemaAction = MissingSchemaAction.AddWithKey;
+                ds.EnforceConstraints = false;
+                da.Fill(ds);
+                //ds.EnforceConstraints = true;
+                return ds;
+            }
+            catch (Exception ex)
+            {
+                // Log the actual error
+                Console.WriteLine("Error filling dataset: " + ex.Message);
+                throw;
             }
         }
 

@@ -1418,7 +1418,7 @@
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
             var todt = row.find("td").eq(2).find("span").eq(0).html();
-            var eid = eids + "|" + todt;
+            var eid = eids + "|" + todt + "|" + sid;
             $.ajax({
                 type: "POST",
                 url: "/EOD/ConsolidateBankStatement.aspx/GetSattlement",

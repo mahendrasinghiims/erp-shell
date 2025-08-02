@@ -40,7 +40,7 @@ namespace IMSDataProvider
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
         private List<T> ExecuteCreditCommonReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",
-                                                       DateTime? fromDate = null, DateTime? toDate = null,string creditcard="") where T : class
+                                                       DateTime? fromDate = null, DateTime? toDate = null, string creditcard = "") where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
@@ -55,7 +55,7 @@ namespace IMSDataProvider
         }
 
         private List<T> ExecuteBankCashReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",
-                                               DateTime? fromDate = null, DateTime? toDate = null,int id =0) where T : class
+                                               DateTime? fromDate = null, DateTime? toDate = null, int id = 0) where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
@@ -81,7 +81,7 @@ namespace IMSDataProvider
         /// <param name="toDate"></param>
         /// <returns></returns>
         private List<T> ExecuteInventoryReportProcedure<T>(ReportTypeEnum reportType, string siteCode, string empId,
-                                                       DateTime? fromDate = null, DateTime? toDate = null, string category="", int storePoint = 0) where T : class
+                                                       DateTime? fromDate = null, DateTime? toDate = null, string category = "", int storePoint = 0) where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
@@ -96,7 +96,7 @@ namespace IMSDataProvider
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
         private List<T> ExecuteInventoryCommonReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",
-                                                       DateTime? fromDate = null, DateTime? toDate = null, int ItemCategory = 0, int StockPointID = 0,int subcategory=0) where T : class
+                                                       DateTime? fromDate = null, DateTime? toDate = null, int ItemCategory = 0, int StockPointID = 0, int subcategory = 0) where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
@@ -334,7 +334,7 @@ namespace IMSDataProvider
         /// <param name="fromDate"></param>
         /// <param name="toDate"></param>
         /// <returns></returns>
-        public List<CreditCadExpReportModel> GetCreditCardExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="")
+        public List<CreditCadExpReportModel> GetCreditCardExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, string creditcard = "")
         {
             try
             {
@@ -365,7 +365,7 @@ namespace IMSDataProvider
         /// <param name="fromDate"></param>
         /// <param name="toDate"></param>
         /// <returns></returns>
-        public List<CreditCadExpReportModel> GetVendorPaymentExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string bank="")
+        public List<CreditCadExpReportModel> GetVendorPaymentExpReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, string bank = "")
         {
             try
             {
@@ -378,7 +378,7 @@ namespace IMSDataProvider
 
                     // This code will send Rent Daily Report
                     if (reportType == ReportTypeEnum.VendorExpDailyReport)
-                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate,bank);
+                        lst = ExecuteCreditCommonReportProcedure<CreditCadExpReportModel>(reportType, siteCode, "", fromDate, toDate, bank);
                     return lst;
                 }
             }
@@ -396,7 +396,7 @@ namespace IMSDataProvider
         /// <param name="fromDate"></param>
         /// <param name="toDate"></param>
         /// <returns></returns>
-        public List<CreditCadExpReportModel> GetCCPaymentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string creditcard="")
+        public List<CreditCadExpReportModel> GetCCPaymentReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, string creditcard = "")
         {
             try
             {
@@ -1051,7 +1051,7 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<SiteCommonModel>(); }
         }
-        public List<SiteCommonModel> GetSiteByEmployeeAttendance(int companyId = 0,int year = 0,int month=0)
+        public List<SiteCommonModel> GetSiteByEmployeeAttendance(int companyId = 0, int year = 0, int month = 0)
         {
             try
             {
@@ -1103,19 +1103,19 @@ namespace IMSDataProvider
         {
             try
             {
-                var result = new List<BankRecReportModel>();                
+                var result = new List<BankRecReportModel>();
                 result = ExecuteCommonReportProcedure<BankRecReportModel>(ReportTypeEnum.BankCashReport, siteCode, "", fromDate, toDate);
                 return result;
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
         }
-        public List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,int id=0)
+        public List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0)
         {
             try
             {
                 var result = new List<BankRecReportModel>();
-                result = ExecuteBankCashReportProcedure<BankRecReportModel>(ReportTypeEnum.BankCashReport, siteCode, "", fromDate, toDate,id);
+                result = ExecuteBankCashReportProcedure<BankRecReportModel>(ReportTypeEnum.BankCashReport, siteCode, "", fromDate, toDate, id);
                 return result;
             }
             catch (Exception ex)
@@ -1125,7 +1125,7 @@ namespace IMSDataProvider
         {
             try
             {
-                var result = new List<BankRecReportModel>();               
+                var result = new List<BankRecReportModel>();
                 result = ExecuteCommonReportProcedure<BankRecReportModel>(ReportTypeEnum.PendingBankRecReport, siteCode, "", fromDate, toDate);
                 return result;
             }
@@ -1237,7 +1237,7 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<InventoryReportModel>(); }
         }
-        public List<InventoryReportModel> GetInventoryReportSSVR(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int ItemCategoryId = 0, int StockPointID = 0,int subcategory=0)
+        public List<InventoryReportModel> GetInventoryReportSSVR(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int ItemCategoryId = 0, int StockPointID = 0, int subcategory = 0)
         {
             try
             {
@@ -1450,7 +1450,7 @@ namespace IMSDataProvider
                 try
                 {
                     List<ItemCategoryModel> result = ProductItemProvider.GetItemCategoryForDropdownByStock(stockPoint);
-                    
+
                     if (stockPoint == 2)
                     {
                         result.Insert(0, new ItemCategoryModel
@@ -1586,7 +1586,7 @@ namespace IMSDataProvider
             try
             {
                 var sqlparams = new SqlParameter[]{
-                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode}                          
+                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode}
                     };
                 var _proc = @"sp_GetAllAccountOpeningList @SiteCode";
                 var queryResult = ExecuteSQLQueryToList<AccountModel>(_proc, sqlparams);
@@ -1594,6 +1594,27 @@ namespace IMSDataProvider
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<AccountModel>(); }
+        }
+        public List<PnlReport> GetSitePnLReport(string siteCode, int year = 0,int month=0 )
+        {
+            try
+            {
+                var sqlparams = new SqlParameter[]
+                {
+                    new SqlParameter("@SiteCode", siteCode),
+                    new SqlParameter("@Year", year),
+                    new SqlParameter("@Month", month)
+                };
+
+                string _proc = "EXEC GetPnLReportData @SiteCode, @Year,@Month";
+
+                var result = ExecuteSQLQueryToList<PnlReport>(_proc, sqlparams);
+                return result ?? new List<PnlReport>();
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
         }
     }
 }

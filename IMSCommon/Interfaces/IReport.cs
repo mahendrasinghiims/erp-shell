@@ -52,6 +52,7 @@ namespace IMSCommon.Interfaces
         List<LoanAccountReportModel> GetLoanAccountReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<InventoryReportModel> GetInventoryReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string category="",int storePoint=0);
         TimesheetReportModel GetSiteHoursReport(string siteCode,int year = 0, int month = 0, string empId = "");
+        List<PnlReport> GetSitePnLReport(string siteCode, int year = 0,int Month=0);
         List<BankReceiveReportModel> GetBankReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0);
         #region [Get Company Report]
