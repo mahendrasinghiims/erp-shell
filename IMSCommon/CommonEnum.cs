@@ -65,6 +65,9 @@ namespace IMSCommon
         CCExpMonthlyReport = 113,
         CCExpDailyReport = 114,
         BankCashReport = 115,
+        CreditCardReport = 116,
+        PSTDailyReport = 30,
+        PSTMonthlyReport = 31,
     }
     public enum SkipUberDoordashReportTypeEnum
     {

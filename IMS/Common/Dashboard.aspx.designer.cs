@@ -15,6 +15,15 @@ namespace IMS.Common
     {
 
         /// <summary>
+        /// hdnwork control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hdnwork;
+
+        /// <summary>
         /// dvEODLast control.
         /// </summary>
         /// <remarks>
@@ -247,6 +256,42 @@ namespace IMS.Common
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.GridView gvAfter7Pending;
+
+        /// <summary>
+        /// pnlCreditStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlCreditStatus;
+
+        /// <summary>
+        /// gvCreditCardStatus control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView gvCreditCardStatus;
+
+        /// <summary>
+        /// pnlBankReconsile control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlBankReconsile;
+
+        /// <summary>
+        /// grvBankreconsile control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView grvBankreconsile;
 
         /// <summary>
         /// ssvrPanel control.

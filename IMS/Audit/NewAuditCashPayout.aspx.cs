@@ -398,11 +398,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
+                    sql = "update tbl_EODCashOut set IsReturn=0,App1Comment='" + txtInit.Text.Replace("'","") + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update tbl_EODCashOut set IsReturn=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
+                    sql = "update tbl_EODCashOut set IsReturn=0,App2Comment='" + txtInit.Text.Replace("'", "") + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  EODCashPayoutID=" + _CashPayoutId;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;

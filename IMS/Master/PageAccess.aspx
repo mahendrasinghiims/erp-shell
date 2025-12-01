@@ -7,11 +7,11 @@
     <div class="content-wrapper" style="min-height: 560px;">
         <%-- <div class="box-header with-border">
             <h5 class="box-title">
-                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a></h5>
+                <a href="Dashboard.aspx">Welcome To Retail ERP</a></h5>
         </div>--%>
         <section class="content-header">
         <h1>
-            <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
+            <a href="Dashboard.aspx">Welcome To Retail ERP</a>
             <%--<small>Preview</small>--%>
         </h1>
         <ol class="breadcrumb">

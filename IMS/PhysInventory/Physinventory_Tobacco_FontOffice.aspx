@@ -10,83 +10,94 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
+
         .gridview-table {
             font-size: 1.5rem;
             width: 100%;
             border-collapse: collapse;
         }
-        .gridview-table th, .gridview-table td {
-            padding: 0.5rem;
-            white-space: nowrap;
-            vertical-align: middle;
-            text-align: right;
-            border: 1px solid #dee2e6;
-        }
-        .gridview-table th {
-            background-color: #f8f9fa;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            font-weight: 600;
-        }
-        .gridview-table td:first-child, .gridview-table td:nth-child(2),
-        .gridview-table th:first-child, .gridview-table th:nth-child(2) {
-            text-align: left; /* Align SNo and Item left */
-        }
-        .gridview-table .form-control {
-            font-size: 1.5rem;
-            height: calc(1.5em + 0.75rem);
-            padding: 0.25rem;
-            width: 100%;
-            max-width: 100px;
-            box-sizing: border-box;
-        }
-        /* Ensure headers align with zoom */
-        .gridview-table th, .gridview-table td {
-            min-width: 80px; /* Minimum width for alignment */
-            box-sizing: border-box;
-        }
+
+            .gridview-table th, .gridview-table td {
+                padding: 0.5rem;
+                white-space: nowrap;
+                vertical-align: middle;
+                text-align: right;
+                border: 1px solid #dee2e6;
+            }
+
+            .gridview-table th {
+                background-color: #f8f9fa;
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                font-weight: 600;
+            }
+
+                .gridview-table td:first-child, .gridview-table td:nth-child(2),
+                .gridview-table th:first-child, .gridview-table th:nth-child(2) {
+                    text-align: left; /* Align SNo and Item left */
+                }
+
+            .gridview-table .form-control {
+                font-size: 1.5rem;
+                height: calc(1.5em + 0.75rem);
+                padding: 0.25rem;
+                width: 100%;
+                max-width: 100px;
+                box-sizing: border-box;
+            }
+            /* Ensure headers align with zoom */
+            .gridview-table th, .gridview-table td {
+                min-width: 80px; /* Minimum width for alignment */
+                box-sizing: border-box;
+            }
         /* Hide non-essential columns on smaller screens */
         @media (max-width: 992px) {
             .gridview-table th:nth-child(3), .gridview-table td:nth-child(3), /* Last Day Physical Inventory */
             .gridview-table th:nth-child(4), .gridview-table td:nth-child(4), /* Stock Transferred */
-            .gridview-table th:nth-child(6), .gridview-table td:nth-child(6) /* Return Quantity */
-            {
+            .gridview-table th:nth-child(6), .gridview-table td:nth-child(6) /* Return Quantity */ {
                 display: none;
             }
+
             .gridview-table .form-control {
                 max-width: 80px;
             }
         }
+
         @media (max-width: 768px) {
             .gridview-table {
                 font-size: 0.8rem;
             }
-            .gridview-table th, .gridview-table td {
-                padding: 0.4rem;
-                min-width: 60px;
-            }
-            .gridview-table .form-control {
-                font-size: 0.8rem;
-                max-width: 70px;
-            }
+
+                .gridview-table th, .gridview-table td {
+                    padding: 0.4rem;
+                    min-width: 60px;
+                }
+
+                .gridview-table .form-control {
+                    font-size: 0.8rem;
+                    max-width: 70px;
+                }
         }
+
         @media (max-width: 576px) {
             .gridview-table {
                 font-size: 0.75rem;
             }
-            .gridview-table th, .gridview-table td {
-                padding: 0.3rem;
-                min-width: 50px;
-            }
-            .gridview-table .form-control {
-                font-size: 0.75rem;
-                max-width: 60px;
-            }
-            .gridview-table th:nth-child(5), .gridview-table td:nth-child(5) /* Sold Quantity */
-            {
-                display: none;
-            }
+
+                .gridview-table th, .gridview-table td {
+                    padding: 0.3rem;
+                    min-width: 50px;
+                }
+
+                .gridview-table .form-control {
+                    font-size: 0.75rem;
+                    max-width: 60px;
+                }
+
+                .gridview-table th:nth-child(5), .gridview-table td:nth-child(5) /* Sold Quantity */ {
+                    display: none;
+                }
         }
         /* Accessibility */
         .gridview-table th:focus, .gridview-table td:focus {
@@ -98,6 +109,7 @@
             .gridview-table th, .gridview-table td {
                 padding: calc(0.5rem * 0.8);
             }
+
             .gridview-table .form-control {
                 font-size: calc(0.9rem * 0.9);
             }
@@ -106,6 +118,13 @@
         .gridview-table tr:last-child .form-control {
             background-color: #f8f9fa;
             font-weight: bold;
+        }
+
+        .thead1 {
+            border-top: 2px solid #000000 !important;
+            background-color: #3c8dbc !important;
+            color: #fff !important;
+            text-align: center
         }
     </style>
 </asp:Content>
@@ -278,9 +297,9 @@
                                 </div>
                             </div>
                             <br />
-                            <div class="clearfix"> </div>
+                            <div class="clearfix"></div>
                             <div class="table-responsive" role="grid" aria-label="Tobacco Physical Inventory Grid">
-                                <asp:GridView ID="gvFrontendTobaccoInventory" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered gridview-table" OnRowCommand="gvStockTransferredItemDetails_RowCommand" ShowFooter="true">
+                                <asp:GridView ID="gvFrontendTobaccoInventory" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered gridview-table table-hover" OnRowCommand="gvStockTransferredItemDetails_RowCommand" ShowFooter="true">
                                     <Columns>
                                         <asp:TemplateField HeaderText="SNo" AccessibleHeaderText="Serial Number">
                                             <ItemTemplate>

@@ -22,7 +22,7 @@ namespace IMS.Master
             if (!IsPostBack)
             {
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
-                Query.FillDDNon(ddlBrand, "SELECT [CompID],[BrandName] FROM [tbl_Brand] ORDER BY [BrandName]", "BrandName", "CompID");
+                Query.FillDDNon(ddlBrand, "SELECT [BrandId],[BrandName] FROM [tbl_Brand] ORDER BY [BrandName]", "BrandName", "BrandId");
                 Query.FillDDNon(ddlCountry, "SELECT [CountryId],[CountryName] FROM tbl_Country", "CountryName", "CountryId");
                 Query.FillDDNon(ddlCompany, "SELECT PayrollCompanyId,PayrollCompanyName FROM tbl_PayrollCompany", "PayrollCompanyName", "PayrollCompanyId");
                 ddlCountry.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -43,7 +43,7 @@ namespace IMS.Master
                     }
                     else
                     {
-                        Query.ShowResult.DMLanguage("EXEC usp_insertSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" + ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue + "','" + ddlBrand.SelectedValue + "','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "'");
+                        Query.ShowResult.DMLanguage("EXEC usp_insertSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" + ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue + "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
                         Fillgrid();
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Site Details is Saveed Successfully.');", true);
                     }
@@ -66,7 +66,7 @@ namespace IMS.Master
             {
                 try
                 {
-                    Query.ShowResult.DMLanguage("EXEC usp_UpdateSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" +ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue+ "','" + ddlBrand.SelectedValue + "','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "'");
+                    Query.ShowResult.DMLanguage("EXEC usp_UpdateSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" +ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue+ "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Site Details is Updated Successfully.');", true);
                     Fillgrid();
                 }
@@ -118,7 +118,7 @@ namespace IMS.Master
                         if (!string.IsNullOrEmpty(dt.Rows[0]["ClosingTime"].ToString()))
                             ddlCloseTime.SelectedValue = dt.Rows[0]["ClosingTime"].ToString();
                         BindEmployeeDoc(txtSiteCodeByVendor.Text);
-                        ddlBrand.SelectedValue = dt.Rows[0]["VendorId"].ToString();
+                        ddlBrand.SelectedValue = dt.Rows[0]["BrandId"].ToString();
                         txtWorkingHours.Text= dt.Rows[0]["SiteWorkingHours"].ToString();
                     }
                 }

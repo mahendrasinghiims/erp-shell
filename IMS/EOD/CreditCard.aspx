@@ -12,19 +12,13 @@
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="content-wrapper" style="min-height: 560px;">
-        <%-- <div class="box-header with-border">
-            <h5 class="box-title">
-                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a></h5>
-        </div>--%>
+    <div class="content-wrapper" style="min-height: 560px;">        
         <section class="content-header">
             <h1>
                 <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
-                <%--<small>Preview</small>--%>
             </h1>
             <ol class="breadcrumb">
                 <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
-                <%--<li><a href="#">Forms</a></li>--%>
                 <li class="active">Credit Card Master</li>
             </ol>
         </section>
@@ -53,21 +47,21 @@
                                 </div>
                                 <div class="col-md-12" style="padding-top: 8px">
                                     <div class="col-md-4">
-                                        <div class="auto-style1">
+                                        <%--<div class="auto-style1">
                                             <span class="input-group-addon">Company</span>
                                             <asp:DropDownList ID="ddlCompany" runat="server" class="form-control" AutoPostBack="True" OnSelectedIndexChanged="ddlCompany_SelectedIndexChanged">
                                             </asp:DropDownList>
-                                        </div>
+                                        </div>--%>
                                     </div>
-                                    <div class="col-md-4">
+                                   <%-- <div class="col-md-4">
                                         <div class="input-group">
-                                            <span class="input-group-addon">Site</span>
+                                            <span class="input-group-addon">Default Site</span>
                                             <asp:DropDownList ID="ddlSite" runat="server" class="form-control" AutoPostBack="True" OnSelectedIndexChanged="ddlSite_SelectedIndexChanged"></asp:DropDownList>
                                         </div>
-                                    </div>
+                                    </div>--%>
                                     <div class="col-md-4">
                                         <div class="input-group">
-                                            <span class="input-group-addon">cr. Card Name</span>
+                                            <span class="input-group-addon">Credit Card Code</span>
                                             <asp:TextBox ID="txtCreditNm" runat="server" class="form-control"></asp:TextBox>
                                         </div>
                                     </div>
@@ -96,14 +90,21 @@
                                 <div class="col-md-12" style="padding-top: 4px">
                                     <div class="col-md-4">
                                         <div class="input-group">
-                                            <span class="input-group-addon">Bank</span>
+                                            <span class="input-group-addon">Credit Card Account</span>
                                             <asp:DropDownList ID="ddlBank" runat="server" class="form-control"></asp:DropDownList>
                                         </div>
                                     </div>
-                                    <div class="col-md-8">
+                                    <div class="col-md-4">
                                         <div class="input-group">
-                                            <span class="input-group-addon">Particular</span>
+                                            <span class="input-group-addon">Credit Card Name</span>
                                             <asp:TextBox ID="txtParticular" runat="server" class="form-control" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="input-group">
+                                            <span class="input-group-addon">Data Site</span>
+                                            <asp:CheckBoxList ID="chkSiteList" runat="server" CssClass="form-control" RepeatDirection="Vertical" RepeatColumns="1"></asp:CheckBoxList>
+
                                         </div>
                                     </div>
                                 </div>
@@ -112,13 +113,13 @@
                                         <asp:HiddenField ID="hfSNo" runat="server"></asp:HiddenField>
                                         <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary"
                                             Text="Save" OnClick="btnSubmit_Click"></asp:Button>
-                                        <asp:Button ID="btnUpdate" runat="server" Text="Update Expense" OnClick="btnUpdate_Click" CssClass="btn btn-success" Style="display: none;" />
-                                        <asp:Button ID="btnDelete" runat="server" Text="Delete Expense" OnClick="btnDelete_Click" CssClass="btn btn-danger" Style="display: none;" OnClientClick="return confirm('Are You Sure Want To Delete The Record...!');" />
+                                        <asp:Button ID="btnUpdate" runat="server" Text="Update CreditCard" OnClick="btnUpdate_Click" CssClass="btn btn-success" Style="display: none;" />
+                                        <asp:Button ID="btnDelete" runat="server" Text="Delete CreditCard" OnClick="btnDelete_Click" CssClass="btn btn-danger" Style="display: none;" OnClientClick="return confirm('Are You Sure Want To Delete The Record...!');" Visible="false"/>
                                     </div>
                                 </div>
                                 <div class="col-md-12" style="padding-top: 8px">
                                     <div style="width: 100%; overflow: scroll; max-height: 700px">
-                                        <asp:GridView ID="GridView1" Width="600px" Height="200px" ShowHeader="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered" AutoGenerateSelectButton="True" OnSelectedIndexChanged="GridView1_SelectedIndexChanged">
+                                        <asp:GridView ID="GridView1" Width="100%" Height="200px" ShowHeader="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered" AutoGenerateSelectButton="True" OnSelectedIndexChanged="GridView1_SelectedIndexChanged">
                                             <EmptyDataTemplate>
                                                 <div class="text-center">No record found</div>
                                             </EmptyDataTemplate>
@@ -142,7 +143,7 @@
                                                         <asp:Label ID="lblgSiteId" runat="server" Text='<%# Eval("SiteId") %>'></asp:Label>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
-                                                <asp:TemplateField HeaderText="Credit Card Name" ItemStyle-Wrap="false">
+                                                <asp:TemplateField HeaderText="Credit Card Code" ItemStyle-Wrap="false">
                                                     <ItemTemplate>
                                                         <asp:Label ID="lblCrCardNm" runat="server" Text='<%# Eval("CrCardNm") %>'></asp:Label>
                                                     </ItemTemplate>
@@ -169,7 +170,7 @@
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:BoundField HeaderText="Bank Name" DataField="Bank" />
-                                                <asp:TemplateField HeaderText="Particular">
+                                                <asp:TemplateField HeaderText="Credit Card Name">
                                                     <ItemTemplate>
                                                         <asp:Label ID="lblParticular" runat="server" Text='<%# Eval("Particular") %>'></asp:Label>
                                                     </ItemTemplate>
@@ -187,29 +188,7 @@
     </div>
 
 
-    <script type="text/javascript">
-        //$(document).on("click", "[id*=iCrDel]", function (ele) {
-        //    var row = $(this).closest("tr");
-        //    var eid = row.find("td").eq(9).find("span").eq(0).html();
-        //    $.ajax({
-        //        type: "POST",
-        //        url: "/EOD/CreditCard.aspx/DelCrCard",
-        //        data: '{eid: "' + eid + '" }',
-        //        contentType: "application/json; charset=utf-8",
-        //        dataType: "Json",
-        //        success: function (response) {
-        //            alert('This Record is Deleted Successfully');
-        //            location.reload();
-        //        },
-        //        failure: function (response) {
-        //            alert(response.responseText);
-        //        },
-        //        error: function (response) {
-        //            alert(response.responseText);
-        //        }
-        //    });
-
-        //});
+    <script type="text/javascript">        
         $(function () {
             $('#txtEDate').datepicker({
                 autoclose: true,

@@ -47,14 +47,15 @@ namespace IMSCommon.Interfaces
         List<BankRecReportModel> GetBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<BankRecReportModel> GetPendingBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<CreditCardRecReportModel> GetCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
-        List<CreditCardRecReportModel> GetPendingCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<CreditCardRecReportModel> GetPendingCreditCardRecReport(string CrCardNm, DateTime? fromDate = null, DateTime? toDate = null);
         List<InventoryReportModel> GetInventoryReportSSVR(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int ItemCategoryId = 0, int StockPointID = 0,int subcategory=0);
         List<LoanAccountReportModel> GetLoanAccountReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<InventoryReportModel> GetInventoryReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null,string category="",int storePoint=0);
         TimesheetReportModel GetSiteHoursReport(string siteCode,int year = 0, int month = 0, string empId = "");
         List<PnlReport> GetSitePnLReport(string siteCode, int year = 0,int Month=0);
         List<BankReceiveReportModel> GetBankReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
-        List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0);
+        List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0,string OpeningBalance="0");
+        List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0");
         #region [Get Company Report]
         /// <summary>
         /// Get Company Report
@@ -111,5 +112,7 @@ namespace IMSCommon.Interfaces
         List<CreditCadExpReportModel> GetCreditCardForDropdown(string SiteCode = "");
         List<CreditCadExpReportModel> GetBankForDropdown(string SiteCode = "");
         List<AccountModel> GetAccountDropdown(string siteCode);
+        List<AccountModel> GetCreditCardDropdown(string siteCode);
+        List<TenderDetailModel> GetPSTReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
     }
 }

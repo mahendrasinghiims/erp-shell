@@ -54,8 +54,7 @@ namespace IMSDataProvider
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
 
-        private List<T> ExecuteBankCashReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",
-                                               DateTime? fromDate = null, DateTime? toDate = null, int id = 0) where T : class
+        private List<T> ExecuteBankCashReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "",DateTime? fromDate = null, DateTime? toDate = null, int id = 0,string OpeningBalance="0") where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
@@ -63,9 +62,24 @@ namespace IMSDataProvider
                           new SqlParameter {ParameterName="@EmployeeId",Value=empId},
                           new SqlParameter {ParameterName="@FromDate",Value=fromDate},
                           new SqlParameter {ParameterName="@ToDate",Value=toDate},
-                           new SqlParameter {ParameterName="@id",Value=id}
+                          new SqlParameter {ParameterName="@id",Value=id },
+                          new SqlParameter {ParameterName="@OpeningBalance",Value=OpeningBalance}
                     };
-            var _proc = @"sp_BankCashReport @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@id";
+            var _proc = @"sp_BankCashReport @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@id,@OpeningBalance";
+            return ExecuteSQLQueryToList<T>(_proc, sqlparams);
+        }
+        private List<T> ExecuteCreditCardReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0") where T : class
+        {
+            var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
+                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode},
+                          new SqlParameter {ParameterName="@EmployeeId",Value=empId},
+                          new SqlParameter {ParameterName="@FromDate",Value=fromDate},
+                          new SqlParameter {ParameterName="@ToDate",Value=toDate},
+                          new SqlParameter {ParameterName="@id",Value=id },
+                          new SqlParameter {ParameterName="@OpeningBalance",Value=OpeningBalance}
+                    };
+            var _proc = @"sp_CreditCardReport @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@id,@OpeningBalance";
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
 
@@ -1110,16 +1124,27 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
         }
-        public List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0)
+        public List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0,string OpeningBalance="0")
         {
             try
             {
                 var result = new List<BankRecReportModel>();
-                result = ExecuteBankCashReportProcedure<BankRecReportModel>(ReportTypeEnum.BankCashReport, siteCode, "", fromDate, toDate, id);
+                result = ExecuteBankCashReportProcedure<BankRecReportModel>(ReportTypeEnum.BankCashReport, siteCode, "", fromDate, toDate, id, OpeningBalance);
                 return result;
             }
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
+        }
+        public List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0")
+        {
+            try
+            {
+                var result = new List<CreditCardReportModel>();
+                result = ExecuteCreditCardReportProcedure<CreditCardReportModel>(ReportTypeEnum.CreditCardReport, siteCode, "", fromDate, toDate, id, OpeningBalance);
+                return result;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<CreditCardReportModel>(); }
         }
         public List<BankRecReportModel> GetPendingBankRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
         {
@@ -1143,12 +1168,12 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<CreditCardRecReportModel>(); }
         }
-        public List<CreditCardRecReportModel> GetPendingCreditCardRecReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        public List<CreditCardRecReportModel> GetPendingCreditCardRecReport(string CrCardNm, DateTime? fromDate = null, DateTime? toDate = null)
         {
             try
             {
                 var result = new List<CreditCardRecReportModel>();
-                result = ExecuteCommonReportProcedure<CreditCardRecReportModel>(ReportTypeEnum.PendingCreditCardRecReport, siteCode, "", fromDate, toDate);
+                result = ExecuteCommonReportProcedure<CreditCardRecReportModel>(ReportTypeEnum.PendingCreditCardRecReport, CrCardNm, "", fromDate, toDate);
                 return result;
             }
             catch (Exception ex)
@@ -1615,6 +1640,46 @@ namespace IMSDataProvider
             {
                 return null;
             }
+        }
+
+        public List<AccountModel> GetCreditCardDropdown(string siteCode)
+        {
+            try
+            {
+                var sqlparams = new SqlParameter[]{
+                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode}
+                    };
+                var _proc = @"usp_GetCreditCardList @SiteCode";
+                var queryResult = ExecuteSQLQueryToList<AccountModel>(_proc, sqlparams);
+                return queryResult;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<AccountModel>(); }
+        }
+        public List<TenderDetailModel> GetPSTReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                List<TenderDetailModel> lstResult = new List<TenderDetailModel>();
+                try
+                {
+                    using (RetailERPEntities db = new RetailERPEntities())
+                    {
+                        // This code will send PST Mothly Report
+                        if (reportType == ReportTypeEnum.PSTMonthlyReport)
+                            lstResult = ExecuteCommonReportProcedure<TenderDetailModel>(reportType, siteCode, "", fromDate, toDate);
+
+                        // This code will send PST Daily Report
+                        if (reportType == ReportTypeEnum.PSTDailyReport)
+                            lstResult = ExecuteCommonReportProcedure<TenderDetailModel>(reportType, siteCode, "", fromDate, toDate);
+                        return lstResult;
+                    }
+                }
+                catch (Exception ex)
+                { string errorMsg = ex.Message; return new List<TenderDetailModel>(); }
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<TenderDetailModel>(); }
         }
     }
 }

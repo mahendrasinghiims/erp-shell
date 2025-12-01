@@ -32,7 +32,7 @@ namespace IMS.EOD
                 txtVNo.Text = "VNDP" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMdd") + "/" + dtmax.Rows[0]["SNo"].ToString();
                 Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank]WHERE SiteId='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
                 ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
-                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE SiteId='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
+                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_LocalVendor] WHERE SiteId='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
                 ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 BindGridview();
                 if (Request.QueryString["sno"] != null)
@@ -69,7 +69,7 @@ namespace IMS.EOD
             dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[dbo].[udf_VendorById](Vendor) AS [VendorNm],[Vendor],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],GST,PST,NetAmount FROM [tbl_VendorPayment] WHERE [SiteId]='" + Session["SId"].ToString() + "' and SNO='" +sno+ "'");
             if (dtPayment.Rows.Count > 0)
             {
-                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
+                Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_LocalVendor] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [VendorName]", "VendorName", "VendorId");
                 ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + Session["SId"].ToString() + "' ORDER BY [BankName]", "BankName", "BankName");
                 ddlBank.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -213,7 +213,7 @@ namespace IMS.EOD
         protected void gvVendor_SelectedIndexChanged(object sender, EventArgs e)
         {
             string gvsiteId = (gvVendor.SelectedRow.FindControl("hfSite") as HiddenField).Value;
-            Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_Vendor] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [VendorName]", "VendorName", "VendorId");
+            Query.FillDDNon(ddlVendor, "SELECT distinct [VendorId],[VendorName] FROM [tbl_LocalVendor] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [VendorName]", "VendorName", "VendorId");
             ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
             hfSNo2.Value = (gvVendor.SelectedRow.FindControl("hfSNo") as HiddenField).Value;
             Query.FillDDNon(ddlBank, "SELECT distinct [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + gvsiteId + "' ORDER BY [BankName]", "BankName", "BankName");

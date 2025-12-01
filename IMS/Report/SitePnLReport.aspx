@@ -179,7 +179,7 @@
                                                 <td></td>
                                                 <td></td>
                                                 <td colspan="4">Credit</td>
-                                                <td colspan="5">Debit</td>
+                                                <td colspan="6">Debit</td>
                                             </tr>
                                             <tr>
                                                 <th>Month</th>
@@ -192,6 +192,7 @@
                                                 <th>Credit card payments</th>
                                                 <th>Settlement (Debit)</th>
                                                 <th>Direct Reconcile (Debit) </th>
+                                                <th>Account transfers (To Bank)</th>
                                                 <th>PnL</th>
                                             </tr>
                                         </thead>
@@ -340,6 +341,7 @@
                                 '<td>' + item.CreditCardPayment + '</td>' +
                                 '<td>' + item.SettlementDebit + '</td>' +
                                 '<td>' + item.DirectReconsileDebit + '</td>' +
+                                '<td>' + item.ToBank + '</td>' +
                                 '<td>' + item.PnL + '</td>' +
                                 '</tr>';
                             tbody.append(row);
@@ -358,6 +360,7 @@
                             '<td>' + parsedData.CreditCardPayment + '</td>' +
                             '<td>' + parsedData.SettlementDebit + '</td>' +
                             '<td>' + parsedData.DirectReconsileDebit + '</td>' +
+                            '<td>' + parsedData.ToBank + '</td>' +
                             '<td>' + parsedData.PnL + '</td>' +
                             '</tr>';
                         tbody.append(row);
@@ -395,7 +398,7 @@
                     var parsedData = JSON.parse(data.d);
 
                     // Totals
-                    var totalSalePos = 0, totalBankDeposit = 0, totalFromBank = 0, totalSettlementCredit = 0, totalDirectReconsileCredit = 0;
+                    var totalSalePos = 0, totalBankDeposit = 0, totalFromBank = 0, totalToBank=0, totalSettlementCredit = 0, totalDirectReconsileCredit = 0;
                     var totalVendorPayment = 0, totalCreditCardPayment = 0, totalSettlementDebit = 0, totalDirectReconsileDebit = 0;
                     var totalPnL = 0;
 
@@ -411,6 +414,7 @@
                             '<td>' + item.CreditCardPayment + '</td>' +
                             '<td>' + item.SettlementDebit + '</td>' +
                             '<td>' + item.DirectReconsileDebit + '</td>' +
+                            '<td>' + item.ToBank + '</td>' +
                             '<td>' + item.PnL + '</td>' +
                             '</tr>';
                         tbody.append(row);
@@ -426,7 +430,7 @@
                         totalCreditCardPayment += parseFloat(item.CreditCardPayment) || 0;
                         totalSettlementDebit += parseFloat(item.SettlementDebit) || 0;
                         totalDirectReconsileDebit += parseFloat(item.DirectReconsileDebit) || 0;
-
+                        totalToBank += parseFloat(item.ToBank) || 0;
                         totalPnL += parseFloat(item.PnL) || 0;
                         count++;
                     }
@@ -441,7 +445,7 @@
 
                     // Calculate Total Credit and Total Debit
                     var totalCredit = totalBankDeposit + totalFromBank + totalSettlementCredit + totalDirectReconsileCredit;
-                    var totalDebit = totalVendorPayment + totalCreditCardPayment + totalSettlementDebit + totalDirectReconsileDebit;
+                    var totalDebit = totalVendorPayment + totalCreditCardPayment + totalSettlementDebit + totalDirectReconsileDebit + totalToBank;
                     var balance = totalCredit - totalDebit;
 
                     // Add Total Row
@@ -456,12 +460,13 @@
                         '<td>' + totalCreditCardPayment.toFixed(2) + '</td>' +
                         '<td>' + totalSettlementDebit.toFixed(2) + '</td>' +
                         '<td>' + totalDirectReconsileDebit.toFixed(2) + '</td>' +
+                        '<td>' + totalToBank.toFixed(2) + '</td>' +
                         '<td>' + totalPnL.toFixed(2) + '</td>' +
                         '</tr>';
 
                     // Add Balance Row
                     var balanceRow = '<tr style="font-weight:bold; background-color:#d0ffd0;">' +
-                        '<td colspan="11" style="text-align:right;">Total Credit: ' + totalCredit.toFixed(2) +
+                        '<td colspan="12" style="text-align:right;">Total Credit: ' + totalCredit.toFixed(2) +
                         ' - Total Debit: ' + totalDebit.toFixed(2) +
                         ' = Balance: ' + balance.toFixed(2) + '</td>' +
                         '</tr>';

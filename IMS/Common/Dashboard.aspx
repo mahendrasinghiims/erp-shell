@@ -4,8 +4,9 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <asp:HiddenField ID="hdnwork" runat="server" />
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
-    <div class="content-wrapper" style="height: 1200px;">
+    <div class="content-wrapper" style="height: 2000px;">
         <div class="box-header with-border">
             <section class="content-header">
                 <table>
@@ -284,6 +285,112 @@
                                 <!-- /.table-responsive -->
                                 <div class="col-md-12 text-right">
                                     <a href="PaperWorkStatus.aspx">Show All</a>
+                                </div>
+                            </div>
+                        </div>
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlCreditStatus" runat="server" class="form-control" GroupingText="Credit Card Status">
+                        <div class="row">
+                            <!-- /.box-header -->
+                            <div class="box-body">
+                                <div class="table-responsive" style="height: 150px; overflow: scroll;">
+                                    <asp:GridView ID="gvCreditCardStatus" ShowHeaderWhenEmpty="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped">
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="SNo">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Credit Card">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblParticular" runat="server" Text='<%# Eval("Particular") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Year">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblYear" runat="server" Text='<%# Eval("Year") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Month">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblMonth" runat="server" Text='<%# Eval("MonthName") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Total Entries">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTotalEntries" runat="server" Text='<%# Eval("TotalEntries") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Reconciled Entries">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTotalEntries" runat="server" Text='<%# Eval("ReconciledEntries") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Reconcile Status">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTotalEntries" runat="server" Text='<%# Eval("ReconcileStatus") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                    </asp:GridView>
+                                </div>
+                                <div class="col-md-12 text-right">
+                                    <%--<a href="PaperWorkStatus.aspx">Show All</a>--%>
+                                </div>
+                                <!-- /.table-responsive -->
+                            </div>
+                        </div>
+                    </asp:Panel>
+                    <asp:Panel ID="pnlBankReconsile" runat="server" class="form-control" GroupingText="Bank Reconciliation Status">
+                        <div class="row">
+                            <!-- /.box-header -->
+                            <div class="box-body">
+                                <div class="table-responsive" style="height: 150px; overflow: scroll;">
+                                    <asp:GridView ID="grvBankreconsile" ShowHeaderWhenEmpty="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped">
+                                        <Columns>
+                                            <asp:TemplateField HeaderText="SNo">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblSNo" runat="server" Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Site Name">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBank" runat="server" Text='<%# Eval("SiteName") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Bank Name">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBank" runat="server" Text='<%# Eval("Bank") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Year">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBYear" runat="server" Text='<%# Eval("Year") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Month">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBMonth" runat="server" Text='<%# Eval("MonthName") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Total Entries">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblTotalUploaded" runat="server" Text='<%# Eval("TotalUploaded") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Reconciled Entries">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBTotalEntries" runat="server" Text='<%# Eval("ReconciledEntries") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                            <asp:TemplateField HeaderText="Reconcile Status">
+                                                <ItemTemplate>
+                                                    <asp:Label ID="lblBTotalEntries" runat="server" Text='<%# Eval("ReconcileStatus") %>'></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                        </Columns>
+                                    </asp:GridView>
                                 </div>
                             </div>
                         </div>
@@ -979,7 +1086,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href="../Audit/NewAuditCashPayout.aspx?vid=<%# Eval("EODCashpayoutId") %>"><%# Eval("TransactionDocId") %></a>
+                                                        <a class="no-date-check" href="../Audit/NewAuditCashPayout.aspx?vid=<%# Eval("EODCashpayoutId") %>"><%# Eval("TransactionDocId") %></a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="Date">
@@ -1007,7 +1114,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href="../Audit/AuditBankDrops.aspx?vid=<%# Eval("BankDropId") %>"><%# Eval("SaleDocId") %></a>
+                                                        <a class="no-date-check" href="../Audit/AuditBankDrops.aspx?vid=<%# Eval("BankDropId") %>"><%# Eval("SaleDocId") %></a>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="Date">
@@ -1036,7 +1143,7 @@
                                                 <asp:TemplateField HeaderText="No">
                                                     <%--<a href="../Audit/AuditBankDrops.aspx?vid=<%# Eval("PhysicalInventoryID") %>"><%# Eval("SaleDocId") %></a>--%>
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("Siteid") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("Siteid") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("PhysicalInventoryDocNo") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1066,7 +1173,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>&vid=<%# Eval("InvoiceID") %>&Date=<%# Eval("StrTransactionDocDate") %>&Siteid=<%# Eval("SiteId") %>&EODFileID=<%# Eval("EODFileID") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>&vid=<%# Eval("InvoiceID") %>&Date=<%# Eval("StrTransactionDocDate") %>&Siteid=<%# Eval("SiteId") %>&EODFileID=<%# Eval("EODFileID") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("ReceiptNo") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1095,7 +1202,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("TransID") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1121,7 +1228,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteId") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteId") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("SaleDocNo") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1151,7 +1258,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("TransID") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1181,7 +1288,7 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="No">
                                                     <ItemTemplate>
-                                                        <a href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
+                                                        <a class="no-date-check" href='<%#Eval("Url") %>?vid=<%# Eval("TransID") %>&Date=<%# Eval("TransactionDocDate") %>&Siteid=<%# Eval("SiteCode") %>'>
                                                             <asp:Label ID="lblDocFile3" runat="server" Text='<%# Eval("TransID") %>' Style="padding-left: 5px; height: 20px;"></asp:Label>
                                                         </a>
                                                     </ItemTemplate>
@@ -1713,6 +1820,85 @@
     </script>
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
+            var role = '<%= Session["mRoleID"].ToString() %>';
+
+            function isValidDate(dateString) {
+                const datePattern = /^\d{2}-[A-Za-z]{3}-\d{4}$/; // e.g. 30-Dec-2024
+                if (datePattern.test(dateString)) {
+                    const date = new Date(dateString);
+                    return !isNaN(date.getTime());
+                }
+
+                const standardDatePattern = /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/;
+                if (standardDatePattern.test(dateString)) {
+                    const date = new Date(dateString);
+                    return !isNaN(date.getTime());
+                }
+
+                return false;
+            }
+
+            function attachValidation(txtDateElement) {
+                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
+
+                clickableElements.forEach(function (element) {
+                    // Skip validation for:
+                    // - Links/buttons with class 'no-date-check'
+                    // - Links/buttons inside the gridview
+                    if (element.classList.contains('no-date-check') ||
+                        element.closest('#<%= gvReturnPhysicalInventory.ClientID %>')) {
+                    return;
+                }
+
+                element.addEventListener("click", function (event) {
+                    const dateValue = txtDateElement.value.trim();
+
+                    if (!dateValue) {
+                        alert("Please enter a date before proceeding.");
+                        event.preventDefault();
+                        return false;
+                    }
+
+                    if (!isValidDate(dateValue)) {
+                        alert("Please enter a valid date in the format DD-MMM-YYYY, YYYY-MM-DD, or MM/DD/YYYY.");
+                        event.preventDefault();
+                        return false;
+                    }
+                });
+            });
+            }
+            function restrictForRole3() {
+                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
+
+                clickableElements.forEach(function (element) {
+                    // Allow only elements with .no-date-check
+                    if (!element.classList.contains('no-date-check')) {
+                        if (($("#ContentPlaceHolder1_hdnwork").val()) != "0") {
+                            element.addEventListener("click", function (event) {
+                                event.preventDefault();
+                                alert("Please clear the pending workflows and then process the data for the next date.");
+                                return false;
+                            });
+                        }
+                    }
+                });
+            }
+
+            if (role === "1") {
+                const txtLastDate = document.getElementById('<%= txtDEOEntryDate.ClientID %>');
+            attachValidation(txtLastDate);
+        }
+        else if (role === "2") {
+            const txtLastDate = document.getElementById('<%= txtdate.ClientID %>');
+                attachValidation(txtLastDate);
+            }
+            else if (role === "3") {
+                restrictForRole3();
+            }
+        });
+    </script>
+    <%-- <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function () {
             var role = '<%= Session["mRoleID"].ToString() %>'
             if (role === "1") {
                 const txtLastDate = document.getElementById('<%= txtDEOEntryDate.ClientID %>');
@@ -1812,5 +1998,5 @@
             }
             else { }
         });
-    </script>
+    </script>--%>
 </asp:Content>

@@ -6,12 +6,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
-
-    <div class="content-wrapper" style="min-height: 560px;">
-        <%-- <div class="box-header with-border">
-            <h5 class="box-title">
-                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a></h5>
-        </div>--%>
+    <div class="content-wrapper" style="min-height: 560px;">       
         <section class="content-header">
             <h1>
                 <a href="Dashboard.aspx">Welcome To Retail ERP</a>
@@ -34,14 +29,12 @@
                         <!-- /.box-header -->
                         <div class="box-body">
                             <div class="col-md-12">
-                                <%--      <div class="card-header bg-primary text-uppercase text-white">
-                <h5>Import Excel File</h5>
-            </div>--%>
+                                
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <div class="input-group">
                                             <span class="input-group-addon">Site</span>
-                                            <asp:DropDownList ID="ddlSite" runat="server" Enabled="false" CssClass="form-control"></asp:DropDownList>
+                                            <asp:DropDownList ID="ddlSite" runat="server"  CssClass="form-control" AutoPostBack="True" OnSelectedIndexChanged="ddlSite_SelectedIndexChanged"></asp:DropDownList>
                                         </div>
                                     </div>
                                 </div>
@@ -155,6 +148,7 @@
                     </div>
 
                 </div>
+            </div>
         </section>
     </div>
     <script type="text/javascript">

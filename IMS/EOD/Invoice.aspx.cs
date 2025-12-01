@@ -102,8 +102,7 @@ namespace IMS.EOD
                             }
                             txtReceiptDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
                         }
-                    }
-                    BindInvoicesForCurrentDate();
+                    }                   
                     if (!string.IsNullOrWhiteSpace(txtReceiptDate.Text))
                     { BindEODfile(); }
                     BindIVendors();
@@ -150,6 +149,7 @@ namespace IMS.EOD
                     PayrollQuery.FillDDNon(ddlVerifiedBy, "EXEC usp_GetEmployeeApp'" + Session["SId"].ToString() + "','" + Convert.ToDateTime(txtReceiptDate.Text).ToString("yyyy-MM-dd") + "'", "EmpName", "EmpId");
                     ddlVerifiedBy.Items.Insert(0, new ListItem("---Select---", "0"));
                     DisableEnable();
+                    BindInvoicesForCurrentDate();
                 }
                 else { Response.Redirect("../default.aspx"); }
             }
@@ -157,14 +157,24 @@ namespace IMS.EOD
         private void DisableEnable()
         {
             decimal invId = 0;
-            if (ViewState["_InvoiceId"] != null) { invId = Convert.ToDecimal(ViewState["_InvoiceId"]); }
-            DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + invId + "");
-            if (dtCon.Rows[0][0].ToString() != "0")
+            if (ViewState["_InvoiceId"] != null)
             {
-                if (Session["mRoleID"].ToString() == "1")
+                invId = Convert.ToDecimal(ViewState["_InvoiceId"]);
+                DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + invId + "");
+                if (dtCon.Rows[0][0].ToString() != "0")
                 {
-                    DataTable dtCon1 = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + invId + "");
-                    if (dtCon1.Rows[0][0].ToString() != "0")
+                    if (Session["mRoleID"].ToString() == "1")
+                    {
+                        DataTable dtCon1 = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + invId + "");
+                        if (dtCon1.Rows[0][0].ToString() != "0")
+                        {
+                            if (Session["mRoleID"].ToString() != "8")
+                            {
+                                form.Style["pointer-events"] = "none";
+                            }
+                        }
+                    }
+                    else
                     {
                         if (Session["mRoleID"].ToString() != "8")
                         {
@@ -172,11 +182,29 @@ namespace IMS.EOD
                         }
                     }
                 }
-                else
+            }
+            else
+            {
+                if (Session["mRoleID"].ToString() == "2")
                 {
-                    if (Session["mRoleID"].ToString() != "8")
+                    if (Request.QueryString["VId"] == null)
                     {
-                        form.Style["pointer-events"] = "none";
+                        DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatus '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'");
+                        if (dtCon.Rows[0][0].ToString() != "0")
+                        {
+                            form.Style["pointer-events"] = "none";
+                        }
+                    }
+                }
+                else if (Session["mRoleID"].ToString() == "1")
+                {
+                    if (Request.QueryString["VId"] == null)
+                    {
+                        DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'");
+                        if (dtCon.Rows[0][0].ToString() != "0")
+                        {
+                            form.Style["pointer-events"] = "none";
+                        }
                     }
                 }
             }
@@ -373,7 +401,7 @@ namespace IMS.EOD
                 txtinvoiceRemark.Text = model.InvoiceRemark;
                 BindShortageGrid();
                 BindInvoiceSummary();
-                BindInvoicesForCurrentDateInvoiceId();
+                //BindInvoicesForCurrentDateInvoiceId();
             }
         }
         void BindInvoicesForCurrentDate()
@@ -382,13 +410,23 @@ namespace IMS.EOD
             string sessionDate = txtReceiptDate.Text.Trim();
             List<InvoiceModel> lstInvoices = new List<InvoiceModel>();
             if (Session["mRoleID"].ToString() == "1")
-                lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
-            else if (ViewState["_InvoiceId"] != null)
             {
-                lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+                if (Session["mRoleID"].ToString() == "1")
+                    lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, Convert.ToDateTime(txtReceiptDate.Text), Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+                else
+                    lstInvoices = new InvoiceProvider().GetInvoicesByDate(Convert.ToDateTime(txtReceiptDate.Text), Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
             }
             else
-                lstInvoices = new InvoiceProvider().GetInvoicesByDate(Convert.ToDateTime(txtReceiptDate.Text.Trim()), Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            {
+                lstInvoices = new InvoiceProvider().GetInvoicesByDate(Convert.ToDateTime(txtReceiptDate.Text), Session["SId"].ToString());
+            }
+            //lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            //else if (ViewState["_InvoiceId"] != null)
+            //{
+            //    lstInvoices = new InvoiceProvider().GetInvoicesByLoginIdandDate(loginid, sessionDate, Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
+            //}
+            //else
+            //     lstInvoices = new InvoiceProvider().GetInvoicesByDate(Convert.ToDateTime(txtReceiptDate.Text.Trim()), Session["SId"].ToString());//InvoiceProvider.GetInvoicesByLoginId(loginid, invoiceDate);
             gvInvoice.DataSource = lstInvoices;
             gvInvoice.DataBind();
 
@@ -629,14 +667,15 @@ namespace IMS.EOD
                         GVClaimedItems.DataBind();
                         gvInventoryItems.DataSource = invoiceDetailList;
                         gvInventoryItems.DataBind();
-                        if (ViewState["_InvoiceId"] != null)
-                        {
-                            BindInvoicesForCurrentDateInvoiceId();
-                        }
-                        else
-                        {
-                            BindInvoicesForCurrentDate();
-                        }
+                        //if (ViewState["_InvoiceId"] != null)
+                        //{
+                        //    BindInvoicesForCurrentDateInvoiceId();
+                        //}
+                        //else
+                        //{
+                        //    BindInvoicesForCurrentDate();
+                        //}
+                        BindInvoicesForCurrentDate();
                         btnUpdate.Style["display"] = "none";
                         btnSubmit.Style["display"] = "inline-block";
 
@@ -755,7 +794,7 @@ namespace IMS.EOD
                             DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetConsolidateStatusWithInvoice '" + txtReceiptDate.Text + "','" + Session["SId"].ToString() + "'," + InvoiceId + "");
                             if (dtCon.Rows[0][0].ToString() != "0")
                             {
-                                btnUpdate.Enabled = false;
+                                btnUpdate.Enabled = true;
                                 btnDelete.Enabled = false;
                             }
                             else

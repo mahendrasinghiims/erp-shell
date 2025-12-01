@@ -1,4 +1,5 @@
-﻿using IMS.Helper;
+﻿using Data_Access;
+using IMS.Helper;
 using IMSCommon;
 using IMSDataProvider;
 using System;
@@ -23,8 +24,9 @@ namespace IMS.Report
         /// </summary>
         private void OnLoadEvents()
         {
-            txtStartDate.Text = (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).ToString("d-M-yyyy");
-            txtEndtDate.Text = DateTime.Now.ToString("d-M-yyyy");
+            Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+            //txtStartDate.Text = (new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1)).ToString("d-M-yyyy");
+            //txtEndtDate.Text = DateTime.Now.ToString("d-M-yyyy");
             BindItemCategory();
             BindItemSubCategory();
             BindItems();
@@ -103,7 +105,7 @@ namespace IMS.Report
             decimal.TryParse(ddlItem.SelectedValue, out decimal pkItemId);
 
             // Getting Report Records
-            var result = new ReportsProvider().GetItemInventoryReport(startDate, endDate, pkItemId,Session["SId"].ToString());
+            var result = new ReportsProvider().GetItemInventoryReport(startDate, endDate, pkItemId,ddlSite.SelectedValue);
 
             // Binding Report Records Into GridView
             CommonFunctions.BindGridViewGeneric(result, gvDetails);

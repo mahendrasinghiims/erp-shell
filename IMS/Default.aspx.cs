@@ -61,7 +61,7 @@ namespace IMS
                                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                                 Session["EODDt"] = null;
                                 Session["DEODt"] = null;
-                                
+                               
                                 //if (dt.Rows[0]["Islogin"].ToString().Trim() == "True")
                                 //{
                                 //DataReader.Close();

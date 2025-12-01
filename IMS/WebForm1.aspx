@@ -34,29 +34,15 @@
             }
     </style>
 
-    <script src="js/gridviewScroll.min.js" type="text/javascript"></script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $('#<%=GridView1.ClientID%>').gridviewScroll({
-                width: 500,
-                height: 500,
-                freezesize: 1,
-                arrowsize: 30,
-                varrowtopimg: "images/arrowvt.png",
-                varrowbottomimg: "images/arrowvb.png",
-                harrowleftimg: "images/arrowhl.png",
-                harrowrightimg: "images/arrowhr.png"
-            });
-        });
-    </script>
-
 
 </head>
 
 <body>
     <form id="frm" runat="server">
         <h2>Session Cleared</h2>
-        <div style="display: none;">
+        <div id="error" runat="server">
+        </div> 
+        <%--<div style="display: none;">
             <h1 style="color: green">GeeksforGeeks
             </h1>
 
@@ -75,7 +61,7 @@
                     </Columns>
                 </asp:GridView>
             </div>
-        </div>
+        </div>--%>
     </form>
 
 </body>

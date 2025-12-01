@@ -37,7 +37,7 @@
                         <div class="col-md-12">
                             <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Vendor<span style="color:red">*</span></i></span>
+                                    <span class="input-group-addon"><i>Local Vendor<span style="color:red">*</span></i></span>
                                     <asp:DropDownList ID="ddlVendor" runat="server" class="form-control" AutoPostBack="true" OnSelectedIndexChanged="ddlVendor_SelectedIndexChanged"></asp:DropDownList>
                                 </div>
                             </div>

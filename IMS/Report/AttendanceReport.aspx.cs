@@ -79,7 +79,7 @@ namespace IMS.Report
         [WebMethod]
         public static string GetSiteBySiteId(string SiteCode)
         {
-            List<CommonModel> lstSite = new CommonProvider().GetSiteBySiteId(SiteCode);
+            List<CommonModel> lstSite = new CommonProvider().GetSite();
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             string jsonData = serializer.Serialize(lstSite);
             HttpContext.Current.Response.ContentType = "application/json";

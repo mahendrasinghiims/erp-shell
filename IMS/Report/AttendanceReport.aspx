@@ -48,8 +48,9 @@
         }
 
         .div1 {
-            height: 450px;
-            overflow: auto
+            max-height: 550px;
+            overflow-y: auto;
+            overflow-x: auto;
         }
 
         table th {
@@ -77,6 +78,16 @@
         .tableAmount {
             text-align: right;
             /* Set the alignment to right */
+        }
+
+        .tableTimeSheet thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: #3c8dbc !important;
+            color: #fff;
+            text-align: center;
+            border: 2px solid #000;
         }
     </style>
 </asp:Content>
@@ -178,8 +189,8 @@
                                                 class="form-control form-control-sm" id="to_Datepicker" />
                                         </div>
                                     </div>
-                                    <div style="height:100px;"></div>
-                                    <div style="text-align:center;" class="row mb-12">
+                                    <div style="height: 100px;"></div>
+                                    <div style="text-align: center;" class="row mb-12">
                                         <div class="col-sm-10" style="margin-left: 17%;">
                                             <input type="button" title="Search" id="btnSearch"
                                                 onclick=" bindTable()" class="btn btn-primary" value="Search" />
@@ -187,7 +198,14 @@
                                     </div>
                                 </div>
                                 <br />
-                                <div class="div1 table-responsive tbl_Timesheet" style="height: 100%;">
+                                <div class="div1 table-responsive tbl_Timesheet">
+                                    <table id="tblTimesheetSiteReport"
+                                        class="tableTimeSheet table table-striped table-hover table-bordered table1 table-bordered1 border-1">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                                <%-- <div class="div1 table-responsive tbl_Timesheet" style="height: 100%;">
                                     <table id="tblTimesheetSiteReport"
                                         class="tableTimeSheet table table-striped table-hover table-bordered table1  table-bordered1 border-1 ">
                                         <thead>
@@ -197,8 +215,7 @@
 
                                     </table>
 
-                                </div>
-
+                                </div>--%>
                             </div>
 
                         </div>
@@ -239,49 +256,12 @@
                     getEmployee();
                 }
             });
-            //$("#btnExport").click(function () {
-            //    if (confirm("Are you sure you want to download this report?")) {
-            //        let table = "";
-            //        table = document.getElementsByClassName("tableTimeSheet");
-            //        if (count > 0) {
-            //            TableToExcel.convert(table[0], {
-            //                name: `TimesheetReport.xlsx`,
-            //                sheet: {
-            //                    name: 'Timesheet Report'
-            //                }
-            //            });
-            //        }
-            //        else {
-            //            alert("NO RECORDS FOUND!")
-            //        }
-            //    }
-            //    else {
-            //        return false;
-            //    }
-            //});
-            //$("#btnExport").click(function () {
-            //    if (confirm("Are you sure you want to download this report?")) {
-            //        let table = document.getElementsByClassName("tableTimeSheet");
-            //        if (count > 0) {
-            //            const hiddenTable = table[0].cloneNode(true);
-            //            hiddenTable.style.display = "none";
-            //            document.body.appendChild(hiddenTable);
-
-            //            TableToExcel.convert(hiddenTable, {
-            //                name: "TimesheetReport.xlsx",
-            //                sheet: {
-            //                    name: "Timesheet Report"
-            //                }
-            //            });
-
-            //            document.body.removeChild(hiddenTable);
-            //        } else {
-            //            alert("NO RECORDS FOUND!");
-            //        }
-            //    }
-            //});
 
             $("#btnExport").click(function () {
+                var sitename = $("#ddlEmpSite option:selected").text();
+                var year = $("#yearDropdown option:selected").text();
+                var month = $("#ddlMonth option:selected").text();
+                var filename = sitename + "-" + year + "_" + month;
                 if (confirm("Are you sure you want to download this report?")) {
                     let table = document.getElementsByClassName("tableTimeSheet")[0];
                     if (!table) {
@@ -312,7 +292,7 @@
                     document.body.appendChild(exportTable);
 
                     TableToExcel.convert(exportTable, {
-                        name: "TimesheetReport.xlsx",
+                        name: filename + ".xlsx",
                         sheet: {
                             name: "Timesheet Report"
                         },
@@ -365,39 +345,6 @@
                 }
             }
             return false; // Prevent default action if triggered by a form
-        }
-        function printContent1() {
-            if (confirm("Are you sure you want to download this report?")) {
-                let table = "";
-                var customHeading = "";
-                var siteName = "";
-                if ($('#ddlEmpSite option:selected').text() != "Select an option")
-                    siteName = $('#ddlEmpSite option:selected').text();
-                table = document.getElementsByClassName("tableTimeSheet")[0];
-                customHeading = siteName + ' Timesheet Report';
-
-                if (count > 0) {
-                    var style = "<style>";
-                    style = style + "table {width: 100%;font: 17px Calibri;}";
-                    style = style + "table, th, td {border: solid 1px #DDD; border-collapse: collapse;";
-                    style = style + "padding: 2px 3px;text-align: center;}";
-                    style = style + "table, th {color: black}";
-                    style = style + "</style>";
-                    var win = window.open('', '', 'height=700,width=700');
-                    win.document.write(style); //  add the style.
-                    win.document.write(table.innerHTML);
-                    win.document.close();
-                    win.document.title = customHeading;
-                    win.print();
-                    win.close();
-                }
-                else {
-                    alert("NO RECORDS FOUND!");
-                }
-            }
-            else {
-                return false;
-            }
         }
         function bindYear() {
             var currentYear = 2020;
@@ -596,135 +543,10 @@
 
                                 bodyRows += totalRow;
 
-                                tblTimesheetSiteReportBody.append('<tr><td colspan="' + (2 + data.EmployeeList.length * 2 + 5) + '">' + bodyRows + '</td></tr>');
+                                //tblTimesheetSiteReportBody.append('<tr><td colspan="' + (2 + data.EmployeeList.length * 2 + 5) + '">' + bodyRows + '</td></tr>');
+                                tblTimesheetSiteReportBody.append(bodyRows);
                             } else {
                                 var row = '<tr><td colspan="13" class="text-center">NO RECORDS FOUND</td></tr>';
-                                tblTimesheetSiteReportBody.append(row);
-                            }
-                        }
-                    },
-                    error: function (error) {
-                        console.log('Error:', error);
-                    }
-                });
-            }
-        }
-        function bindTable1() {
-            let siteId = $("#ddlEmpSite").val() || "";
-            var compId = $('#ddlCompany option:selected').val();
-            var empId = $("#ddlEmployee").val() || "";
-            var yearVal = $('#yearDropdown').val() || 0;
-            var monthVal = $("#ddlMonth").val();
-            var dataToSend = {
-                siteCode: siteId,
-                companyName: compId || 0,
-                empId: empId,
-                year: yearVal,
-                month: monthVal
-            };
-
-            if (yearVal > 0 && monthVal > 0) {
-                $.ajax({
-                    type: 'POST',
-                    url: 'AttendanceReport.aspx/GetTimesheetReport',
-                    data: JSON.stringify(dataToSend),
-                    contentType: 'application/json; charset=utf-8',
-                    dataType: 'json',
-                    async: true,
-                    success: function (response) {
-                        tblTimesheetSiteReportBody.empty();
-                        tblTimesheetSiteReportThead.empty();
-                        if (response != null && response.d != null) {
-                            var data = response.d;
-                            data = JSON.parse(data);
-                            if (data.EmployeeList.length > 0) {
-                                count = data.EmployeeList.length ;
-                                let rowHead = '<tr><th class="thead1" style="width: 162px; min-width: 162px;max-width: 162px;">NAMES:</th>';
-                                $.each(data.EmployeeList, function (index, item) {
-                                    let rowrow = '<th class="thead1" style="width: 120px; min-width: 120px;max-width: 120px;">' + item.EmployeeName + '</th>';
-                                    rowHead = rowHead + rowrow;
-                                });
-                                rowHead = rowHead + '<th class="thead1" style="width: 120px;">Total Hours</th>'; // Add Total Hours header
-                                rowHead = rowHead + '<th colspan="4" class="thead1"></th></tr>';
-                                tblTimesheetSiteReportThead.append(rowHead);
-
-                                let someRow = '<tr><td id="nTable" colspan = "' + (data.EmployeeList.length + 7) + '" style="padding: 0;"></td></tr>';
-                                tblTimesheetSiteReportBody.append(someRow);
-                                let newTable = $("#nTable");
-                                someRow = '';
-                                someRow = '<table style="width: 100%;"><thead><tr>';
-                                const noColumn = 2 + (data.EmployeeList.length * 2);
-                                for (let i = 1; i <= noColumn; i++) {
-                                    if (i === 1)
-                                        someRow = someRow + '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Date</th>';
-                                    if (i === 2)
-                                        someRow = someRow + '<th class="thead1" style="width:25px; min-width:25px;max-width:25px;">Day</th>';
-                                    if (i > 2) {
-                                        if (i % 2 == 0)
-                                            someRow = someRow + '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Hours</th>';
-                                        else
-                                            someRow = someRow + '<th class="thead1" style="width:10px; min-width:10px;max-width:10px;">Timing</th>';
-                                    }
-                                }
-                                someRow = someRow + '<th class="thead1" style="width: ">Total Hours</th>'; // Add Total Hours column
-                                someRow = someRow + '<th class="thead1" style="width: ;">Working Hours</th><th class="thead1" style="width: ">Business Hours</th><th class="thead1" style="width: ">Diff.</th><th class="thead1" style="width:">Extra Hr. Reasons</th></tr></thead>';
-                                someRow = someRow + '<tbody>';
-                                let noOfEmp = data.EmployeeList.length;
-
-                                // Initialize total hours for each employee
-                                let totalHours = Array(noOfEmp).fill(0);
-                                let totalWorkingHours = 0;
-                                let totalBusinessHours = 0;
-                                let totalDiff = 0;
-                                for (let d = 1; d <= data.NumOfDaysInMonth; d++) {
-                                    someRow = someRow + '<tr>';
-                                    let innerTableRow = '';
-                                    let rowDate = data.TimesheetDetail.filter((item) => item.RowDateRank === d);
-                                    innerTableRow = '<td style="width:80px; min-width: 80px;max-width: 80px;">' + rowDate[0].StrDate + '</td>' +
-                                        '<td style="width:80px; min-width: 80px;max-width: 80px;"> ' + rowDate[0].Day + ' </td>';
-
-                                    for (let k = 1; k <= noOfEmp; k++) {
-                                        let empData = rowDate.filter(c => c.RowRank === k);
-                                        totalHours[k - 1] += parseFloat(empData[0].StrHours || 0); // Accumulate total hours
-                                        innerTableRow = innerTableRow + '<td style="width: 60px; min-width: 60px;max-width: 60px;">' + empData[0].Timings + '</td>' +
-                                            '<td style="width: 60px; min-width: 60px;max-width: 60px;"> ' + empData[0].StrHours + ' </td>';
-                                    }
-
-                                    totalWorkingHours += parseFloat(rowDate[rowDate.length - 1].WorkingHours || 0);
-                                    totalBusinessHours += parseFloat(data.TimesheetDetail[0].BusinessHours || 0);
-                                    totalDiff += parseFloat(rowDate[rowDate.length - 1].HoursDifference || 0);
-
-                                    innerTableRow = innerTableRow +
-                                        '<td > - </td>' // Placeholder for Total Hours
-                                        + '<td > ' + rowDate[rowDate.length - 1].WorkingHours + ' </td>'
-                                        + '<td> ' + data.TimesheetDetail[0].BusinessHours + ' </td>'
-                                        + '<td > ' + rowDate[rowDate.length - 1].HoursDifference + ' </td>'
-                                        + '<td> ' + rowDate[rowDate.length - 1].Remark + ' </td>';
-
-                                    someRow = someRow + innerTableRow;
-                                    someRow = someRow + '</tr>';
-                                }
-
-                                // Add Total Hours Row
-                                let totalRow = '<tr><td colspan="2" style="font-weight:bold;">Total</td>';
-                                totalHours.forEach((total) => {
-                                    totalRow += `<td colspan="2" style="font-weight:bold;text-align:right">${total.toFixed(2)}</td>`;
-                                });
-                                totalRow += `<td style="font-weight:bold;"> - </td>`
-                                    + `<td style="font-weight:bold;">${totalWorkingHours.toFixed(2)}</td>`
-                                    + `<td style="font-weight:bold;">${totalBusinessHours.toFixed(2)}</td>`
-                                    + `<td style="font-weight:bold;">${totalDiff.toFixed(2)}</td><td></td></tr>`;
-                                totalRow += '</tr>';
-                                someRow += totalRow;
-
-                                someRow = someRow + '</table>';
-                                newTable.append(someRow);
-                            }
-                            else {
-                                count = 0;
-                                var row = '<tr>' +
-                                    '<td colspan="13" class="text-center"> NO RECORDS FOUND </td>' +
-                                    '</tr>';
                                 tblTimesheetSiteReportBody.append(row);
                             }
                         }
@@ -777,33 +599,8 @@
                 }
             });
         }
-        function getSiteList11() {
-            var SiteCode = { sessionSiteCode };
-            $.ajax({
-                type: 'POST',
-                url: 'AttendanceReport.aspx/GetSiteBySiteId',
-                data: {},
-                contentType: 'application/json; charset=utf-8',
-                dataType: 'json',
-                async: true,
-                success: function (response) {
-                    if (response != null && response.d != null) {
-                        var data = response.d;
-                        data = $.parseJSON(data);
-                        if (data.length > 0) {
-                            populateDropdown(data);
-                        }
-                        else {
-                        }
-                    }
-                },
-                error: function (error) {
-                    console.log('Error:', error);
-                }
-            });
-        }
         function getSiteList() {
-            var SiteCode = sessionSiteCode; // Ensure sessionSiteCode is defined and not null/undefined
+            var SiteCode = "0"; // Ensure sessionSiteCode is defined and not null/undefined
             $.ajax({
                 type: 'POST',
                 url: 'AttendanceReport.aspx/GetSiteBySiteId',

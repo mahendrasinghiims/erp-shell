@@ -35,12 +35,19 @@
                                     <div class="form-group">
                                         <div class="input-group" style="z-index: 1;">
                                             <span class="input-group-addon">Site</span>
-                                            <asp:DropDownList ID="ddlSite" runat="server" Enabled="false" CssClass="form-control"></asp:DropDownList>
+                                            <asp:DropDownList ID="ddlSite" runat="server" Enabled="false" CssClass="form-control" AutoPostBack="True" OnSelectedIndexChanged="ddlSite_SelectedIndexChanged"></asp:DropDownList>
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="col-md-2">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <div class="input-group" style="z-index: 1;">
+                                            <span class="input-group-addon">Bank</span>
+                                            <asp:DropDownList ID="ddlbank" runat="server" CssClass="form-control"></asp:DropDownList>
+                                        </div>
+                                    </div>
+                                </div>
+                                <%--<div class="col-md-2">
                                     <div class="form-group" style="z-index: 1;">
                                         <div class="input-group">
                                             <span class="input-group-addon">Type</span>
@@ -50,7 +57,7 @@
                                             </asp:DropDownList>
                                         </div>
                                     </div>
-                                </div>
+                                </div>--%>
 
 
                                 <div class="col-md-3">
@@ -79,6 +86,11 @@
                                             <span class="input-group-addon">Amount</span>
                                             <asp:TextBox ID="txtAmount" runat="server" class="form-control pull-right"></asp:TextBox>
 
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="col-sm-10">
+                                            <a href="../Report/InvoiceRecReport.aspx" target="_blank">Invoice Recancilation Report</a>
                                         </div>
                                     </div>
                                     <div class="col-md-3">
@@ -520,7 +532,7 @@
             var eid = eids + "|" + frdt + "|" + todt + "|" + siteid;
             $.ajax({
                 type: "POST",
-                url: "/EOD/ConsolidateBankStatement.aspx/GetVendorPay",
+                url: "../EOD/ConsolidateBankStatement.aspx/GetVendorPay",
                 data: '{eid: "' + eid + '" }',
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
@@ -538,7 +550,7 @@
                             //row1 = row1 + '</td><td>' + data[key][k] + '</td>';
                             if (k === "InvoiceNo") {
                                 invoiceNo = data[key][k];
-                                var url = "/EOD/Invoice.aspx?SId=" + sid + "&VId=" + encodeURIComponent(data[key]["InvoiceID"]);
+                                var url = "../EOD/Invoice.aspx?SId=" + sid + "&VId=" + encodeURIComponent(data[key]["InvoiceID"]);
                                 row1 = row1 + '<td><a href="' + url + '" target="_blank">' + invoiceNo + '</a></td>';
                             } else if (k === "InvoiceId") {
                                 invoiceId = data[key][k];
@@ -599,7 +611,7 @@
                                     eids = eids + "|" + amt + "|" + bdid + "|" + bdid_Ret,
                                         $.ajax({
                                             type: "POST",
-                                            url: "/EOD/ConsolidateBankStatement.aspx/ConsoVendorPay",
+                                            url: "../EOD/ConsolidateBankStatement.aspx/ConsoVendorPay",
                                             data: '{eid: "' + eids + '" }',
                                             contentType: "application/json; charset=utf-8",
                                             dataType: "Json",

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.Security;
@@ -11,21 +12,7 @@ namespace IMS
     {
         protected void Application_BeginRequest(object sender, EventArgs e)
         {
-            string origin = HttpContext.Current.Request.Headers["Origin"];
-
-            // Allow only specific origins
-            if (origin == "http://localhost:1848" || origin == "https://clockin.in")
-            {
-                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Origin", origin);
-                HttpContext.Current.Response.AddHeader("Vary", "Origin"); // Important to avoid caching issues
-            }
-
-            if (HttpContext.Current.Request.HttpMethod == "OPTIONS")
-            {
-                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-                HttpContext.Current.Response.AddHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
-                HttpContext.Current.Response.End();
-            }
+            
         }
 
 
@@ -43,7 +30,8 @@ namespace IMS
 
         void Application_Error(object sender, EventArgs e)
         {
-            // Code that runs when an unhandled error occurs
+            Exception ex = Server.GetLastError(); // Get the exception
+            LogError(ex); // Call custom logger
 
         }
 
@@ -60,6 +48,36 @@ namespace IMS
             // is set to InProc in the Web.config file. If session mode is set to StateServer 
             // or SQLServer, the event is not raised.
 
+        }
+        private void LogError(Exception ex)
+        {
+            try
+            {
+                // Path to store log file (App_Data is recommended)
+                string logFilePath = HttpContext.Current.Server.MapPath("~/App_Data/ErrorLog.txt");
+
+                // Ensure directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(logFilePath));
+
+                using (StreamWriter writer = new StreamWriter(logFilePath, true))
+                {
+                    writer.WriteLine("---------------------------------------------------------");
+                    writer.WriteLine("Date/Time: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+                    writer.WriteLine("Message: " + ex.Message);
+                    writer.WriteLine("Source: " + ex.Source);
+                    writer.WriteLine("StackTrace: " + ex.StackTrace);
+                    if (ex.InnerException != null)
+                    {
+                        writer.WriteLine("Inner Exception: " + ex.InnerException.Message);
+                    }
+                    writer.WriteLine("---------------------------------------------------------");
+                    writer.WriteLine();
+                }
+            }
+            catch
+            {
+                // If logging fails, do nothing (avoid recursive errors)
+            }
         }
 
     }

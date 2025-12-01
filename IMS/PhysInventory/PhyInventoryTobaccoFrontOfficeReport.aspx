@@ -166,7 +166,7 @@
                                         Text="Search" OnClick="btnSubmit_Click"></asp:Button>
                                 </div>
                             </div>
-                            <asp:GridView ID="gvFrontendTobaccoInventory" runat="server" AutoGenerateColumns="False" class="table table-bordered" ShowFooter="True" OnRowCommand="gvFrontendTobaccoInventory_RowCommand">
+                            <asp:GridView ID="gvFrontendTobaccoInventory" runat="server" AutoGenerateColumns="False" class="table table-bordered table-hover" ShowFooter="True" OnRowCommand="gvFrontendTobaccoInventory_RowCommand">
                                 <Columns>
                                     <asp:TemplateField HeaderText="SNo">
                                         <ItemTemplate>

@@ -347,37 +347,37 @@
                         </div>
                         <br />
                         <br />
+                        <div class="clearfix">&nbsp;</div>
                         <div class="col-md-12">
                             <div class="col-md-4">
-                                <asp:Label ID="Label3" runat="server" Text="From Date : "></asp:Label>
-                                <div class="input-group date">
-                                    <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-                                    <asp:TextBox ID="txtFromdate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
-                                </div>
+                                <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
                             </div>
                             <div class="col-md-4">
-                                <asp:Label ID="Label4" runat="server" Text="To Date: "></asp:Label>
-                                <div class="input-group date">
-                                    <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
-                                    <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <br />
-                                <asp:Button ID="btnSearch" runat="server" class="btn btn-primary" OnClick="btnSearch_Click" Text="Search"></asp:Button>
+                                <asp:Button ID="btnUpload" runat="server" Text="Upload" OnClick="btnUpload_Click"></asp:Button>
                             </div>
                         </div>
-                        <div class="clearfix">&nbsp;</div>
                     </div>
-                    <div class="clearfix">&nbsp;</div>
                     <div class="col-md-12">
                         <div class="col-md-4">
-                            <asp:FileUpload ID="flUploadImage" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;"></asp:FileUpload>
+                            <asp:Label ID="Label3" runat="server" Text="From Date : "></asp:Label>
+                            <div class="input-group date">
+                                <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                <asp:TextBox ID="txtFromdate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                            </div>
                         </div>
                         <div class="col-md-4">
-                            <asp:Button ID="btnUpload" runat="server" Text="Upload" OnClick="btnUpload_Click"></asp:Button>
+                            <asp:Label ID="Label4" runat="server" Text="To Date: "></asp:Label>
+                            <div class="input-group date">
+                                <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right" ClientIDMode="Static"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <br />
+                            <asp:Button ID="btnSearch" runat="server" class="btn btn-primary" OnClick="btnSearch_Click" Text="Search"></asp:Button>
                         </div>
                     </div>
+                    <div class="clearfix">&nbsp;</div>
                     <div class="col-md-12">
                         <div class="box-body table-responsive no-padding">
                             <asp:GridView ID="gvUpload" runat="server" AutoGenerateColumns="false" class="table table-hover">

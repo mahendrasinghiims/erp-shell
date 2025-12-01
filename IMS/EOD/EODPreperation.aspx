@@ -249,12 +249,12 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12" id="divcbTSale" runat="server">
+                        <div class="col-md-12" id="divcbTSale" runat="server" visible="false">
                             <div class="box box-warning">
                                 <div class="box-header with-border" style="color: #F39C12">
                                     <h3 class="box-title">
                                         <b>Tobacco Sale</b></h3>
-                                    &nbsp;&nbsp;<asp:CheckBox ID="cbTSale" runat="server" Text=" No Sale"></asp:CheckBox>
+                                    &nbsp;&nbsp;<asp:CheckBox ID="cbTSale" runat="server" Text=" No Sale" Checked="true"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvTobacco" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"
@@ -363,12 +363,12 @@
 
 
 
-                        <div class="col-md-12" id="divcbMilkSale" runat="server">
+                        <div class="col-md-12" id="divcbMilkSale" runat="server" visible="false">
                             <div class="box box-success">
                                 <div class="box-header with-border" style="color: #00A65A">
                                     <h3 class="box-title">
                                         <b>Milk Sale</b></h3>
-                                    &nbsp;&nbsp;<asp:CheckBox ID="cbMilkSale" runat="server" Text=" No Sale"></asp:CheckBox>
+                                    &nbsp;&nbsp;<asp:CheckBox ID="cbMilkSale" runat="server" Text=" No Sale" Checked="true"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvMilk" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"
@@ -416,12 +416,12 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12" id="divcbWWF" runat="server">
+                        <div class="col-md-12" id="divcbWWF" runat="server" visible="false">
                             <div class="box box-danger">
                                 <div class="box-header with-border" style="color: #DD4B39">
                                     <h3 class="box-title">
                                         <b>WWF</b></h3>
-                                    &nbsp;&nbsp;<asp:CheckBox ID="cbWWF" runat="server" Text=" No Sale"></asp:CheckBox>
+                                    &nbsp;&nbsp;<asp:CheckBox ID="cbWWF" runat="server" Text=" No Sale" Checked="true"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvWWF" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"
@@ -469,12 +469,12 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12" id="divcbGCard" runat="server">
+                        <div class="col-md-12" id="divcbGCard" runat="server" visible="false">
                             <div class="box box-warning">
                                 <div class="box-header with-border" style="color: #F39C12">
                                     <h3 class="box-title">
                                         <b>Gift Card</b></h3>
-                                    &nbsp;&nbsp;<asp:CheckBox ID="cbGCard" runat="server" Text=" No Sale"></asp:CheckBox>
+                                    &nbsp;&nbsp;<asp:CheckBox ID="cbGCard" runat="server" Text=" No Sale" Checked="true"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvGiftCard" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"
@@ -522,12 +522,12 @@
                                 </asp:GridView>
                             </div>
                         </div>
-                        <div class="col-md-12" id="divcbPCard" runat="server">
+                        <div class="col-md-12" id="divcbPCard" runat="server" visible="false">
                             <div class="box box-primary">
                                 <div class="box-header with-border" style="color: #3C8DBC">
                                     <h3 class="box-title">
                                         <b>Phone Card</b></h3>
-                                    &nbsp;&nbsp;<asp:CheckBox ID="cbPCard" runat="server" Text=" No Sale"></asp:CheckBox>
+                                    &nbsp;&nbsp;<asp:CheckBox ID="cbPCard" runat="server" Text=" No Sale" Checked="true"></asp:CheckBox>
                                 </div>
                                 <asp:GridView ID="gvPhoneCard" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"

@@ -191,7 +191,7 @@ namespace IMS.EOD
                     txtLottoReportPayout.TabIndex = ++currentTabIndex;
                     txtBackOffice.TabIndex = ++currentTabIndex;
                     txtBackOfficePayout.TabIndex = ++currentTabIndex;
-                    //````GetNextDayRecord();
+                    //GetNextDayRecord();
                 } // Is Post Back Ends.
 
             }

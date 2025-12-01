@@ -63,6 +63,7 @@ namespace IMS.EOD
                 ddlTo.DataTextField = "StockPointName";
                 ddlTo.DataValueField = "StockPointId";
                 ddlTo.DataBind();
+                ddlTo.SelectedItem.Text = "Front Office";
             }
             else
             {
@@ -95,28 +96,61 @@ namespace IMS.EOD
         }
         private void BindItemsInGrid(int itemCategoryId = 0, int itemSubCategoryId = 0)
         {
+            //if (ddlCategory.SelectedValue == "2" && ddlFrom.SelectedValue == "2" && ddlTo.SelectedValue == "1")
+            //{
+            //    var voucherRecord = new StockTransferProvider().GetLottoPhysicalInventoryVoucher(Convert.ToDateTime(txtDate.Text), itemCategoryId, Session["SId"].ToString());
+            //    var result = voucherRecord.PhysicalInventoryVoucherItemList.Where(cc => (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && (cc.SubSubCategoryId == itemSubCategoryId || itemSubCategoryId == 0)).OrderBy(cc => cc.ItemCategoryId).ToList();
+            //    CommonFunctions.BindGridViewGeneric(result, gvItems);
+            //    //TextBox txtStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtStockInHand");
+            //    //TextBox txtConvertedStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtConvertedStockInHand");
+            //    //TextBox txtVoucherQuantity = (TextBox)gvItems.FooterRow.FindControl("txtVoucherQuantity");
+            //    //TextBox lblFVolume = (TextBox)gvItems.FooterRow.FindControl("lblFVolume");
+
+            //    //txtStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.ItemQuantity).ToString();
+            //    //txtConvertedStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => Convert.ToDecimal(cc.StrStockInHand)).ToString();
+            //    //txtVoucherQuantity.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.VoucherQuantity).ToString();
+            //    //lblFVolume.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.TransferredQuantity).ToString();
+            //}
+            //else
+            //{
+            //    ItemList = new StockTransferProvider().GetAllItemsForStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
+            //    List<ItemModel> lstItems = ItemList
+            //                        .Where(cc => (cc.ItemCategoryId == itemCategoryId || itemCategoryId == 0)
+            //                        && (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && cc.ParentItem == 0).OrderBy(cc => cc.ItemCategoryId).ToList();
+            //    CommonFunctions.BindGridViewGeneric(lstItems, gvItems);
+            //}
+
             if (ddlCategory.SelectedValue == "2" && ddlFrom.SelectedValue == "2" && ddlTo.SelectedValue == "1")
             {
                 var voucherRecord = new StockTransferProvider().GetLottoPhysicalInventoryVoucher(Convert.ToDateTime(txtDate.Text), itemCategoryId, Session["SId"].ToString());
                 var result = voucherRecord.PhysicalInventoryVoucherItemList.Where(cc => (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && (cc.SubSubCategoryId == itemSubCategoryId || itemSubCategoryId == 0)).OrderBy(cc => cc.ItemCategoryId).ToList();
                 CommonFunctions.BindGridViewGeneric(result, gvItems);
-                //TextBox txtStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtStockInHand");
-                //TextBox txtConvertedStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtConvertedStockInHand");
-                //TextBox txtVoucherQuantity = (TextBox)gvItems.FooterRow.FindControl("txtVoucherQuantity");
-                //TextBox lblFVolume = (TextBox)gvItems.FooterRow.FindControl("lblFVolume");
+                TextBox txtStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtStockInHand");
+                TextBox txtConvertedStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtConvertedStockInHand");
+                TextBox txtVoucherQuantity = (TextBox)gvItems.FooterRow.FindControl("txtVoucherQuantity");
+                TextBox lblFVolume = (TextBox)gvItems.FooterRow.FindControl("lblFVolume");
 
-                //txtStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.ItemQuantity).ToString();
-                //txtConvertedStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => Convert.ToDecimal(cc.StrStockInHand)).ToString();
-                //txtVoucherQuantity.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.VoucherQuantity).ToString();
-                //lblFVolume.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.TransferredQuantity).ToString();
+                txtStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.ItemQuantity).ToString();
+                txtConvertedStockInHand.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => Convert.ToDecimal(cc.StrStockInHand)).ToString();
+                txtVoucherQuantity.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.VoucherQuantity).ToString();
+                lblFVolume.Text = voucherRecord.PhysicalInventoryVoucherItemList.Sum(cc => cc.TransferredQuantity).ToString();
             }
             else
             {
                 ItemList = new StockTransferProvider().GetAllItemsForStockTransfer(itemCategoryId, itemSubCategoryId, Convert.ToDateTime(txtDate.Text), Session["SId"].ToString());
                 List<ItemModel> lstItems = ItemList
-                                    .Where(cc => (cc.ItemCategoryId == itemCategoryId || itemCategoryId == 0)
-                                    && (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && cc.ParentItem == 0).OrderBy(cc => cc.ItemCategoryId).ToList();
+                                .Where(cc => (cc.ItemCategoryId == itemCategoryId || itemCategoryId == 0)
+                                && (cc.SubCategoryId == itemSubCategoryId || itemSubCategoryId == 0) && cc.ParentItem == 0).OrderBy(cc => cc.ItemCategoryId).ToList();
                 CommonFunctions.BindGridViewGeneric(lstItems, gvItems);
+                TextBox txtStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtStockInHand");
+                TextBox txtConvertedStockInHand = (TextBox)gvItems.FooterRow.FindControl("txtConvertedStockInHand");
+                TextBox txtVoucherQuantity = (TextBox)gvItems.FooterRow.FindControl("txtVoucherQuantity");
+                TextBox lblFVolume = (TextBox)gvItems.FooterRow.FindControl("lblFVolume");
+
+                txtStockInHand.Text = lstItems.Sum(cc => cc.ItemQuantity).ToString();
+                txtConvertedStockInHand.Text = lstItems.Sum(cc => Convert.ToDecimal(cc.StrStockInHand)).ToString();
+                txtVoucherQuantity.Text = lstItems.Sum(cc => cc.VoucherQuantity).ToString();
+                lblFVolume.Text = lstItems.Sum(cc => cc.TransferredQuantity).ToString();
             }
         }
 
@@ -184,7 +218,7 @@ namespace IMS.EOD
                 string uomId = (row.FindControl("lblUOMId") as Label).Text; ;
                 string uomName = (row.FindControl("lblUOMName") as Label).Text; ;
                 string itemCompoundQty = (row.FindControl("lblCompoundValue") as Label).Text;
-                string itemQty = (row.FindControl("lblTransferredQuantity") as TextBox).Text;
+                string itemQty = (row.FindControl("txtVolume") as TextBox).Text;
                 string uomValue = (row.FindControl("txtInventoryUOM") as Label).Text;
 
                 decimal.TryParse(itemPrimaryKey, out decimal pkItemId);

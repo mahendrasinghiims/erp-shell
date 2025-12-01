@@ -41,16 +41,7 @@
                                         <asp:DropDownList ID="ddlBrand" runat="server" class="select2 form-control custom-select">
                                         </asp:DropDownList>
                                     </div>
-                                </div>
-                                <%--<div class="col-sm-6">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Site
-                                    Code</span>
-                                        <asp:TextBox ID="txtSiteCode" runat="server" class="form-control" ReadOnly="true"></asp:TextBox>
-                                    </div>
-                                </div>
-                                <br />
-                                <br />--%>
+                                </div>                                
                                 <div class="col-sm-4">
                                     <div class="input-group">
                                         <span class="input-group-addon">Site Code</span>
@@ -135,58 +126,7 @@
                                         <asp:DropDownList ID="ddlCompany" runat="server" class="select2 form-control custom-select"></asp:DropDownList>
                                     </div>
                                 </div>
- <%--                               <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">GST Number</span>
-                                        <asp:TextBox ID="txtGstNumber" runat="server" class="form-control"></asp:TextBox>
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">Payroll Number</span>
-                                        <asp:TextBox ID="txtPayrollNo" runat="server" class="form-control"></asp:TextBox>
-                                    </div>
-                                </div>
-                                <br />
-                                <br />
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">Corporate Business Number</span>
-                                        <asp:TextBox ID="txtCorporateBusNo" runat="server" class="form-control"></asp:TextBox>
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">Type Of Company</span>
-                                        <asp:TextBox ID="txtTypeCompany" runat="server" class="form-control"></asp:TextBox>
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">Extra Provincial Registered</span>
-                                        <asp:TextBox ID="txtExtraproReg" runat="server" class="form-control"></asp:TextBox>
-                                    </div>
-                                </div>
-                                <br />
-                                <br />
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">Province Name</span>
-                                        <asp:TextBox ID="txtProvinceName" runat="server" class="form-control"></asp:TextBox>
-
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="input-group">
-                                        <span class="input-group-addon">PST Number</span>
-                                        <asp:TextBox ID="txtpstNumber" runat="server" class="form-control"></asp:TextBox>
-
-                                    </div>
-                                </div>--%>
-                                <div class="col-sm-4">
+                                 <div class="col-sm-4">
                                     <div class="input-group">
                                          <span class="input-group-addon">Site Opening Time</span>
                                         <asp:DropDownList ID="ddlOpenTime" runat="server" class="form-control" >
@@ -422,19 +362,7 @@
                                             <ItemTemplate>
                                                 <asp:Label ID="lblPin" runat="server" Text='<%# Eval("SitePin") %>'></asp:Label>
                                             </ItemTemplate>
-                                        </asp:TemplateField>
-                                        <%--<asp:TemplateField HeaderText="Site Supervisor">
-                                            <ItemTemplate>
-                                                <asp:Label ID="lblSiteSSVR" runat="server" Text='<%# Eval("SSVRNm") %>'></asp:Label>
-                                                <asp:HiddenField ID="hfSiteSSVR" runat="server" Value='<%# Eval("SSVR") %>'></asp:HiddenField>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>
-                                        <asp:TemplateField HeaderText="Site DEO">
-                                            <ItemTemplate>
-                                                <asp:Label ID="lblSiteDeo" runat="server" Text='<%# Eval("DEONm") %>'></asp:Label>
-                                                <asp:HiddenField ID="hfSiteDeo" runat="server" Value='<%# Eval("DEO") %>'></asp:HiddenField>
-                                            </ItemTemplate>
-                                        </asp:TemplateField>--%>
+                                        </asp:TemplateField>                                        
                                         <asp:TemplateField HeaderText="Contact No.">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblContact" runat="server" Text='<%# Eval("ContactNo") %>'></asp:Label>

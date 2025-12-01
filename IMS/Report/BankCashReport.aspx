@@ -133,7 +133,7 @@
                                     <div class="row mb-3 col-sm-4">
                                         <label for="Site" title="Site" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
                                         <div class="col-sm-10">
-                                            <select class="form-control" id="ddlSite" ></select>
+                                            <select class="form-control" id="ddlSite"></select>
                                         </div>
                                     </div>
                                     <div class="row mb-3 col-sm-4">
@@ -154,9 +154,21 @@
                                             <input type="text" autocomplete="off" class="form-control form-control-sm" id="to_Datepicker" />
                                         </div>
                                     </div>
+                                     <div class="row mb-3 col-sm-4">  
+                                         <label for="To" title="Opening Bal" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Opening Bal</label>
+                                        <div class="col-sm-10">
+                                            <input type="text" class="form-control form-control-sm" id="txtOpeningBal" value="0"  />
+                                        </div>
+                                    </div>
+                                      <div class="row mb-6 col-sm-4"></div>
                                     <div class="row mb-3 col-sm-4">
                                         <div class="col-sm-10">
                                             <input type="button" title="Search" id="btnSearch" onclick=" bindTable()" class="btn btn-primary" value="Search" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 col-sm-4">
+                                        <div class="col-sm-10">
+                                            <a href="InvoiceRecReport.aspx">Invoice Recancilation Report</a>
                                         </div>
                                     </div>
                                 </div>
@@ -215,7 +227,7 @@
             showHideTables();
             getCurrentMonthDateRange();
             getSiteList();
-            getCompantList();            
+            getCompantList();
             $('#ddlCompany').change(function () {
                 getSiteByCompany();
             });
@@ -229,7 +241,7 @@
                 var lastDateString = formatDate(lastDate);
                 $("#fm_Datepicker").val(firstDateString);
                 $("#to_Datepicker").val(lastDateString);
-                bindTable();
+                //bindTable();
             });
             $("#btnExport").click(function () {
                 if (confirm("Are you sure you want to download this report?")) {
@@ -253,7 +265,7 @@
             });
         });
         $('#ddlSite').change(function () {
-            bindTable();
+            //bindTable();
             getSiteAccountList();
         });
         function printContent() {
@@ -299,18 +311,20 @@
             var siteId = $("#ddlSite").val() || "";
             var fromDate = $("#fm_Datepicker").val();
             var toDate = $("#to_Datepicker").val();
-            var id = $("#ddlaccount").val();            
+            var id = $("#ddlaccount").val();
+            var OpeningBalance = $("#txtOpeningBal").val();
             var dataToSend = {
                 isDaily: isChecked,
                 siteCode: siteId,
                 fromDate: fromDate,
                 toDate: toDate,
-                id: id
+                id: id,
+                OpeningBalance: OpeningBalance
             };
             if (fromDate !== "" && toDate !== "") {
                 $.ajax({
                     type: 'POST',
-                    url: 'BankCashReport.aspx/GetBankRecReport',
+                    url: 'BankCashReport.aspx/GetBankCashReport',
                     data: JSON.stringify(dataToSend),
                     contentType: 'application/json; charset=utf-8',
                     dataType: 'json',
@@ -340,7 +354,7 @@
                                         '<td style="text-align: center;">' + item.Description + '</td>' +
                                         '<td class="tableAmount">' + parseFloat(item.BCredit).toFixed(2) + '</td>' +
                                         '<td style="text-align: center;">' + parseFloat(item.gstCollect).toFixed(2) + '</td>' +
-                                        '<td style="text-align: center;">' + parseFloat(item.gstPaid).toFixed(2) + '</td>' +                                        
+                                        '<td style="text-align: center;">' + parseFloat(item.gstPaid).toFixed(2) + '</td>' +
                                         '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
                                         '<td style="text-align: center;">' + item.Balance + '</td>' +
                                         '<td style="text-align: center;">' + item.PrincipalBalanceAmount + '</td>' +
@@ -382,6 +396,9 @@
                 });
 
             }
+            else {
+                alert("Please select from date ,todate");
+            }
         }
         function reset() {
             $("#M_lable1").text("");
@@ -420,7 +437,7 @@
                         data = $.parseJSON(data);
                         $("#fm_Datepicker").val(data.FirstDate);
                         $("#to_Datepicker").val(data.LastDate);
-                        bindTable();
+                        //bindTable();
                     }
                 },
                 error: function (error) {
@@ -434,7 +451,7 @@
             reset();
             showHideTables()
             if ($("#fm_Datepicker").val() !== "" && $("#fm_Datepicker").val() !== "") {
-                bindTable();
+                //bindTable();
             }
         }
 

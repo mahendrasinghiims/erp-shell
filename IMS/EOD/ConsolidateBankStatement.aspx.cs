@@ -28,9 +28,21 @@ namespace IMS.EOD
             {
                 if (Session["SId"] != null)
                 {
-                    Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
-                    ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
-                    ddlSite.SelectedValue = Session["SId"].ToString();
+                    if (Session["mRoleID"].ToString() == "10")
+                    {
+                        Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                        ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
+                        ddlSite.Enabled = true;
+
+                    }
+                    else
+                    {
+                        Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                        ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
+                        ddlSite.SelectedValue = Session["SId"].ToString();
+                        ddlSite_SelectedIndexChanged(null,null);
+                    }
+                                      
                     //ddlType.Items.Clear();
                     //ddlType.Items.Insert(0, new ListItem("---Select---", "0"));
                     //ddlType.Items.Insert(1, new ListItem("Bank Drop/Invoice", "1"));
@@ -51,17 +63,17 @@ namespace IMS.EOD
         {
             if (!string.IsNullOrEmpty(txtAmount.Text))
             {
-                if (ddlType.SelectedIndex == 0)
-                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[TransactionDate], 106), ' ', '-') AS [TransactionDate],a.[Description],a.[VendorDesc],a.[BDebit],a.[BCredit],a.[BCheque],a.[SiteId],a.[Bank],a.[FromDt],a.[ToDt],a.[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus],b.[TotalAmt] FROM [BankTrans] a LEFT OUTER JOIN [BankTranSave] b ON a.[SNo]=b.[BankTranSNo] WHERE a.[TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL AND (a.BDebit like '%" + txtAmount.Text + "%' OR a.BCredit like '%" + txtAmount.Text + "%')) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[TransactionDate]");// AND a.[TransactionType]='"+ "BDropInv" + "'
-                else
-                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[Date], 106), ' ', '-') AS [TransactionDate],a.[Description],a.Description [VendorDesc],a.Debits_to_your_account [BDebit],a.Credits_to_your_account[BCredit], ''[BCheque], a.[SiteId], a.[Bank], a.[FromDt], a.[ToDt], a.Date[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus], b.[TotalAmt] FROM BankTransNew a LEFT OUTER JOIN[BankTranSave] b ON a.[SNo] = b.[BankTranSNo] WHERE a.[Date] BETWEEN '" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MM-dd") + "' AND '" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL AND (a.Debits_to_your_account like '%" + txtAmount.Text + "%' OR a.Credits_to_your_account like '%" + txtAmount.Text + "%')) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[Date]");// AND a.[TransactionType]='"+ "BDropInv" + "'
+                //if (ddlType.SelectedIndex == 0)
+                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[TransactionDate], 106), ' ', '-') AS [TransactionDate],a.[Description],a.[VendorDesc],a.[BDebit],a.[BCredit],a.[BCheque],a.[SiteId],a.[Bank],a.[FromDt],a.[ToDt],a.[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus],b.[TotalAmt] FROM [BankTrans] a LEFT OUTER JOIN [BankTranSave] b ON a.[SNo]=b.[BankTranSNo] WHERE a.[TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' and a.bank='"+ddlbank.SelectedValue+"' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL AND (a.BDebit like '%" + txtAmount.Text + "%' OR a.BCredit like '%" + txtAmount.Text + "%')) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[TransactionDate]");// AND a.[TransactionType]='"+ "BDropInv" + "'
+                //else
+                //    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[Date], 106), ' ', '-') AS [TransactionDate],a.[Description],a.Description [VendorDesc],a.Debits_to_your_account [BDebit],a.Credits_to_your_account[BCredit], ''[BCheque], a.[SiteId], a.[Bank], a.[FromDt], a.[ToDt], a.Date[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus], b.[TotalAmt] FROM BankTransNew a LEFT OUTER JOIN[BankTranSave] b ON a.[SNo] = b.[BankTranSNo] WHERE a.[Date] BETWEEN '" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MM-dd") + "' AND '" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL AND (a.Debits_to_your_account like '%" + txtAmount.Text + "%' OR a.Credits_to_your_account like '%" + txtAmount.Text + "%')) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[Date]");// AND a.[TransactionType]='"+ "BDropInv" + "'
             }
             else
             {
-                if (ddlType.SelectedIndex == 0)
-                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[TransactionDate], 106), ' ', '-') AS [TransactionDate],a.[Description],a.[VendorDesc],a.[BDebit],a.[BCredit],a.[BCheque],a.[SiteId],a.[Bank],a.[FromDt],a.[ToDt],a.[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus],b.[TotalAmt] FROM [BankTrans] a LEFT OUTER JOIN [BankTranSave] b ON a.[SNo]=b.[BankTranSNo] WHERE a.[TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[TransactionDate]");// AND a.[TransactionType]='"+ "BDropInv" + "'
-                else
-                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[Date], 106), ' ', '-') AS [TransactionDate],a.[Description],a.Description [VendorDesc],a.Debits_to_your_account [BDebit],a.Credits_to_your_account[BCredit], ''[BCheque], a.[SiteId], a.[Bank], a.[FromDt], a.[ToDt], a.Date[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus], b.[TotalAmt] FROM BankTransNew a LEFT OUTER JOIN[BankTranSave] b ON a.[SNo] = b.[BankTranSNo] WHERE a.[Date] BETWEEN '" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MM-dd") + "' AND '" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[Date]");// AND a.[TransactionType]='"+ "BDropInv" + "'
+                //if (ddlType.SelectedIndex == 0)
+                    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[TransactionDate], 106), ' ', '-') AS [TransactionDate],a.[Description],a.[VendorDesc],a.[BDebit],a.[BCredit],a.[BCheque],a.[SiteId],a.[Bank],a.[FromDt],a.[ToDt],a.[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus],b.[TotalAmt] FROM [BankTrans] a LEFT OUTER JOIN [BankTranSave] b ON a.[SNo]=b.[BankTranSNo] WHERE a.[TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' and a.bank='" + ddlbank.SelectedValue + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[TransactionDate]");// AND a.[TransactionType]='"+ "BDropInv" + "'
+                //else
+                //    ConsoTable = Query.ShowResult.FetchDataTable("SELECT a.[SNo],REPLACE(CONVERT(varchar(20),a.[Date], 106), ' ', '-') AS [TransactionDate],a.[Description],a.Description [VendorDesc],a.Debits_to_your_account [BDebit],a.Credits_to_your_account[BCredit], ''[BCheque], a.[SiteId], a.[Bank], a.[FromDt], a.[ToDt], a.Date[CreateDt], '' AS[BankDrops], '' AS[VendorPayment],[BStatus], b.[TotalAmt] FROM BankTransNew a LEFT OUTER JOIN[BankTranSave] b ON a.[SNo] = b.[BankTranSNo] WHERE a.[Date] BETWEEN '" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MM-dd") + "' AND '" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "' AND (b.[BStatus]=0 OR b.[BStatus] IS NULL) AND a.SIteId='" + ddlSite.SelectedValue + "' ORDER BY a.[Date]");// AND a.[TransactionType]='"+ "BDropInv" + "'
             }
             if (ConsoTable != null)
             {
@@ -114,7 +126,7 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID] FROM [tbl_EODBankDrop] WHERE  ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "'");
+                strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID],SaleDocDate As BankDropDate FROM [tbl_EODBankDrop] WHERE  ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' Order BY BankDropDate DESC");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
@@ -167,8 +179,9 @@ namespace IMS.EOD
                 else
                 {
                     dt.Clear();
+                    string strDate=GetDate("BankDrop", _employeeId[2].ToString());
                     dt = Query.ShowResult.FetchDataTable("SELECT [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[TransactionType] FROM [BankTrans] WHERE [SNo]='" + _employeeId[0].ToString() + "'");
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[BankDropId],[BStatus],[TotalAmt],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString() + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[BankDropId],[BStatus],[TotalAmt],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString()+"--"+ strDate + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
                     {
                         _msg = "This Record Reconcile Successfully...!";
                         Query.ShowResult.DMLanguage("UPDATE [tbl_EODBankDrop] SET [ReconcileStatus]='" + "1" + "' WHERE [BankDropID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
@@ -216,7 +229,7 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID] FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID] FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "'");
+                strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID],InvoiceDate As InvDate FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID],InvoiceDate As InvDate FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],InvoiceTotalAmount AS[InvoiceTotalAmount],InvoiceID AS[InvoiceID],InvoiceDate AS invDate FROM tbl_otherinvoice WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND Siteid='" + _employeeId[3] + "' Order By InvDate DESC");
                 //strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID] FROM [tbl_EODBankDrop] WHERE [SaleDocDate] BETWEEN '" + _employeeId[1].ToString() + "' AND '" + _employeeId[2].ToString() + "'");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
@@ -275,6 +288,7 @@ namespace IMS.EOD
                     {
                         Query.ShowResult.DMLanguage("UPDATE [tbl_Invoice] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                         Query.ShowResult.DMLanguage("UPDATE [Tbl_ReturnInventory] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceNo] IN('" + _employeeId[3].ToString().Replace(",", "','") + "')");
+                        Query.ShowResult.DMLanguage("UPDATE [tbl_otherinvoice] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceId] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                     }
 
                     //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('This Record Already Reconciled...!');", true);
@@ -282,12 +296,14 @@ namespace IMS.EOD
                 else
                 {
                     dt.Clear();
+                    string strDate = GetDate("Invoice", _employeeId[3].ToString());
                     dt = Query.ShowResult.FetchDataTable("SELECT [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[TransactionType] FROM [BankTrans] WHERE [SNo]='" + _employeeId[0].ToString() + "'");
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[InvoiceId],[BStatus],[TotalAmt],[InvoiceReturnId],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString() + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + _employeeId[3].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[InvoiceId],[BStatus],[TotalAmt],[InvoiceReturnId],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString()+"--"+ strDate + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + _employeeId[3].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
                     {
                         _msg = "This Record Reconcile Successfully...!";
                         Query.ShowResult.DMLanguage("UPDATE [tbl_Invoice] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                         Query.ShowResult.DMLanguage("UPDATE [Tbl_ReturnInventory] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceNo] IN('" + _employeeId[3].ToString().Replace(",", "','") + "')");
+                        Query.ShowResult.DMLanguage("UPDATE [tbl_otherinvoice] SET [ReconcileStatus]='" + "1" + "' WHERE [InvoiceId] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                         //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('This Record Reconcile Successfully...!');", true);
                     }
                     else
@@ -332,12 +348,12 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT [dbo].[udf_Site]([SiteId]) AS [SiteId],[CrCardNm] FROM [CreditCardMaster] ORDER BY [SiteId],[CrCardNm]");
+                strBuilder.Append("SELECT [dbo].[udf_Site]([SiteId]) AS [SiteId],Particular as [CrCardNm] FROM [CreditCardMaster] ORDER BY [SiteId],[CrCardNm]");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
                     SqlDataAdapter da = new SqlDataAdapter(command);
-                    da.Fill(dt);
+                    da.Fill(dt); 
                 }
             }
             JavaScriptSerializer jsSerializer = new JavaScriptSerializer();
@@ -427,6 +443,7 @@ namespace IMS.EOD
                     Query.ShowResult.DMLanguage("UPDATE [tbl_EODBankDrop] SET [ReconcileStatus]=0 WHERE [BankDropID] IN('" + dt.Rows[0]["BankDropId"].ToString().Replace(",", "','") + "')");
                     Query.ShowResult.DMLanguage("UPDATE [tbl_Invoice] SET [ReconcileStatus]=0 WHERE [InvoiceID] IN('" + dt.Rows[0]["InvoiceId"].ToString().Replace(",", "','") + "')");
                     Query.ShowResult.DMLanguage("UPDATE [Tbl_ReturnInventory] SET [ReconcileStatus]=0 WHERE [ReturnInventoryID] IN('" + dt.Rows[0]["InvoiceReturnId"].ToString().Replace(",", "','") + "')");
+                    Query.ShowResult.DMLanguage("UPDATE [tbl_otherinvoice] SET [ReconcileStatus]=0 WHERE [InvoiceID] IN('" + dt.Rows[0]["InvoiceId"].ToString().Replace(",", "','") + "')");
                     Query.ShowResult.DMLanguage("DELETE FROM [BankTranSave] WHERE [BankTranSNo]='" + eid + "'");
                 }
             }
@@ -454,6 +471,7 @@ namespace IMS.EOD
             Query.ShowResult.DMLanguage("UPDATE [tbl_Invoice] SET [ReconcileStatus]=0 WHERE [InvoiceID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
             Query.ShowResult.DMLanguage("UPDATE [Tbl_ReturnInventory] SET [ReconcileStatus]=0 WHERE [ReturnInventoryID] IN('" + _employeeId[3].ToString().Replace(",", "','") + "')");
             Query.ShowResult.DMLanguage("UPDATE [Tbl_SettlementVoucherDetail] SET [ReconcileStatus]=0 WHERE [SettlementVoucherID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
+            Query.ShowResult.DMLanguage("UPDATE [tbl_otherinvoice] SET [ReconcileStatus]=0 WHERE [InvoiceID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
             //Query.ShowResult.DMLanguage("UPDATE [CreditCard] SET [CrStatus]=0 WHERE [SNo] IN('" + _employeeId[4].ToString().Replace(",", "','") + "')");
             DataTable dt = new DataTable();
             dt = Query.ShowResult.FetchDataTable("SELECT * FROM [BankTranSave] WHERE [SNo]='" + _employeeId[0].ToString() + "'");
@@ -1052,10 +1070,10 @@ namespace IMS.EOD
                 StringBuilder strBuilder = new StringBuilder();
                 if (_employeeId[2] == "C11490")
                 {
-                    strBuilder.Append("select TenderDetailNew.SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode ='"+ _employeeId[2] + "' and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "' order by TenderDetailNew.SaleDocDate desc");
+                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode ='" + _employeeId[2] + "' order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "'
                 }
                 else
-                    strBuilder.Append("select TenderDetailNew.SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode in('C11487','C11488','C11489') and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "' order by TenderDetailNew.SaleDocDate desc");
+                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode in('C11487','C11488','C11489') order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "' 
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
@@ -1123,18 +1141,19 @@ namespace IMS.EOD
                     string _TotalAmt = (Convert.ToDouble(dt.Rows[0]["TotalAmt"].ToString()) + Convert.ToDouble(_employeeId[1].ToString())).ToString("0.00");
                     if (Query.ShowResult.DMLanguage("UPDATE [BankTranSave] SET [SattlementNo]='" + _SettlementId + "',[TotalAmt]='" + _TotalAmt + "' WHERE [SNo]='" + dt.Rows[0]["SNo"].ToString() + "'"))
                     {
-                        Query.ShowResult.DMLanguage("UPDATE [Tbl_SettlementVoucherDetail] SET [ReconcileStatus]='" + "1" + "' WHERE [SettlementVoucherID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
+                        Query.ShowResult.DMLanguage("UPDATE [TenderDetailNew] SET [ReconcileStatus]='" + "1" + "' WHERE [TenderNewID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                     }
                     //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('This Record Already Reconciled...!');", true);
                 }
                 else
                 {
                     dt.Clear();
+                    string strDate = GetDate("Tender", _employeeId[2].ToString());
                     dt = Query.ShowResult.FetchDataTable("SELECT [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[TransactionType] FROM [BankTrans] WHERE [SNo]='" + _employeeId[0].ToString() + "'");
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[SattlementNo],[BStatus],[TotalAmt],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString() + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[SattlementNo],[BStatus],[TotalAmt],[TransactionType],DirConcile) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString()+"--"+ strDate + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + _employeeId[0].ToString() + "','" + _employeeId[2].ToString() + "','" + "0" + "','" + _employeeId[1].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "','Match')"))
                     {
                         _msg = "This Record Reconcile Successfully...!";
-                        Query.ShowResult.DMLanguage("UPDATE [Tbl_SettlementVoucherDetail] SET [ReconcileStatus]='" + "1" + "' WHERE [SettlementVoucherID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
+                        Query.ShowResult.DMLanguage("UPDATE [TenderDetailNew] SET [ReconcileStatus]='" + "1" + "' WHERE [TenderNewID] IN('" + _employeeId[2].ToString().Replace(",", "','") + "')");
                         //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('This Record Reconcile Successfully...!');", true);
                     }
                     else
@@ -1167,5 +1186,58 @@ namespace IMS.EOD
             return jsSerializer.Serialize(parentRow);
         }
 
+        protected void ddlSite_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Query.FillDDNon(ddlbank, "SELECT [BankId],[BankName] FROM [tbl_Bank] WHERE [SiteId]='" + ddlSite.SelectedValue + "' ORDER BY [BankName]", "BankName", "BankId");
+            ddlbank.Items.Insert(0, new ListItem("---Select---", "0"));
+        }
+
+        [System.Web.Services.WebMethod]
+        public static  string GetDate(string Type, string Id)
+        {
+            string Date = string.Empty;
+            DataTable dt = new DataTable();
+            if (Type == "BankDrop")
+            {
+                dt = Query.ShowResult.FetchDataTable("SELECT convert(varchar(15), SaleDocDate,106) AS SaleDocDate FROM tbl_EODBankDrop WHERE BankDropID IN('" + Id.ToString().Replace(",", "','") + "')");
+
+                if (dt.Rows.Count > 0)
+                {
+                    for (int i = 0; i < dt.Rows.Count; i++)
+                    {
+                        Date += dt.Rows[i]["SaleDocDate"].ToString() + " ";
+                    }
+
+                }
+            }
+
+            if (Type == "Invoice")
+            {
+                dt = Query.ShowResult.FetchDataTable("SELECT convert(varchar(15), InvoiceDate,106) AS SaleDocDate FROM tbl_Invoice WHERE InvoiceID IN('" + Id.ToString().Replace(",", "','") + "')");
+
+                if (dt.Rows.Count > 0)
+                {
+                    for (int i = 0; i < dt.Rows.Count; i++)
+                    {
+                        Date += dt.Rows[i]["SaleDocDate"].ToString() + " ";
+                    }
+
+                }
+            }
+            if (Type == "Tender")
+            {
+                dt = Query.ShowResult.FetchDataTable("SELECT convert(varchar(15), SaleDocDate,106) AS SaleDocDate FROM TenderDetailNew WHERE TenderNewID IN('" + Id.ToString().Replace(",", "','") + "')");
+
+                if (dt.Rows.Count > 0)
+                {
+                    for (int i = 0; i < dt.Rows.Count; i++)
+                    {
+                        Date += dt.Rows[i]["SaleDocDate"].ToString() + " ";
+                    }
+
+                }
+            }
+            return Date;
+        }
     }
 }

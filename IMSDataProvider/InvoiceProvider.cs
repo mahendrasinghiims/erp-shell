@@ -500,86 +500,85 @@ namespace IMSDataProvider
         /// <param name="loginId"></param>
         /// <param name="sessionEntryDate"></param>
         /// <returns></returns>
-        public List<InvoiceModel> GetInvoicesByLoginIdandDate(string loginId, string sessionEntryDate, string SiteCode)
+        public List<InvoiceModel> GetInvoicesByLoginIdandDate(string loginId, DateTime sessionEntryDate, string SiteCode)
         {
             try
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.InitiateBy == loginId
-                    && cc.StrReceiptDate == sessionEntryDate && cc.SiteId == SiteCode).ToList()
-                        .Select(cc => new InvoiceModel
-                        {
-                            InvoiceId = cc.InvoiceID,
-                            SNo = cc.SNo,
-                            CompanyId = cc.CompId,
-                            SiteId = cc.SiteId,
-                            ReceiptNo = cc.ReceiptNo,
-                            ReceiptDate = cc.ReceiptDate,
-                            StrReceiptDate = cc.StrReceiptDate,
-                            PONo = cc.PONo,
-                            PODate = cc.PODate ?? default(DateTime),
-                            InvoiceNo = cc.InvoiceNo,
-                            InvoiceDate = cc.InvoiceDate,
-                            StrInvoiceDate = cc.InvoiceDate.ToString("dd-MMM-yyyy"),
-                            DeliveryDocumentNo = cc.DlvDocNo,
-                            DeliveryDocumentDate = cc.DlvDocDate ?? default(DateTime),
-                            VendorId = cc.VendorID,
-                            Vendor = cc.tbl_Vendor.VendorName,
-                            Address = cc.Address,
-                            InitiateBy = cc.InitiateBy,
-                            InitiateDate = cc.InitiateDate,
-                            SessionEntryDate = cc.EntryDate,
-                            InitiateComment = cc.InitiateComment,
-                            App1 = cc.App1,
-                            App2 = cc.App2,
-                            App3 = cc.App3,
-                            App4 = cc.App4,
-                            App5 = cc.App5,
-                            App1Date = cc.App1Date ?? default(DateTime),
-                            App2Date = cc.App2Date ?? default(DateTime),
-                            App3Date = cc.App3Date ?? default(DateTime),
-                            App4Date = cc.App4Date ?? default(DateTime),
-                            App5Date = cc.App5Date ?? default(DateTime),
-                            App1Comment = cc.App1Comment,
-                            App2Comment = cc.App2Comment,
-                            App3Comment = cc.App3Comment,
-                            App4Comment = cc.App4Comment,
-                            App5Comment = cc.App5Comment,
-                            PrintComment = cc.PrintComment,
-                            PrintDate = cc.PrintDate ?? default(DateTime),
-                            Status = cc.Status ?? 0,
-                            ClaimFormNo = cc.ClaimFormNo,
-                            CheckedBy = cc.CheckedBy,
-                            VerifiedBy = cc.VerifiedBy,
-                            InvoiceAmount = cc.InvoiceAmount,
-                            InvoiceGstAmount = cc.InvoiceGSTAmount,
-                            InvoiceTotalAmount = cc.InvoiceTotalAmount,
-                            IsCashPaid = cc.IsCashPaid,
-                            AmountPaidByDrawer = cc.AmountPaidByDrawer ?? 0M,
-                            AmountPaidBySafe = cc.AmountPaidBySafe ?? 0M,
-                            InvoiceModelList = cc.Tbl_InvoiceDetail.Select(ii => new InvoiceDetailModel
-                            {
-                                InvoiceId = ii.InvoiceID,
-                                InvoiceDetailId = ii.InvoiceDetailID,
-                                EntryDate = ii.EntryDate ?? default(DateTime),
-                                Pk_ItemId = ii.Pk_ItemId,
-                                Quantity = ii.Qty ?? 0M,
-                                OrderedQunatity = ii.OrderedQuantity ?? 0M,
-                                Rate = ii.Rate ?? 0M,
-                                Amount = ii.Amount ?? 0M,
-                                GST = ii.GST ?? 0M,
-                                TotalAmount = ii.TotAmount ?? 0M,
-                                IsShortage = ii.IsShortage,
-                                ClaimNo = ii.ClaimNo,
-                                ClaimDate = ii.ClaimDate ?? default(DateTime),
-                                RecievedQty = ii.RecievedQty ?? 0M,
-                                ClaimedAmount = ii.ClaimedAmount ?? 0M,
-                                ClaimedGST = ii.ClaimedGST ?? 0M,
-                                ClaimedTotalAmount = ii.ClaimedTotalAmount ?? 0M,
-                                DifferenceQty = ii.Qty - ii.RecievedQty ?? 0M,
-                            }).ToList(),
-                        }).ToList();
+                    List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.ReceiptDate == sessionEntryDate && cc.SiteId == SiteCode).ToList()
+                          .Select(cc => new InvoiceModel
+                          {
+                              InvoiceId = cc.InvoiceID,
+                              SNo = cc.SNo,
+                              CompanyId = cc.CompId,
+                              SiteId = cc.SiteId,
+                              ReceiptNo = cc.ReceiptNo,
+                              ReceiptDate = cc.ReceiptDate,
+                              StrReceiptDate = cc.StrReceiptDate,
+                              PONo = cc.PONo,
+                              PODate = cc.PODate ?? default(DateTime),
+                              InvoiceNo = cc.InvoiceNo,
+                              InvoiceDate = cc.InvoiceDate,
+                              StrInvoiceDate = cc.InvoiceDate.ToString("dd-MMM-yyyy"),
+                              DeliveryDocumentNo = cc.DlvDocNo,
+                              DeliveryDocumentDate = cc.DlvDocDate ?? default(DateTime),
+                              VendorId = cc.VendorID,
+                              Vendor = cc.tbl_Vendor.VendorName,
+                              Address = cc.Address,
+                              InitiateBy = cc.InitiateBy,
+                              InitiateDate = cc.InitiateDate,
+                              SessionEntryDate = cc.EntryDate,
+                              InitiateComment = cc.InitiateComment,
+                              App1 = cc.App1,
+                              App2 = cc.App2,
+                              App3 = cc.App3,
+                              App4 = cc.App4,
+                              App5 = cc.App5,
+                              App1Date = cc.App1Date ?? default(DateTime),
+                              App2Date = cc.App2Date ?? default(DateTime),
+                              App3Date = cc.App3Date ?? default(DateTime),
+                              App4Date = cc.App4Date ?? default(DateTime),
+                              App5Date = cc.App5Date ?? default(DateTime),
+                              App1Comment = cc.App1Comment,
+                              App2Comment = cc.App2Comment,
+                              App3Comment = cc.App3Comment,
+                              App4Comment = cc.App4Comment,
+                              App5Comment = cc.App5Comment,
+                              PrintComment = cc.PrintComment,
+                              PrintDate = cc.PrintDate ?? default(DateTime),
+                              Status = cc.Status ?? 0,
+                              ClaimFormNo = cc.ClaimFormNo,
+                              CheckedBy = cc.CheckedBy,
+                              VerifiedBy = cc.VerifiedBy,
+                              InvoiceAmount = cc.InvoiceAmount,
+                              InvoiceGstAmount = cc.InvoiceGSTAmount,
+                              InvoiceTotalAmount = cc.InvoiceTotalAmount,
+                              IsCashPaid = cc.IsCashPaid,
+                              AmountPaidByDrawer = cc.AmountPaidByDrawer ?? 0M,
+                              AmountPaidBySafe = cc.AmountPaidBySafe ?? 0M,
+                              InvoiceModelList = cc.Tbl_InvoiceDetail.Select(ii => new InvoiceDetailModel
+                              {
+                                  InvoiceId = ii.InvoiceID,
+                                  InvoiceDetailId = ii.InvoiceDetailID,
+                                  EntryDate = ii.EntryDate ?? default(DateTime),
+                                  Pk_ItemId = ii.Pk_ItemId,
+                                  Quantity = ii.Qty ?? 0M,
+                                  OrderedQunatity = ii.OrderedQuantity ?? 0M,
+                                  Rate = ii.Rate ?? 0M,
+                                  Amount = ii.Amount ?? 0M,
+                                  GST = ii.GST ?? 0M,
+                                  TotalAmount = ii.TotAmount ?? 0M,
+                                  IsShortage = ii.IsShortage,
+                                  ClaimNo = ii.ClaimNo,
+                                  ClaimDate = ii.ClaimDate ?? default(DateTime),
+                                  RecievedQty = ii.RecievedQty ?? 0M,
+                                  ClaimedAmount = ii.ClaimedAmount ?? 0M,
+                                  ClaimedGST = ii.ClaimedGST ?? 0M,
+                                  ClaimedTotalAmount = ii.ClaimedTotalAmount ?? 0M,
+                                  DifferenceQty = ii.Qty - ii.RecievedQty ?? 0M,
+                              }).ToList(),
+                          }).ToList();
                     return result;
                 }
             }
@@ -588,13 +587,13 @@ namespace IMSDataProvider
                 string errorMsg = ex.Message; return new List<InvoiceModel>();
             }
         }
-        public List<InvoiceModel> GetInvoicesByLoginIdandDateInvoiceId(string SiteCode,decimal InvoiceId)
+        public List<InvoiceModel> GetInvoicesByLoginIdandDateInvoiceId(string SiteCode, decimal InvoiceId)
         {
             try
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.SiteId == SiteCode && cc.InvoiceID==InvoiceId).ToList()
+                    List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.SiteId == SiteCode && cc.InvoiceID == InvoiceId).ToList()
                         .Select(cc => new InvoiceModel
                         {
                             InvoiceId = cc.InvoiceID,
@@ -927,7 +926,7 @@ namespace IMSDataProvider
                             PODate = cc.PODate ?? default(DateTime),
                             InvoiceNo = cc.InvoiceNo,
                             InvoiceDate = cc.InvoiceDate,
-                            InvoiceRemark=cc.Remark,
+                            InvoiceRemark = cc.Remark,
                             DeliveryDocumentNo = cc.DlvDocNo,
                             DeliveryDocumentDate = cc.DlvDocDate ?? default(DateTime),
                             VendorId = cc.VendorID,
