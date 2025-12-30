@@ -252,7 +252,7 @@ namespace IMS.Audit
                 }
                 //txtApp1.Text = voucherRecord.App1Comment;
                 //txtApp2.Text = voucherRecord.App2Comment;
-                txtInit.Text = voucherRecord.InitiateComment;
+                txtInit.Text = voucherRecord.InitiateComment.Replace("'","");
                 gvbind();
             }
             catch (Exception ex)
@@ -268,7 +268,7 @@ namespace IMS.Audit
             physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
 
             physicalInventoryModel.InitiateBy = _EmployeeId;
-            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             contran.Open();
             SqlTransaction tran = contran.BeginTransaction("mytran");
@@ -362,7 +362,7 @@ namespace IMS.Audit
 
                 physicalInventoryModel.InitiateBy = Session["EId"].ToString();
                 if (!string.IsNullOrEmpty(txtInit.Text))
-                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim();               
+                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");               
                 physicalInventoryModel.Status = 0;
                 physicalInventoryModel.TotalQuantity = physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);
                 int screenMsgCode = new PhysicalInventoryProvider().SavePhysicalInventoryVoucher(physicalInventoryModel, (int)ItemCategoryEnum.Lotto);

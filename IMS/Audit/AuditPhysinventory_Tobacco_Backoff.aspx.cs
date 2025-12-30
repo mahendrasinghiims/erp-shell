@@ -270,7 +270,7 @@ namespace IMS.Audit
             physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
 
             physicalInventoryModel.InitiateBy = Session["EId"].ToString();
-            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
             string NetSale = "", Redn = "", Refunds = "", PackSize = "";
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
@@ -362,7 +362,7 @@ namespace IMS.Audit
                 physicalInventoryModel.StockPointId = (int)StockPointEnum.Store;
                 physicalInventoryModel.TotalQuantity = physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);                
                 physicalInventoryModel.Status = 0;
-                physicalInventoryModel.InitiateComment = txtInit.Text;
+                physicalInventoryModel.InitiateComment = txtInit.Text.Replace("'","");
                 int screenMsgCode = new PhysicalInventoryProvider().SavePhysicalInventoryVoucher(physicalInventoryModel, (int)ItemCategoryEnum.Tobacco);
                 BindMilkGrid(physicalInventoryDocDate, Convert.ToInt32((int)ItemCategoryEnum.Tobacco));
                 tran.Commit(); contran.Close();

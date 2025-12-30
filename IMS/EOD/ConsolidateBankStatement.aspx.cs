@@ -229,7 +229,7 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID],InvoiceDate As InvDate FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID],InvoiceDate As InvDate FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],InvoiceTotalAmount AS[InvoiceTotalAmount],InvoiceID AS[InvoiceID],InvoiceDate AS invDate FROM tbl_otherinvoice WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND Siteid='" + _employeeId[3] + "' Order By InvDate DESC");
+                strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID],InvoiceDate As InvDate FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID],InvoiceDate As InvDate FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],InvoiceTotalAmount*(-1) AS[InvoiceTotalAmount],InvoiceID AS[InvoiceID],InvoiceDate AS invDate FROM tbl_otherinvoice WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND Siteid='" + _employeeId[3] + "' Order By InvDate DESC");
                 //strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID] FROM [tbl_EODBankDrop] WHERE [SaleDocDate] BETWEEN '" + _employeeId[1].ToString() + "' AND '" + _employeeId[2].ToString() + "'");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
@@ -1238,6 +1238,60 @@ namespace IMS.EOD
                 }
             }
             return Date;
+        }
+
+        [System.Web.Services.WebMethod]
+        public static string DisputedTrans(string eid)
+        {
+            //string[] _employeeId = eid.Split('|');
+            string _msg = "";
+            //string _BankDropId = "";
+            DataTable dt = new DataTable();
+            dt = Query.ShowResult.FetchDataTable("SELECT [SNo],[TotalAmt],[ToBank],[FrBank],[ToSiteId],[FrSiteId] FROM [BankTranSave] WHERE [BankTranSNo]='" + eid + "'");
+            if (dt != null)
+            {
+                if (dt.Rows.Count > 0)
+                {
+                    _msg = "This Record Already Reconciled...!";
+
+                }
+                else
+                {
+                    dt.Clear();
+                    dt = Query.ShowResult.FetchDataTable("SELECT [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[TransactionType],CASE WHEN [BDebit]>0 THEN [BDebit] ELSE [BCredit] END AS [ReConAmt] FROM [BankTrans] WHERE [SNo]='" + eid + "'");
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [BankTranSave]([TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt],[BankTranSNo],[DirConcile],[BStatus],[TotalAmt],[TransactionType]) VALUES('" + Convert.ToDateTime(dt.Rows[0]["TransactionDate"].ToString()).ToString("dd-MMM-yyyy") + "','" + dt.Rows[0]["Description"].ToString() + "','" + dt.Rows[0]["VendorDesc"].ToString() + "','" + dt.Rows[0]["BDebit"].ToString() + "','" + dt.Rows[0]["BCredit"].ToString() + "','" + dt.Rows[0]["BCheque"].ToString() + "','" + dt.Rows[0]["SiteId"].ToString() + "','" + dt.Rows[0]["Bank"].ToString() + "','" + Convert.ToDateTime(dt.Rows[0]["FromDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["ToDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(dt.Rows[0]["CreateDt"].ToString()).ToString("dd-MMM-yyyy") + "','" + eid + "','" + "Disputed Reconciled" + "','" + "1" + "','" + dt.Rows[0]["ReConAmt"].ToString() + "','" + dt.Rows[0]["TransactionType"].ToString() + "')"))
+                    {
+                        _msg = "This Record Reconcile Successfully...!";
+                        //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('This Record Reconcile Successfully...!');", true);
+                    }
+                    else
+                    {
+                        _msg = "Some Problem On Our End...!";
+                        //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Some Problem On Our End...!');", true);
+                    }
+                }
+            }
+
+            JavaScriptSerializer jsSerializer = new JavaScriptSerializer();
+            List<Dictionary<string, object>> parentRow = new List<Dictionary<string, object>>();
+            Dictionary<string, object> childRow;
+            dt.Clear();
+            dt = Query.ShowResult.FetchDataTable("SELECT[SNo],[TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[SiteId],[Bank],[FromDt],[ToDt],[CreateDt] FROM [BankTrans] WHERE [SNo] NOT IN(SELECT [BankTranSNo] FROM [BankTranSave])");
+            if (dt != null)
+            {
+                foreach (DataRow row in dt.Rows)
+                {
+                    childRow = new Dictionary<string, object>();
+                    foreach (DataColumn col in dt.Columns)
+                    {
+                        childRow.Add(col.ColumnName.Trim(), row[col].ToString().Trim());
+                    }
+                    parentRow.Add(childRow);
+                }
+                dt.Clear();
+                dt.Dispose();
+            }
+            return jsSerializer.Serialize(parentRow);
         }
     }
 }

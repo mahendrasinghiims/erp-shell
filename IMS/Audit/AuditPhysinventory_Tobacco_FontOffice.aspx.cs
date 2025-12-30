@@ -147,7 +147,7 @@ namespace IMS.Audit
 
                 }
                 gvbind();
-                txtInit.Text = voucherRecord.InitiateComment;
+                txtInit.Text = voucherRecord.InitiateComment.Replace("'","");
             }
             catch (Exception ex)
             {
@@ -296,7 +296,7 @@ namespace IMS.Audit
             FrontOfficePhysicalInventoryModel physicalInventoryModel = new FrontOfficePhysicalInventoryModel();
             physicalInventoryModel.FrontOfficePhysicalInventoryId = Convert.ToDecimal(ViewState["Pk_PhysicalInventoryDocId"].ToString());
             physicalInventoryModel.InitiateBy = Session["EId"].ToString();
-            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             contran.Open();
             SqlTransaction tran = contran.BeginTransaction("mytran");
@@ -364,7 +364,7 @@ namespace IMS.Audit
                 /*****************************************************************************************************/
                 physicalInventoryModel.Status = 0;
                 physicalInventoryModel.App1 = arr[0].ToString();
-                physicalInventoryModel.InitiateComment = txtInit.Text;
+                physicalInventoryModel.InitiateComment = txtInit.Text.Replace("'","");
                 physicalInventoryModel.StockPointId = (int)StockPointEnum.FrontOffice;
                 physicalInventoryModel.TotalQuantity = physicalInventoryModel.FrontOfficePhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);
                 int screenMsgCode = new FrontOfficePhysicalInventoryProvider().SaveFrontOfficePhysicalInventoryVoucher(physicalInventoryModel, (int)ItemCategoryEnum.Tobacco);

@@ -291,7 +291,7 @@ namespace IMS.Audit
                 gvCashReceived.DataBind();
 
                 txtPayBy.Text = result.PaymentBy;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
                 txtSafeDrop.Text = result.ToSafeDrop.ToString();
                 txtCashInHand.Text = result.CashInHand.ToString();
                 txtDifference.Text = result.Difference.ToString();
@@ -379,7 +379,7 @@ namespace IMS.Audit
                 gvCashReceived.DataBind();
 
                 txtPayBy.Text = result.PaymentBy;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
                 txtSafeDrop.Text = result.ToSafeDrop.ToString();
                 txtCashInHand.Text = result.CashInHand.ToString();
                 txtDifference.Text = result.Difference.ToString();
@@ -800,7 +800,7 @@ namespace IMS.Audit
                 txtPayOut.Text = DataReader["PayOut"].ToString();
                 //txtTotCPGross.Text = txtPayOut.Text;
                 txtCashPaidToSP.Text = txtPayOut.Text;
-                txtInit.Text = DataReader["InitiateComment"].ToString();
+                txtInit.Text = DataReader["InitiateComment"].ToString().Replace("'","");
                 DataReader.Close();
             }
         }

@@ -1,5 +1,5 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true"
-    CodeBehind="EODPreperation.aspx.cs" Inherits="IMS.EOD.EODPreperation" MaintainScrollPositionOnPostback="true" EnableEventValidation="false" %>
+    CodeBehind="EODPreperation.aspx.cs" Inherits="IMS.EOD.EODPreperation" MaintainScrollPositionOnPostback="true" EnableEventValidation="false" Async="true" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 
@@ -100,7 +100,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblSalePhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -164,7 +164,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblFuelPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -222,7 +222,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                               <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblFuelPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -274,7 +274,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblTPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -332,7 +332,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblLotoPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -388,7 +388,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                               <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblMilkPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -441,7 +441,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblWWFPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -494,7 +494,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                               <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblGCPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -547,7 +547,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                               <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblPCPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -616,7 +616,7 @@
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Physical File Name">
                                                 <ItemTemplate>
-                                                    <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                    <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                         <asp:Label ID="lblInvPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                                 </ItemTemplate>
                                                 <FooterTemplate>
@@ -692,7 +692,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblInvPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -754,7 +754,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblBDPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -807,7 +807,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblMiscPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -866,7 +866,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblInvPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
