@@ -84,7 +84,7 @@ namespace IMS
             }
         }
 
-        private static async Task<string> UploadFileToApiAsync(FileUpload fileUpload, string generatedFileName)
+        public static async Task<string> UploadFileToApiAsync(FileUpload fileUpload, string generatedFileName)
         {
             using (var client = new HttpClient { Timeout = HttpTimeout })
             using (var form = new MultipartFormDataContent())
@@ -159,20 +159,7 @@ namespace IMS
         {
             if (string.IsNullOrEmpty(input)) return "";
             return input.Replace("'", "''"); // Basic SQL injection prevention
-        }
-
-        private static string GetInitDate1(Page page)
-        {
-            var txtDate = page.FindControl("txtDatePark") as TextBox;
-            if (txtDate == null || string.IsNullOrWhiteSpace(txtDate.Text))
-            {
-                // Try alternative control name used in Park pages
-                txtDate = page.FindControl("txtDatePark") as TextBox;
-            }
-            return !string.IsNullOrWhiteSpace(txtDate?.Text?.Trim())
-                ? txtDate.Text.Trim()
-                : DateTime.Today.ToString("dd-MMM-yyyy");
-        }
+        }        
         private static string GetInitDate(Page page)
         {
             // Step 1: Find the ContentPlaceHolder
@@ -187,8 +174,6 @@ namespace IMS
                 ? txtDate.Text.Trim()
                 : DateTime.Today.ToString("dd-MMM-yyyy");
         }
-
-
         private static void LogError(Page page, string context, Exception ex)
         {
             try
