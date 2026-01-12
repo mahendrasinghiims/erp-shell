@@ -192,6 +192,8 @@
                                                     <th class="thead1" style="text-align: center;">BankDropId</th>
                                                     <th class="thead1" style="text-align: center;">InvoiceId</th>
                                                     <th class="thead1" style="text-align: center;">SattlementNo</th>
+                                                    <th class="thead1" style="text-align: center;">Sattle Amt</th>
+                                                    <th class="thead1" style="text-align: center;">Diff(Inflow-Tot Settl)</th>
                                                     <th class="thead1" style="text-align: center;">DirConcile</th>
                                                 </tr>
                                             </thead>
@@ -362,6 +364,8 @@
                                         '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?vid=' + item.BankDropId + '&SId=' + item.SiteId + '" target="_blank">' + item.BankDropId + '</a></td>' +
                                         '<td style="text-align:center"><a href="../EOD/Invoice.aspx?EODDt=' + item.StrTransactionDate + '&VId=' + item.InvoiceId + '&SId=' + item.SiteId + '" target="_blank">' + item.InvoiceId + '</a></td>' +
                                         '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?tid=' + item.SattlementNo + '&sid=' + item.SiteId + '&dt=' + item.StrTransactionDate + '" target="_blank">' + item.SattlementNo + '</a></td>' +
+                                        '<td style="text-align: center;">' + item.TotalAmt + '</td>' +
+                                        '<td style="text-align: center;">' + item.SetDiff + '</td>' +
                                         '<td style="text-align: center;">' + item.DirConcile + '</td>' +
                                         '</tr>';
                                     tblDailyReportBody.append(row);
@@ -375,7 +379,7 @@
                                     '<td>' + totalBalance.toFixed(2) + '</td>' +
                                     '<td>' + totalPrincipalBalanceAmount.toFixed(2) + '</td>' +
                                     '<td>' + totalDiff.toFixed(2) + '</td>' +
-                                    '<td colspan="4"></td>' + // Adjust colspan depending on total column count
+                                    '<td colspan="6"></td>' + // Adjust colspan depending on total column count
                                     '</tr>';
 
                                 tblDailyReportBody.append(totalRow);
@@ -384,7 +388,7 @@
                                 count = 0;
                                 reset();
                                 var row = '<tr>' +
-                                    '<td colspan="15" class="text-center"> NO RECORDS FOUND </td>' +
+                                    '<td colspan="17" class="text-center"> NO RECORDS FOUND </td>' +
                                     '</tr>';
                                 tblDailyReportBody.append(row);
                             }
