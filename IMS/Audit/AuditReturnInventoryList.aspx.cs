@@ -290,7 +290,7 @@ namespace IMS.Audit
                 try
                 {
 
-                    sql = "update Tbl_ReturnInventory set IsReturn=0,App1Comment='" + txtInit.Text + "', AuditStatus=2 where  ReturnInventoryID=" + ReturnInventoryID;
+                    sql = "update Tbl_ReturnInventory set IsReturn=0,App1Comment='" + txtInit.Text.Replace("'","") + "', AuditStatus=2 where  ReturnInventoryID=" + ReturnInventoryID;
                     cmd = new SqlCommand(sql, contran);
                     cmd.Transaction = tran;
                     cmd.ExecuteNonQuery();

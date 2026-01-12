@@ -132,7 +132,7 @@ namespace IMS.Audit
                             ViewState["_Status"] = DataReader["Status"].ToString().Trim();
                             txtDocNo.Text = Request.QueryString["VId"].ToString();
                             txtDate.Text = DataReader["DocDate"].ToString();
-                            txtInit.Text = DataReader["InitiateComment"].ToString();
+                            txtInit.Text = DataReader["InitiateComment"].ToString().Replace("'","");
                             //txtApp1.Text = DataReader["App1Comment"].ToString();
                             //txtApp2.Text = DataReader["App2Comment"].ToString();
                             //txtApp3.Text = DataReader["App3Comment"].ToString();
@@ -242,7 +242,7 @@ namespace IMS.Audit
             DataReader.Close();
 
             salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
 
             string NetSale = "", Redn = "", Refunds = "", PackSize = "";

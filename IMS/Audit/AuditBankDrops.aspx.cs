@@ -146,7 +146,7 @@ namespace IMS.Audit
                 }
                 //txtCashPaidToEmp.Text = result.CashPaidToEmp.ToString();
                 //ddlThirdPartyEmp.SelectedValue = result.CashPaidToEmpNm;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
                 //txtApp1.Text = result.App1Comment;
                 //txtApp2.Text = result.App2Comment;
                 //GetCurrentStatusOfTransaction(_BankDropId);
@@ -192,7 +192,7 @@ namespace IMS.Audit
                 }
                 //txtCashPaidToEmp.Text = result.CashPaidToEmp.ToString();
                 //ddlThirdPartyEmp.SelectedValue = result.CashPaidToEmpNm;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
                 //txtApp1.Text = result.App1Comment;
                 //txtApp2.Text = result.App2Comment;
                 //GetCurrentStatusOfTransaction(_BankDropId);
@@ -804,7 +804,7 @@ namespace IMS.Audit
                 bankDropModel.SaleDocId = txtDocNo.Text.Trim();
                 bankDropModel.SaleDocDate = Convert.ToDateTime(txtDocDate.Text.Trim());
                 bankDropModel.Particular = txtParticular.Text.Trim();
-                bankDropModel.InitiateComment = txtInit.Text.Trim();
+                bankDropModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
                 bankDropModel.App1 = arr[0].ToString();
                 bankDropModel.App1Comment = txtInit.Text.Trim();
                 bankDropModel.App2 = arr[1].ToString();

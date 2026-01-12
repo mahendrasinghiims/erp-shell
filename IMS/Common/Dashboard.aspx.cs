@@ -24,7 +24,7 @@ namespace IMS.Common
         private int _EveningFuelSurvey = 0;
         decimal ConsolidateId = 0M;
         CommonModel model = new CommonModel();
-        private  int workflowcount;
+        private int workflowcount;
         protected void Page_Load(object sender, EventArgs e)
         {
             db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
@@ -1273,18 +1273,22 @@ namespace IMS.Common
         {
             if (txtdate.Text.Trim() != "")
             {
-                if (Convert.ToInt32(hdnwork.Value) > 0)
-                {
-                    txtdate.Text = "";
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please clear the pending workflows and then process the data for the next date.');", true);
-                    return;
-                }
                 lblFSDate.Text = txtdate.Text;
                 //Session["EODDt"] = txtdate.Text;
                 DataTable dtPreviousDate = Query.ShowResult.FetchDataTable("SELECT top 1 SaleDocDate FROM tbl_ConsolidateFile  WHERE [CompId]='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' ORDER BY SaleDocDate DESC");
                 if (dtPreviousDate.Rows.Count > 0)
                 {
                     DateTime dtprevious = Convert.ToDateTime(dtPreviousDate.Rows[0]["SaleDocDate"].ToString()).AddDays(1);
+                    DateTime dtlastentry = Convert.ToDateTime(dtPreviousDate.Rows[0]["SaleDocDate"].ToString());
+                    if (Convert.ToDateTime(txtdate.Text.Trim())> dtlastentry)
+                    {
+                        if (Convert.ToInt32(hdnwork.Value) > 0)
+                        {
+                            txtdate.Text = "";
+                            ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please clear the pending workflows and then process the data for the next date.');", true);
+                            return;
+                        }
+                    }
                     if (Convert.ToDateTime(txtdate.Text.Trim()) <= dtprevious)
                     {
                         txtdate.BorderColor = System.Drawing.Color.DimGray;

@@ -318,7 +318,7 @@ namespace IMS.Audit
                 DataReader.Close();
 
                 salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
                 contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                 contran.Open();
@@ -407,7 +407,7 @@ namespace IMS.Audit
                     salesDocVoucherModel.StrSaleDocDate = txtDate.Text;
                     salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
                     if (!string.IsNullOrEmpty(txtInit.Text))
-                        salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+                        salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
                     salesDocVoucherModel.App1 = arr[0].ToString();
                     //if (!string.IsNullOrEmpty(txtApp1.Text))
                     //    salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
