@@ -232,11 +232,19 @@
                                                 </ItemTemplate>
                                             </asp:TemplateField>
 
-                                            <asp:TemplateField HeaderText="" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="SNO" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="50px" />
                                                 <ItemStyle Width="50px" />
                                                 <ItemTemplate>
                                                     <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
+                                                </ItemTemplate>
+                                            </asp:TemplateField>
+                                             <asp:TemplateField HeaderText="Disputed Transaction" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                                <HeaderStyle Width="120px" />
+                                                <ItemStyle Width="120px" />
+                                                <ItemTemplate>
+                                                    <i class="fa fa-edit" style="margin-right: 5px;" id="iDisputedTrans"></i>
+                                                    <asp:Label ID="lblDisputedTrans" runat="server"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                         </Columns>
@@ -1541,6 +1549,32 @@
             });
             $('#lbltotalamount').text(amt.toFixed(2));
         }
+
+        $(document).on("click", "[id*=iDisputedTrans]", function (ele) {
+            var row = $(this).closest("tr");
+            if ($("#divamt").length) {
+                $("#divamt").hide();
+            }
+            var eid = row.find("td").eq(16).find("span").eq(0).html();
+            $.ajax({
+                type: "POST",
+                url: "../EOD/ConsolidateBankStatement.aspx/DisputedTrans",
+                data: '{eid: "' + eid + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "Json",
+                success: function (response) {
+                    //$("#dialog").dialog("close");
+                    alert('This Record Successfully Reconciled');
+                    location.reload();
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+        });
     </script>
     <script type="text/javascript">
         var GridId = "<%=GridView1.ClientID %>";

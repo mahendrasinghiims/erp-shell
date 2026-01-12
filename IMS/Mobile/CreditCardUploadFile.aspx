@@ -10,7 +10,7 @@
 </head>
 <body class="bg-light">
     <form id="form1" runat="server" class="container py-4">
-        <div class="card shadow-lg p-4 rounded-3">           
+        <div class="card shadow-lg p-4 rounded-3">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item active">Credit Card Attachement Details</li>
@@ -45,15 +45,13 @@
                             CssClass="table table-bordered table-hover table-striped"
                             ShowFooter="true" DataKeyNames="ID"
                             OnRowDeleting="gvCrCard_RowDeleting">
-
                             <HeaderStyle BackColor="#DEB886" HorizontalAlign="Center" />
-
                             <Columns>
                                 <asp:BoundField DataField="CreditCardExpSNO" HeaderText="Credit Card SNO" />
-
                                 <asp:TemplateField HeaderText="Uploaded File" HeaderStyle-HorizontalAlign="Center">
                                     <ItemTemplate>
-                                        <a id="fulink" href='../FileUpload/CPayments/<%# Eval("ExpLink") %>' target="_blank">
+                                        <%--  <a id="fulink" href='../FileUpload/CPayments/<%# Eval("ExpLink") %>' target="_blank">--%>
+                                        <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("ExpLink").ToString()) %>' target="_blank">
                                             <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("ExpLink") %>'></asp:Label>
                                         </a>
                                     </ItemTemplate>

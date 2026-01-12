@@ -256,7 +256,7 @@ namespace IMS.Audit
                 DataReader.Close();
 
                 salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
 
                 string NetSale = "", Redn = "", Refunds = "", PackSize = "";

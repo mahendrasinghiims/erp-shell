@@ -257,7 +257,7 @@ namespace IMS.Audit
                         lblFSoldAmt.Text = voucherRecord.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount).ToString();
                     }
                 }                
-                txtInit.Text = voucherRecord.InitiateComment;
+                txtInit.Text = voucherRecord.InitiateComment.Replace("'","");
                 bool _flag = false;
                 if (voucherRecord.SalesDocVoucherDetailModelList.Count > 0)
                 {
@@ -346,7 +346,7 @@ namespace IMS.Audit
             DataReader.Close();
 
             salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
 
             string NetSale = "", Redn = "", Refunds = "", PackSize = "";

@@ -232,7 +232,7 @@ namespace IMS.Audit
                 TextBox txtFBalanceStock = (TextBox)gvTLotto.FooterRow.FindControl("lblFBalanceStock");
                 txtFStockInhand.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.StockInHand).ToString();
                 txtFBalanceStock.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.BalanceQuantity).ToString();
-                txtInit.Text = voucherRecord.App1Comment;
+                txtInit.Text = voucherRecord.App1Comment.Replace("'","");
                 DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + txtDate.Text + "','" + Session["SId"].ToString() + "'");
                 if (voucherRecord.SalesDocVoucherItemList.Count > 0)
                 {
@@ -615,7 +615,7 @@ namespace IMS.Audit
             DataReader.Close();
 
             salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             contran.Open();
@@ -717,7 +717,7 @@ namespace IMS.Audit
                 salesDocVoucherModel.StrSaleDocDate = txtDate.Text;
                 salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
                 if (!string.IsNullOrEmpty(txtInit.Text))
-                    salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+                    salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
                 salesDocVoucherModel.App1 = arr[0].ToString();
                 salesDocVoucherModel.OnlineLottoSaleId = OnlineLottoSaleID;
                 salesDocVoucherModel.TotalAmount = salesDocVoucherModel.SalesDocVoucherDetailModelList.Sum(cc => cc.NetAmount);

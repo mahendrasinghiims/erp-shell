@@ -233,7 +233,7 @@ namespace IMS.Audit
                 grdCashPaidtoManagement.DataSource = lstManagementEmp;
                 grdCashPaidtoManagement.DataBind();
                 //txtPayBy.Text = result.PaymentBy;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
                 txtApp1.Text = result.App1Comment;
                 txtApp2.Text = result.App2Comment;
                 Session["TotalAvailDepositeBank"] = result.AvailableCashToDepositInBank.ToString();
@@ -303,7 +303,7 @@ namespace IMS.Audit
                     BindblankInvoiceGrid();
                 }
                 //txtPayBy.Text = result.PaymentBy;
-                txtInit.Text = result.InitiateComment;
+                txtInit.Text = result.InitiateComment.Replace("'","");
 
                 txtApp1.Text = result.App1Comment;
                 txtApp2.Text = result.App2Comment;
@@ -766,7 +766,7 @@ namespace IMS.Audit
                 txtPayOut.Text = DataReader["PayOut"].ToString();
                 txtTotCPGross.Text = txtPayOut.Text;
                 txtCashPaidToSP.Text = txtPayOut.Text;
-                txtInit.Text = DataReader["InitiateComment"].ToString();
+                txtInit.Text = DataReader["InitiateComment"].ToString().Replace("'","");
                 DataReader.Close();
             }
         }
@@ -1097,7 +1097,7 @@ namespace IMS.Audit
                     model.GiftCertificateUSDollar = giftCertificateUSDollar;
                     model.TotalInternalCashPaid = totalInternalCashPaid;
                     model.PaymentBy = txtPayBy.Text.Trim();
-                    model.InitiateComment = txtInit.Text.Trim();
+                    model.InitiateComment = txtInit.Text.Trim().Replace("'","");
                     model.InitiateBy = Session["EId"].ToString();
                     model.InitiateDate = DateTime.Now;
                     model.App1 = arr[0].ToString();

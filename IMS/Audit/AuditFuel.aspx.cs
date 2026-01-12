@@ -69,7 +69,7 @@ namespace IMS.Audit
                     {
                         //Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] WHERE [DEO]='" + Session["EId"].ToString() + "' ORDER BY [SiteName]", "SiteName", "SiteCode");
                         Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
-                        
+
                     }
                     else
                     {
@@ -126,7 +126,8 @@ namespace IMS.Audit
                 txtDocNo.Text = voucherRecord.SaleDocNo;
 
             }
-            txtInit.Text = voucherRecord.InitiateComment;
+            if (!string.IsNullOrEmpty(voucherRecord.InitiateComment))
+                txtInit.Text = voucherRecord.InitiateComment.Replace("'", "");
         }
         private void fillForwardTo()
         {
@@ -177,7 +178,7 @@ namespace IMS.Audit
                 DataReader.Close();
 
                 salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
-                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+                salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'", "");
 
 
                 string NetSale = "", Redn = "", Refunds = "", PackSize = "";
@@ -244,7 +245,7 @@ namespace IMS.Audit
                     int screenMsgCode = new SalesDocProvider().SaveDocVoucher(salesDocVoucherModel, ItemCategoryEnum.Fuel);
                     gvbind();
                     ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Successfully Saved.');", true);
-                    tran.Commit(); contran.Close();                    
+                    tran.Commit(); contran.Close();
                     lblMsg.Text = ScreenMessage.GetScreenMessage(screenMsgCode);
                 }
                 catch

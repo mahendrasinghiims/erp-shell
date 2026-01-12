@@ -80,7 +80,7 @@
             /* Set the alignment to right */
         }
 
-        .tableTimeSheet thead th {
+        /*.tableTimeSheet thead th {
             position: sticky;
             top: 0;
             z-index: 2;
@@ -88,6 +88,17 @@
             color: #fff;
             text-align: center;
             border: 2px solid #000;
+        }*/
+        .tableTimeSheet thead tr:first-child th {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+        }
+
+        .tableTimeSheet thead tr:nth-child(2) th {
+            position: sticky;
+            top: 52px; /* Adjust based on first row height */
+            z-index: 3;
         }
     </style>
 </asp:Content>

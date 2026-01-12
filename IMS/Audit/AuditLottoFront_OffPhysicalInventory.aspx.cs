@@ -195,7 +195,7 @@ namespace IMS.Audit
             physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
 
             physicalInventoryModel.InitiateBy = _EmployeeId;
-            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
             string NetSale = "", Redn = "", Refunds = "", PackSize = "";
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
@@ -273,7 +273,7 @@ namespace IMS.Audit
 
                 physicalInventoryModel.InitiateBy = Session["EId"].ToString();
                 if (!string.IsNullOrEmpty(txtInit.Text))
-                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim();                
+                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");                
                 physicalInventoryModel.Status = 0;
 
                 physicalInventoryModel.TotalQuantity = physicalInventoryModel.PhysicalInventoryVoucherDetailModelList.Sum(cc => cc.Quantity);
@@ -331,7 +331,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "EXEC [dbo].[usp_InsertConversation] " + PhysicalInventoryID + ",'" + Session["EId"].ToString() + "','" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ALF'";
+                sql = "EXEC [dbo].[usp_InsertConversation] " + PhysicalInventoryID + ",'" + Session["EId"].ToString() + "','" + ddlForwardTo.SelectedValue + "','" + txtInit.Text.Replace("'","") + "','ALF'";
                 bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)

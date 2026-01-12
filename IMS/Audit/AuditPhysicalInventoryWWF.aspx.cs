@@ -305,7 +305,7 @@ namespace IMS.Audit
             physicalInventoryModel.PhysicalInventoryId = Pk_SalesDocId;
 
             physicalInventoryModel.InitiateBy = _EmployeeId;
-            physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+            physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
 
             string NetSale = "", Redn = "", Refunds = "", PackSize = "";
             contran = new SqlConnection(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
@@ -392,7 +392,7 @@ namespace IMS.Audit
 
                 physicalInventoryModel.InitiateBy = Session["EId"].ToString();
                 if (!string.IsNullOrEmpty(txtInit.Text))
-                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim();
+                    physicalInventoryModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
                 //physicalInventoryModel.App1 = arr[0].ToString();
                 //physicalInventoryModel.App1Comment = null;
                 //physicalInventoryModel.App2 = arr[1].ToString();
