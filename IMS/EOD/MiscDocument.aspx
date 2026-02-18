@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="MiscDocument.aspx.cs" Inherits="IMS.EOD.MiscDocument" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="MiscDocument.aspx.cs" Inherits="IMS.EOD.MiscDocument" Async="true" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -48,7 +48,7 @@
                                     <div class="input-group date">
                                         <span class="input-group-addon">&nbsp;&nbsp;&nbsp;&nbsp;Date&nbsp;&nbsp;&nbsp;&nbsp;</span>
                                         <asp:TextBox ID="txtDate" runat="server" class="form-control pull-right"
-                                            ClientIDMode="Static"></asp:TextBox>
+                                            ClientIDMode="Static" AutoPostBack="True" OnTextChanged="txtDate_TextChanged"></asp:TextBox>
                                     </div>
                                 </div>
                                 <div class="col-md-3">

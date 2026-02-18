@@ -171,6 +171,11 @@
                                                     <th class="thead1" style="text-align: center;">Month</th>
                                                     <th class="thead1" style="text-align: center;">Site</th>
                                                     <th class="thead1" style="text-align: center;">Bank Drop Amount</th>
+                                                    <th class="thead1" style="text-align: center;">Sum Of Available Cash To Deposit In Bank</th>
+                                                    <th class="thead1" style="text-align: center;">Sum Of Actual Bank Deposit</th>
+                                                    <th class="thead1" style="text-align: center;">Sum Of Safe Drop</th>
+                                                    <th class="thead1" style="text-align: center;">Sum Of Cash In Hand</th>
+                                                    <th class="thead1" style="text-align: center;">Sum Of Difference</th>
                                                   </tr>
                                             </thead>
                                             <tbody>
@@ -181,12 +186,21 @@
                                                     <td class="tableAmount tb_ColFoot">
                                                         <label id="M_lable1"></label>
                                                     </td>
-                                                    <%--<td class="tableAmount tb_ColFoot">
+                                                    <td class="tableAmount tb_ColFoot">
                                                         <label id="M_lable2"></label>
                                                     </td>
                                                     <td class="tableAmount tb_ColFoot">
                                                         <label id="M_lable3"></label>
-                                                    </td>--%>
+                                                    </td>
+                                                    <td class="tableAmount tb_ColFoot">
+                                                        <label id="M_lable4"></label>
+                                                    </td>
+                                                    <td class="tableAmount tb_ColFoot">
+                                                        <label id="M_lable5"></label>
+                                                    </td>
+                                                    <td class="tableAmount tb_ColFoot">
+                                                        <label id="M_lable6"></label>
+                                                    </td>
                                                 </tr>
                                             </tfoot>
                                         </table>
@@ -239,9 +253,12 @@
         const tblDailyReportBody = $('#tblDailyReport tbody');
         const tblDailyReport = $("#tblDailyReport");
         var GlbReport = {
-            usdReceive: 0,
-            usdDeposit: 0,
-            Balance: 0
+            ActualBankDropAmount: 0,
+            SumOfAvailableCashToDepositInBank: 0,
+            SumOfActualBankDeposit: 0,
+            SumOfToSafeDrop: 0,
+            SumOfCashInHand: 0,
+            SumOfDifference: 0
         };
         $(document).ready(function () {
             reset();
@@ -365,23 +382,44 @@
                                 if (data.length > 0) {
                                     count = data.length;
                                     $.each(data, function (index, item) {
-                                        GlbReport.ActualBankDropAmount = parseFloat(GlbReport.ActualBankDropAmount || 0) + parseFloat(item.ActualBankDropAmount);
+                                        GlbReport.ActualBankDropAmount =
+                                            parseFloat(GlbReport.ActualBankDropAmount || 0) + parseFloat(item.ActualBankDropAmount || 0);
+                                        GlbReport.SumOfAvailableCashToDepositInBank =
+                                            parseFloat(GlbReport.SumOfAvailableCashToDepositInBank || 0) + parseFloat(item.SumOfAvailableCashToDepositInBank || 0);
+                                        GlbReport.SumOfActualBankDeposit =
+                                            parseFloat(GlbReport.SumOfActualBankDeposit || 0) + parseFloat(item.SumOfActualBankDeposit || 0);
+                                        GlbReport.SumOfToSafeDrop =
+                                            parseFloat(GlbReport.SumOfToSafeDrop || 0) + parseFloat(item.SumOfToSafeDrop || 0);
+                                        GlbReport.SumOfCashInHand =
+                                            parseFloat(GlbReport.SumOfCashInHand || 0) + parseFloat(item.SumOfCashInHand || 0);
+                                        GlbReport.SumOfDifference =
+                                            parseFloat(GlbReport.SumOfDifference || 0) + parseFloat(item.SumOfDifference || 0);
                                         row = '<tr>' +
                                             '<td style="text-align: center;">' + (index + 1) + '</td>' +
                                             '<td style="text-align: center;">' + item.YearNumber + '</td>' +
                                             '<td style="text-align: center;">' + item.MonthName + '</td>' +
                                             '<td style="text-align: center;">' + item.SiteName + '</td>' +
                                             '<td class="tableAmount">' + parseFloat(item.ActualBankDropAmount).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount">' + parseFloat(item.SumOfAvailableCashToDepositInBank || 0).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount">' + parseFloat(item.SumOfActualBankDeposit || 0).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount">' + parseFloat(item.SumOfToSafeDrop || 0).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount">' + parseFloat(item.SumOfCashInHand || 0).toFixed(2) + '</td>' +
+                                            '<td class="tableAmount">' + parseFloat(item.SumOfDifference || 0).toFixed(2) + '</td>' +
                                             '</tr>';
                                         tblMonthlyReportBody.append(row);
                                     });
                                     $("#M_lable1").text(GlbReport.ActualBankDropAmount.toFixed(2));
+                                    $("#M_lable2").text(GlbReport.SumOfAvailableCashToDepositInBank.toFixed(2));
+                                    $("#M_lable3").text(GlbReport.SumOfActualBankDeposit.toFixed(2));
+                                    $("#M_lable4").text(GlbReport.SumOfToSafeDrop.toFixed(2));
+                                    $("#M_lable5").text(GlbReport.SumOfCashInHand.toFixed(2));
+                                    $("#M_lable6").text(GlbReport.SumOfDifference.toFixed(2));
                                 }
                                 else {
                                     count = 0;
                                     reset();
                                     var row = '<tr>' +
-                                        '<td colspan="7" class="text-center"> NO RECORDS FOUND </td>' +
+                                        '<td colspan="10" class="text-center"> NO RECORDS FOUND </td>' +
                                         '</tr>';
                                     tblMonthlyReportBody.append(row);
                                 }
@@ -409,7 +447,8 @@
                                 if (data.length > 0) {
                                     count = data.length;
                                     $.each(data, function (index, item) {
-                                        GlbReport.ActualBankDropAmount = parseFloat(GlbReport.ActualBankDropAmount || 0) + parseFloat(item.ActualBankDropAmount);
+                                        GlbReport.ActualBankDropAmount =
+                                            parseFloat(GlbReport.ActualBankDropAmount || 0) + parseFloat(item.ActualBankDropAmount || 0);
                                         var row = '<tr>' +
                                             '<td style="text-align: center;">' + (index + 1) + '</td>' +
                                             '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?dt=' + item.StrTransactionDate + '&sid=' + item.SiteCode + '&vid=' + item.BankDropID + '" target="_blank">' + item.StrTransactionDate + '</a></td>' +
@@ -426,7 +465,7 @@
                                     count = 0;
                                     reset();
                                     var row = '<tr>' +
-                                        '<td colspan="6" class="text-center"> NO RECORDS FOUND </td>' +
+                                        '<td colspan="5" class="text-center"> NO RECORDS FOUND </td>' +
                                         '</tr>';
                                     tblDailyReportBody.append(row);
                                 }
@@ -443,14 +482,20 @@
             $("#M_lable1").text("");
             $("#M_lable2").text("");
             $("#M_lable3").text("");
+            $("#M_lable4").text("");
+            $("#M_lable5").text("");
+            $("#M_lable6").text("");
 
             $("#D_lable1").text("");
             $("#D_lable2").text("");
             $("#D_lable3").text("");
             GlbReport = {
-                usdReceive: 0,
-                usdDeposit: 0,
-                Balance: 0
+                ActualBankDropAmount: 0,
+                SumOfAvailableCashToDepositInBank: 0,
+                SumOfActualBankDeposit: 0,
+                SumOfToSafeDrop: 0,
+                SumOfCashInHand: 0,
+                SumOfDifference: 0
             };
         }
         function populateDropdown(data) {
@@ -494,7 +539,7 @@
             tblDailyReportBody.empty();
             reset();
             showHideTables()
-            if ($("#fm_Datepicker").val() !== "" && $("#fm_Datepicker").val() !== "") {
+            if ($("#fm_Datepicker").val() !== "" && $("#to_Datepicker").val() !== "") {
                 bindTable();
             }
         }

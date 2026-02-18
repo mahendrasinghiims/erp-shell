@@ -1681,5 +1681,17 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<TenderDetailModel>(); }
         }
+
+        public List<SiteCompanyModel> GetSiteCompanyForDropdown()
+        {
+            try
+            {
+                var _proc = @"usp_GetCompany";
+                var queryResult = ExecuteSQLQueryToList<SiteCompanyModel>(_proc);
+                return queryResult;
+            }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<SiteCompanyModel>(); }
+        }
     }
 }

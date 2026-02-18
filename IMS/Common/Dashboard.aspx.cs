@@ -693,7 +693,7 @@ namespace IMS.Common
             {
                 lblMorMD.Text = morningSurveyLinkD;
                 dvOkFS.Style["display"] = "visible";
-                aMor.HRef = "../../FileUpload/" + morningSurveyLinkD;
+                aMor.HRef = IMS.OneDriveApiUploader.GetDownloadUrl(morningSurveyLinkD).ToString(); 
                 _MorningFuelSurvey = 1;
                 lblOurMorningFuelPriceMD.Text = morningOurFuelPriceMD.ToString("#.##");
                 lblCompetitorMorningPriceMD.Text = morningCompetitorFulePriceMD.ToString("#.##");
@@ -704,7 +704,7 @@ namespace IMS.Common
             {
                 lblMorMG.Text = morningSurveyLinkG;
                 dvOkMG.Style["display"] = "visible";
-                aMor.HRef = "../../FileUpload/" + morningSurveyLinkG;
+                aMor.HRef = IMS.OneDriveApiUploader.GetDownloadUrl(morningSurveyLinkG).ToString(); 
                 _MorningFuelSurvey = 1;
                 lblOurMorningFuelPriceMG.Text = morningOurFuelPriceMG.ToString("#.##");
                 lblCompetitorMorningPriceMG.Text = morningCompetitorFulePriceMG.ToString("#.##");
@@ -716,7 +716,7 @@ namespace IMS.Common
             {
                 lblEveED.Text = eveningSurveyLinkD;
                 dvOkFS2.Style["display"] = "visible";
-                aEve.HRef = "../../FileUpload/" + eveningSurveyLinkD;
+                aEve.HRef = IMS.OneDriveApiUploader.GetDownloadUrl(eveningSurveyLinkD).ToString(); 
                 _EveningFuelSurvey = 1;
                 lblOurEveningFuelPriceED.Text = EveningOurFuelPriceED.ToString("#.##");
                 lblCompetitorEveningPriceED.Text = eveningCompetitorFulePriceED.ToString("#.##");
@@ -727,7 +727,7 @@ namespace IMS.Common
             {
                 lblEveEG.Text = eveningSurveyLinkG;
                 dvOkEG.Style["display"] = "visible";
-                aEve.HRef = "../../FileUpload/" + eveningSurveyLinkG;
+                aEve.HRef = IMS.OneDriveApiUploader.GetDownloadUrl(eveningSurveyLinkG).ToString(); 
                 _EveningFuelSurvey = 1;
                 lblOurEveningFuelPriceEG.Text = eveningOurFuelPriceEG.ToString("#.##");
                 lblCompetitorEveningPriceEG.Text = eveningCompetitorFulePriceEG.ToString("#.##");

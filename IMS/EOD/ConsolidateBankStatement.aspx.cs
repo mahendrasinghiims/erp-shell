@@ -1293,5 +1293,20 @@ namespace IMS.EOD
             }
             return jsSerializer.Serialize(parentRow);
         }
+
+        protected void btnupdate_Click(object sender, EventArgs e)
+        {
+            foreach (GridViewRow rw in GridView1.Rows)
+            {
+                Label hfSNo = (Label)rw.FindControl("hfSNo");
+                TextBox txtDesc = (TextBox)rw.FindControl("txtDescript");
+                if (hfSNo.Text != "")
+                {
+                    Query.ShowResult.DMLanguage("UPDATE [BankTrans] SET [Description]='" + txtDesc.Text + "' WHERE [sno] ='" + hfSNo.Text + "'");
+                }
+            }
+            BindGridview();
+            ScriptManager.RegisterStartupScript(Page, Page.GetType(), "err_msg", "alert('Records Updated Successfully.');", true);
+        }
     }
 }

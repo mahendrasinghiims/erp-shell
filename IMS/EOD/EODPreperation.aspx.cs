@@ -301,9 +301,9 @@ namespace IMS.EOD
             TextBox txtDesc = (TextBox)gvFuelSurvey.FooterRow.FindControl("txtSDesc");
             DropDownList ddlSurvey = (DropDownList)gvFuelSurvey.FooterRow.FindControl("ddlSurvey");
             if (fu == null || !fu.HasFile) return;
-
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_Fuel_Survey{Path.GetExtension(originalName)}";
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_Fuel_Survey{Path.GetExtension(originalName)}";
 
             try
             {
@@ -347,7 +347,8 @@ namespace IMS.EOD
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = ddlFSale.SelectedValue.Replace(" ", "_");
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             try
             {
@@ -387,9 +388,9 @@ namespace IMS.EOD
             FileUpload fu = (FileUpload)gvTobacco.FooterRow.FindControl("fuTobacco");
             TextBox txtDesc = (TextBox)gvTobacco.FooterRow.FindControl("txtTDesc");
             if (fu == null || !fu.HasFile) return;
-
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_Tobacco_Sale{Path.GetExtension(originalName)}";
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_Tobacco_Sale{Path.GetExtension(originalName)}";
 
             try
             {
@@ -428,7 +429,8 @@ namespace IMS.EOD
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = ddlLSale.SelectedValue.Replace(" ", "_");
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             try
             {
@@ -465,7 +467,8 @@ namespace IMS.EOD
             if (fu == null || !fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_Milk_Sale{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_Milk_Sale{Path.GetExtension(originalName)}";
 
             try
             {
@@ -502,7 +505,8 @@ namespace IMS.EOD
             if (fu == null || !fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_WWF_Sale{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_WWF_Sale{Path.GetExtension(originalName)}";
 
             try
             {
@@ -539,7 +543,8 @@ namespace IMS.EOD
             if (fu == null || !fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_Gift_Card{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_Gift_Card{Path.GetExtension(originalName)}";
 
             try
             {
@@ -577,7 +582,8 @@ namespace IMS.EOD
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = "_Phone_Card";
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             try
             {
@@ -614,7 +620,8 @@ namespace IMS.EOD
             if (fu == null || !fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_MISC{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_MISC{Path.GetExtension(originalName)}";
 
             try
             {

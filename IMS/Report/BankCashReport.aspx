@@ -188,6 +188,8 @@
                                                     <th class="thead1" style="text-align: center;">Outflow</th>
                                                     <th class="thead1" style="text-align: center;">Balance CAD</th>
                                                     <th class="thead1" style="text-align: center;">Bank Statment Bal</th>
+                                                    <th class="thead1" style="text-align: center;">Opening Bal</th>
+                                                    <th class="thead1" style="text-align: center;">Running Net Amt</th>
                                                     <th class="thead1" style="text-align: center;">Diff</th>
                                                     <th class="thead1" style="text-align: center;">BankDropId</th>
                                                     <th class="thead1" style="text-align: center;">InvoiceId</th>
@@ -340,7 +342,7 @@
                             if (data.length > 0) {
                                 count = data.length;
                                 var totalBCredit = 0, totalGstCollect = 0, totalGstPaid = 0, totalBDebit = 0;
-                                var totalBalance = 0, totalPrincipalBalanceAmount = 0, totalDiff = 0;
+                                var totalBalance = 0, totalPrincipalBalanceAmount = 0, totalDiff = 0, TotalOpeningBal = 0, TotalRNetAmount = 0;
                                 $.each(data, function (index, item) {
                                     totalBCredit += parseFloat(item.BCredit) || 0;
                                     totalGstCollect += parseFloat(item.gstCollect) || 0;
@@ -360,6 +362,8 @@
                                         '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
                                         '<td style="text-align: center;">' + item.Balance + '</td>' +
                                         '<td style="text-align: center;">' + item.PrincipalBalanceAmount + '</td>' +
+                                        '<td style="text-align: center;">' + item.OpeningBalance + '</td>' +
+                                        '<td style="text-align: center;">' + item.RNetAmount + '</td>' +
                                         '<td style="text-align: center;">' + item.Diff + '</td>' +
                                         '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?vid=' + item.BankDropId + '&SId=' + item.SiteId + '" target="_blank">' + item.BankDropId + '</a></td>' +
                                         '<td style="text-align:center"><a href="../EOD/Invoice.aspx?EODDt=' + item.StrTransactionDate + '&VId=' + item.InvoiceId + '&SId=' + item.SiteId + '" target="_blank">' + item.InvoiceId + '</a></td>' +
@@ -378,8 +382,13 @@
                                     '<td>' + totalBDebit.toFixed(2) + '</td>' +
                                     '<td>' + totalBalance.toFixed(2) + '</td>' +
                                     '<td>' + totalPrincipalBalanceAmount.toFixed(2) + '</td>' +
+                                    '<td>' + TotalOpeningBal.toFixed(2) + '</td>' +
+                                    '<td>' + TotalRNetAmount.toFixed(2) + '</td>' +
                                     '<td>' + totalDiff.toFixed(2) + '</td>' +
-                                    '<td colspan="6"></td>' + // Adjust colspan depending on total column count
+                                    '<td colspan="3"></td>' + // BankDropId / InvoiceId / SattlementNo (non-numeric)
+                                    '<td>' + totalSettleAmt.toFixed(2) + '</td>' + // Sattle Amt
+                                    '<td>' + totalInflowTotSettlDiff.toFixed(2) + '</td>' + // Diff(Inflow-Tot Settl)
+                                    '<td></td>' + // DirConcile
                                     '</tr>';
 
                                 tblDailyReportBody.append(totalRow);
@@ -388,7 +397,7 @@
                                 count = 0;
                                 reset();
                                 var row = '<tr>' +
-                                    '<td colspan="17" class="text-center"> NO RECORDS FOUND </td>' +
+                                    '<td colspan="19" class="text-center"> NO RECORDS FOUND </td>' +
                                     '</tr>';
                                 tblDailyReportBody.append(row);
                             }

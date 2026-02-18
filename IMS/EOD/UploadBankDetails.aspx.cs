@@ -160,7 +160,7 @@ namespace IMS.EOD
                         dbamount = Convert.ToDecimal(item.DebitAmount);
                     if (!string.IsNullOrEmpty(item.PrincipalBalanceAmount))
                         PrincipalBalanceAmount = Convert.ToDecimal(item.PrincipalBalanceAmount);
-                    Query.ShowResult.DMLanguage("INSERT INTO BankTrans (TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES('" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.TransactionType + "'," + dbamount + "," + cramount + ",'','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + item.AccountRtn + "','" + item.AccountNumber + "','BDropInv','" + item.CustomerReferenceNumber + "','" + item.BankReferenceNumber + "'," + PrincipalBalanceAmount + ")");
+                    Query.ShowResult.DMLanguage("INSERT INTO BankTrans (SNO,TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES(1,'" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.TransactionType + "'," + dbamount + "," + cramount + ",'','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + item.AccountRtn + "','" + item.AccountNumber + "','BDropInv','" + item.CustomerReferenceNumber + "','" + item.BankReferenceNumber + "'," + PrincipalBalanceAmount + ")");
                 }
                 BindGridview();
             }
@@ -357,9 +357,7 @@ namespace IMS.EOD
                 lblMessage.Text = "";
                 if (ddlBank.SelectedIndex > 0)// && ddlType.SelectedIndex>0)
                 {
-                    //if (ddlType.SelectedIndex == 1)
-                    //{
-                    if (Query.ShowResult.DMLanguage("DELETE FROM [BankTrans] WHERE [SiteId]='" + ddlSite.SelectedValue + "' AND Bank='" + ddlBank.SelectedValue + "' AND TransactionType='" + "BDropInv" + "' And TransactionDate Between '" + txtDate.Text + "' and '" + txtToDate.Text + "'"))
+                    if (Query.ShowResult.DMLanguage("DELETE FROM [BankTrans] WHERE [SiteId]='" + ddlSite.SelectedValue + "' AND Bank='" + ddlBank.SelectedValue + "' AND TransactionType='" + "BDropInv" + "' And TransactionDate Between '" + txtDate.Text + "' and '" + txtToDate.Text + "' AND SNO NOT IN(SELECT BankTranSNo FROM BankTransave)"))
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Records Deleted Successfully.');", true);
                         BindGridview();
@@ -368,11 +366,7 @@ namespace IMS.EOD
                     {
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Records Could Not Be Deleted...!');", true);
                     }
-                    //}
-                    //else if (ddlType.SelectedIndex == 2)
-                    //{
-                    //    Query.ShowResult.DMLanguage("DELETE FROM [BankTrans] WHERE [SiteId]='" + ddlSite.SelectedValue + "' AND Bank='" + ddlBank.SelectedItem + "' AND TransactionType='" + "CreditCard" + "'");
-                    //}
+
                 }
                 else
                 {
@@ -383,7 +377,7 @@ namespace IMS.EOD
             {
                 BindGridview();
             }
-        }        
+        }
         public void ReadCSVFileofCrCard(string fileName)
         {
             try

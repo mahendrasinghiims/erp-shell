@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="FuelSurvey.aspx.cs" Inherits="IMS.EOD.FuelSurvey" EnableEventValidation="false" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="FuelSurvey.aspx.cs" Inherits="IMS.EOD.FuelSurvey" EnableEventValidation="false" Async="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -8,13 +8,14 @@
     </asp:ScriptManager>--%>
     <div class="content-wrapper" style="min-height: 560px;">
         <section class="content-header">
-        <h1>
-            <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
-        </h1>
-        <ol class="breadcrumb">
-            <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
-            <li class="active">Fuel Survey</li>
-        </ol></section>
+            <h1>
+                <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
+            </h1>
+            <ol class="breadcrumb">
+                <li><a href="../Common/Dashboard.aspx"><i class="fa fa-home"></i>Home</a></li>
+                <li class="active">Fuel Survey</li>
+            </ol>
+        </section>
         <div class="row">
             <div class="col-md-12">
                 <div class="box box-primary">
@@ -57,7 +58,7 @@
                                                 <asp:HiddenField ID="hfCompetitorPrice" runat="server" Value='<%# Eval("CompetitorPrice") %>'></asp:HiddenField>--%>
                                             </ItemTemplate>
                                         </asp:TemplateField>
-                                        <asp:TemplateField HeaderText="Shift" >
+                                        <asp:TemplateField HeaderText="Shift">
                                             <ItemTemplate>
                                                 <asp:Label ID="lblSurveyShift" runat="server" Text='<%# Eval("SurveyShift") %>'></asp:Label>
                                             </ItemTemplate>
@@ -109,11 +110,12 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                                <%--  <a href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">--%>
+                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblFuelPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                                 <asp:Label ID="lblEODfileId" runat="server" Text='<%# Eval("EODFileID") %>' Visible="false"></asp:Label>
                                             </ItemTemplate>
-                                            <FooterTemplate >
+                                            <FooterTemplate>
                                                 <asp:FileUpload ID="fuFuel" runat="server" class="form-control" Style="padding: 0px 0px 0px 0px;" />
                                             </FooterTemplate>
                                         </asp:TemplateField>
@@ -138,7 +140,7 @@
                                 </asp:GridView>
 
                                 <div class="clearfix">&nbsp;</div>
-                                <div style="margin-left:50px;font-size:16px">
+                                <div style="margin-left: 50px; font-size: 16px">
                                     <asp:Label ID="lbMessage" Font-Bold="true" runat="server"></asp:Label>
                                 </div>
                             </div>

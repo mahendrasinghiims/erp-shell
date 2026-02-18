@@ -200,25 +200,44 @@ namespace IMS
 
             string extension = Path.GetExtension(originalFileName) ?? "";
             string reportName = GetReportNameFromSaleType(saleType);
-
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
             // Count existing files for today
             string countQuery = $@"
                 SELECT COUNT(*) FROM [tbl_EODFile] 
                 WHERE [SiteId] = '{EscapeSql(siteId)}' 
                   AND [InitDate] = '{EscapeSql(dateString)}' 
-                  AND [SaleType] = 'Sale'";
+                  AND [SaleType] = '{EscapeSql(saleType)}'";
 
             DataTable dt = Query.ShowResult.FetchDataTable(countQuery);
             int count = dt?.Rows[0][0] is DBNull ? 0 : Convert.ToInt32(dt.Rows[0][0]);
             dt?.Dispose();
 
             string finalName = count == 0
-                ? $"{siteId}/{dateString}_{reportName}{extension}"
-                : $"{siteId}/{dateString}_{reportName}{count + 1}{extension}";
+                ? $"{siteId}/{dateString}_{no}_{reportName}{extension}"
+                : $"{siteId}/{dateString}_{no}_{reportName}{count + 1}{extension}";
 
             return finalName;
         }
         public static string GetDownloadUrl(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+                return "javascript:void(0);"; // or "#" or show "N/A"
+
+            string encodedPath = HttpUtility.UrlEncode(filePath.Trim());
+            
+            // Point to internal viewer for inline document opening
+            try
+            {
+                if (HttpContext.Current != null)
+                {
+                    return VirtualPathUtility.ToAbsolute("~/Mobile/OpenDocument.aspx") + "?filePath=" + encodedPath;
+                }
+            }
+            catch { /* fallback */ }
+            
+            return "/Mobile/OpenDocument.aspx?filePath=" + encodedPath;
+        }
+        public static string GetRawDownloadUrl(string filePath)
         {
             if (string.IsNullOrWhiteSpace(filePath))
                 return "javascript:void(0);"; // or "#" or show "N/A"

@@ -13,6 +13,7 @@ using System.Web.UI;
 using System.Web.UI.WebControls;
 using Data_Access;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace IMS.EOD
 {
@@ -267,7 +268,7 @@ namespace IMS.EOD
         protected void txtCustomerInvoice_TextChanged(object sender, EventArgs e)
         {
             FinalSettlement();
-            SalesDiff();            
+            SalesDiff();
             CalPushPull();
         }
 
@@ -347,49 +348,44 @@ namespace IMS.EOD
             FillTenderdataList();
         }
 
-        protected void btnUpload_Click(object sender, EventArgs e)
+        protected async void btnUpload_Click(object sender, EventArgs e)
         {
-            if (flUploadImage != null)
+
+            if (flUploadImage.PostedFile != null)
             {
-                string filePath = null;
-                string file = "";
-                string fileName = null;
-                if (flUploadImage.PostedFile != null)
+                if (flUploadImage.PostedFile.FileName != "" && flUploadImage.PostedFile.FileName != null)
                 {
-                    if (flUploadImage.PostedFile.FileName != "" && flUploadImage.PostedFile.FileName != null)
+                    string imgType = flUploadImage.PostedFile.ContentType;
+                    string imgName = flUploadImage.PostedFile.FileName.ToString();
+                    if (imgName != "" && flUploadImage.PostedFile.FileName != null)
                     {
-                        string imgType = flUploadImage.PostedFile.ContentType;
-                        string imgName = flUploadImage.PostedFile.FileName.ToString();
-                        if (imgName != "" && flUploadImage.PostedFile.FileName != null)
+
+                        string originalName = Path.GetFileName(flUploadImage.PostedFile.FileName);                        
+                        string Folder = DateTime.Now.ToString("yyyyMMM");
+                        string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                        string generatedName = $"{Session["SId"]}/{Folder}/{no}_{Path.GetExtension(originalName)}";
+
+                        await OneDriveApiUploader.UploadFileToApiAsync(flUploadImage, generatedName);
+
+                        string saleLink = "FileUpload/" + generatedName;
+                        Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODlink]([SaleDocId],[SaleDocDate],[SaleType],[SaleLink],[LinkName]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text + "','TenderNew','" + saleLink + "','" + imgName + "')");
+                        DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
+                        if (srch != null)
                         {
-                            if (imgType.Trim() == "image/jpeg" || imgType.Trim() == "image/jpg" || imgType.Trim() == "image/pjpeg" || imgType.Trim() == "application/msword" || imgType.Trim() == "text/plain" || imgType.Trim() == "application/vnd.ms-excel" || imgType.Trim() == "application/pdf" || imgType.Trim() == "image/png" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                            {
-
-                                fileName = flUploadImage.PostedFile.FileName.ToString().Substring(flUploadImage.PostedFile.FileName.ToString().LastIndexOf("\\") + 1);
-
-                                file = (txtDocNo.Text).Replace("/", " ") + "_" + fileName;
-                                filePath = Path.Combine(Server.MapPath("/FileUpload/".Trim()), file);
-                                if (File.Exists(filePath))
-                                    File.Delete(filePath);
-                                flUploadImage.PostedFile.SaveAs(filePath);
-                                Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODlink]([SaleDocId],[SaleDocDate],[SaleType],[SaleLink],[LinkName]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text + "','TenderNew','" + file + "','" + imgName + "')");
-                                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
-                                if (srch != null)
-                                {
-                                    gvUpload.DataSource = srch;
-                                    gvUpload.DataBind();
-                                    srch.Dispose(); srch.Clear(); srch = null;
-                                }
-                                else
-                                {
-                                    gvUpload.DataSource = null;
-                                    gvUpload.DataBind();
-                                }
-                            }
+                            gvUpload.DataSource = srch;
+                            gvUpload.DataBind();
+                            srch.Dispose(); srch.Clear(); srch = null;
                         }
+                        else
+                        {
+                            gvUpload.DataSource = null;
+                            gvUpload.DataBind();
+                        }
+                        //}
                     }
                 }
             }
+
         }
         private void CalTotalStoreSale()
         {
@@ -417,6 +413,6 @@ namespace IMS.EOD
         private void TotalSettlement()
         {
             txtTotal.Text = (Convert.ToDecimal(txtShellWeaver.Text) + Convert.ToDecimal(txtShellWest.Text) + Convert.ToDecimal(txtcollagepark.Text)).ToString();
-        }
+        }        
     }
 }

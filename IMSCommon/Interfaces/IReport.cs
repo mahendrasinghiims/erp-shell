@@ -114,5 +114,6 @@ namespace IMSCommon.Interfaces
         List<AccountModel> GetAccountDropdown(string siteCode);
         List<AccountModel> GetCreditCardDropdown(string siteCode);
         List<TenderDetailModel> GetPSTReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
+        List<SiteCompanyModel> GetSiteCompanyForDropdown();
     }
 }

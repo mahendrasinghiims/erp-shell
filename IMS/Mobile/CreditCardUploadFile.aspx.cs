@@ -13,7 +13,7 @@ namespace IMS.Mobile
     public partial class CreditCardUploadFile : System.Web.UI.Page
     {
         string connectionString = ConfigurationManager.ConnectionStrings["SwiftIMS"].ConnectionString;
-        
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -30,11 +30,10 @@ namespace IMS.Mobile
             }
         }
 
-        protected void btnSave_Click(object sender, EventArgs e)
+        protected async void btnSave_Click(object sender, EventArgs e)
         {
-            string fileName = null;
+            string expLink = null;
             string file = null;
-            string filePath = null;
 
             try
             {
@@ -42,19 +41,25 @@ namespace IMS.Mobile
                 {
                     string imgType = flUploadImage.PostedFile.ContentType;
                     string imgName = Path.GetFileName(flUploadImage.PostedFile.FileName);
-
+                    string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
                     if (!string.IsNullOrEmpty(imgName))
                     {
                         // Allowed file types
                         if (imgType == "image/jpeg" || imgType == "image/jpg" || imgType == "image/pjpeg" ||
                             imgType == "application/msword" || imgType == "text/plain" ||
-                            imgType == "application/vnd.ms-excel" || imgType == "application/pdf")
+                            imgType == "application/vnd.ms-excel" || imgType == "application/pdf" ||
+                            imgType == "image/png")
                         {
                             //  Build safe file name (Credit Card SNO + original name)
-                            file = (txtSno.Text).Replace("/", " ") + "_" + imgName;
+                            file = (txtSno.Text).Replace("/", " ") +"_"+no+"_" + imgName;
 
-                            
-                            fileName = file;
+                            // Upload to OneDrive via API (MUST be awaited in WebForms)
+                            string generatedFileName = "CPayments/Shell/" + file;
+                            await UploadAndSaveAsync(flUploadImage, generatedFileName, imgName, "", this, "", "");
+
+                            // Only set ExpLink if upload succeeded (no exception thrown)
+                            expLink = "FileUpload/" + generatedFileName;
+
                         }
                         else
                         {
@@ -62,18 +67,17 @@ namespace IMS.Mobile
                             return;
                         }
                     }
-                    UploadAndSaveAsync(flUploadImage, fileName, imgName,"",this,"","");
                 }
-                
-                // Insert into database if file uploaded
-                if (!string.IsNullOrEmpty(fileName))
+
+                // Insert into database only if upload succeeded
+                if (!string.IsNullOrEmpty(expLink))
                 {
                     using (SqlConnection con = new SqlConnection(connectionString))
                     {
                         string query = "INSERT INTO CreditCardExpFile (CreditCardExpSNO, ExpLink) VALUES (@SNO, @ExpLink)";
                         SqlCommand cmd = new SqlCommand(query, con);
                         cmd.Parameters.AddWithValue("@SNO", txtSno.Text);
-                        cmd.Parameters.AddWithValue("@ExpLink", fileName);
+                        cmd.Parameters.AddWithValue("@ExpLink", expLink);
                         con.Open();
                         cmd.ExecuteNonQuery();
                         con.Close();
@@ -109,7 +113,7 @@ namespace IMS.Mobile
                         {
                             da.Fill(dt);
                         }
-                    }                    
+                    }
                     gvCrCard.DataSource = dt;
                     gvCrCard.DataBind();
                 }
@@ -144,13 +148,14 @@ namespace IMS.Mobile
             // Delete file from server
             if (!string.IsNullOrEmpty(fileName))
             {
-                string filePath = Server.MapPath("~/FileUpload/CPayments/" + fileName);
+                // ExpLink already contains "CPayments/<file>", so map under FileUpload/
+                string filePath = Server.MapPath("~/FileUpload/" + fileName);
                 if (File.Exists(filePath))
                     File.Delete(filePath);
             }
 
             BindGrid();
-        }        
+        }
         protected void lnkLogout_Click(object sender, EventArgs e)
         {
             Session.RemoveAll();
@@ -172,7 +177,6 @@ namespace IMS.Mobile
             //if (string.IsNullOrWhiteSpace(saleType)) throw new ArgumentException("SaleType is required.", nameof(saleType));
 
             string webUrl = null;
-            string saleLink = "FileUpload/CPayments/" + generatedFileName;
 
             try
             {
@@ -181,7 +185,7 @@ namespace IMS.Mobile
                 if (string.IsNullOrEmpty(webUrl))
                     throw new Exception("API returned empty URL.");
 
-                
+
 
                 return webUrl;
             }

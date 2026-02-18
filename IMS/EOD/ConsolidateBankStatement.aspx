@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="ConsolidateBankStatement.aspx.cs" Inherits="IMS.EOD.ConsolidateBankStatement" MaintainScrollPositionOnPostback="true" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="ConsolidateBankStatement.aspx.cs" Inherits="IMS.EOD.ConsolidateBankStatement" MaintainScrollPositionOnPostback="true" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -262,7 +262,11 @@
                                 </div>
                                 <div style="height: 20px;">
                                     <asp:Button ID="btnReconsile" runat="server" CssClass="btn btn-primary" Text="Reconcile" OnClick="btnReconsile_Click"></asp:Button>
+                                    &nbsp;&nbsp;<asp:Button ID="btnupdate" runat="server" CssClass="btn btn-primary" Text="Update Desc" OnClick="btnupdate_Click"></asp:Button>
                                     <asp:Button ID="btnCreate" runat="server" CssClass="btn btn-success" Text="Create Reconcile No" OnClick="btnCreate_Click" Style="display: none"></asp:Button>
+                                </div>
+                                <div class="col-md-12">
+                                    <br />
                                 </div>
                                 <div>
                                     <asp:Label ID="lblReConcile" runat="server" Text=":: Reconciled Records ::" Style="font-size: 18px; color: #367FA9; font-weight: bold;"></asp:Label>
@@ -354,6 +358,7 @@
                                 </div>
                             </div>
                             <div id="dialog" style="display: none; z-index: 2; background-color: lightblue;">
+                                <div id="dialogSearchWrapper" style="margin-bottom: 8px;"></div>
                                 <table id="tbl_rpt" class="table scrolltable">
                                     <thead>
                                     </thead>
@@ -440,14 +445,12 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
-                    // Add Search Box if it doesn't exist
-                    if ($('#searchInput').length === 0) {
-                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
-                    }
+                    // Add Search Box in popup
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Bank Drop, Particular, Amount..." class="form-control" style="display:inline-block;width:280px;">');
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
                         $("#tbl_rpt tbody tr").filter(function () {
-                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
                         });
                     });
 
@@ -568,13 +571,11 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
-                    if ($('#searchInput').length === 0) {
-                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
-                    }
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Invoice, Vendor, Amount..." class="form-control" style="display:inline-block;width:280px;">');
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
                         $("#tbl_rpt tbody tr").filter(function () {
-                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
                         });
                     });
                     $("#dialog").dialog({
@@ -667,6 +668,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    $('#dialogSearchWrapper').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
@@ -826,6 +828,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    $('#dialogSearchWrapper').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
@@ -893,6 +896,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    $('#dialogSearchWrapper').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
@@ -953,6 +957,7 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
+                    $('#dialogSearchWrapper').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
@@ -1031,12 +1036,8 @@
                         $('#tbl_trans tbody').append(row);
                     });
 
-                    // Add search box
-                    if ($('#searchInput').length === 0) {
-                        $('#searchWrapper').html('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular...">');
-                    }
-
-                    // Filter both tables
+                    // Add Search Box in ToBank popup
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Site, Bank, Account, Description..." class="form-control" style="display:inline-block;width:280px;">');
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
                         $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
@@ -1046,7 +1047,7 @@
 
                     // Open dialog for selection
                     $("#dialog").dialog({
-                        title: "Bank Name",
+                        title: "To Bank - Select Bank & Transaction",
                         maxWidth: 720,
                         maxHeight: 400,
                         width: 720,
@@ -1129,9 +1130,7 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
-                    if ($('#searchInput').length === 0) {
-                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
-                    }
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Site, Bank, Account..." class="form-control" style="display:inline-block;width:280px;">');
                     // Render Transaction Table
                     $('#tbl_trans thead').append('<tr><th>Select</th><th>Transaction Date</th><th>Description</th><th>Total Amount</th><th>From Bank</th></tr>');
                     transactions.forEach(function (txn) {
@@ -1141,8 +1140,8 @@
 
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
-                        $("#tbl_rpt tbody tr").filter(function () {
-                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
                         });
                     });
                     $("#dialog").dialog({
@@ -1240,12 +1239,8 @@
                         $('#tbl_trans tbody').append(row);
                     });
 
-                    // Add search box
-                    if ($('#searchInput').length === 0) {
-                        $('#searchWrapper').html('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular...">');
-                    }
-
-                    // Filter both tables
+                    // Add Search Box in FromBank popup
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Site, Bank, Account, Description..." class="form-control" style="display:inline-block;width:280px;">');
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
                         $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
@@ -1255,7 +1250,7 @@
 
                     // Open dialog for selection
                     $("#dialog").dialog({
-                        title: "Bank Name",
+                        title: "From Bank - Select Bank & Transaction",
                         maxWidth: 720,
                         maxHeight: 400,
                         width: 720,
@@ -1339,13 +1334,11 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
-                    if ($('#searchInput').length === 0) {
-                        $('#tbl_rpt').before('<label for="Search">Search:</label><input type="text" id="searchInput" placeholder="Search for Particular..."></tr></td>');
-                    }
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Site, Bank, Account..." class="form-control" style="display:inline-block;width:280px;">');
                     $("#searchInput").off("keyup").on("keyup", function () {
                         var value = $(this).val().toLowerCase();
-                        $("#tbl_rpt tbody tr").filter(function () {
-                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+                        $("#tbl_rpt tbody tr, #tbl_trans tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
                         });
                     });
                     $("#dialog").dialog({
@@ -1467,6 +1460,14 @@
                         }
                         $('#tbl_rpt tbody').append(row1 + '</tr>');
                     }
+                    // Add Search Box in Settlement popup
+                    $('#dialogSearchWrapper').html('<label for="searchInput">Search:</label> <input type="text" id="searchInput" placeholder="Search Settlement Date, Amount, Site..." class="form-control" style="display:inline-block;width:280px;">');
+                    $("#searchInput").off("keyup").on("keyup", function () {
+                        var value = $(this).val().toLowerCase();
+                        $("#tbl_rpt tbody tr").filter(function () {
+                            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                        });
+                    });
                     $("#dialog").dialog({
                         title: "Settlement Details",
                         maxWidth: 720,

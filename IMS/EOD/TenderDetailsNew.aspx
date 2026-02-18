@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="TenderDetailsNew.aspx.cs" Inherits="IMS.EOD.TenderDetailsNew" %>
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="TenderDetailsNew.aspx.cs" Inherits="IMS.EOD.TenderDetailsNew" Async="true" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -389,7 +389,8 @@
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="File Name">
                                         <ItemTemplate>
-                                            <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
+                                            <%--<a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">--%>
+                                            <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                 <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
                                             <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
                                         </ItemTemplate>

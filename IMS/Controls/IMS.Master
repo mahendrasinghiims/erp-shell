@@ -41,6 +41,13 @@
             font-size: 10pt;
         }
 
+        /* Report: highlight negative Diff/Difference values */
+        .neg-diff {
+            background-color: #ffe5e5 !important;
+            color: #b00020 !important;
+            font-weight: 700 !important;
+        }
+
         .GridPager a, .GridPager span {
             display: block;
             height: 20px;
@@ -471,6 +478,107 @@
                 });
             });
 
+        </script>
+
+        <script type="text/javascript">
+            (function () {
+                function isReportPage() {
+                    try {
+                        return (window.location && window.location.pathname || "").toLowerCase().indexOf("/report/") >= 0;
+                    } catch (e) {
+                        return false;
+                    }
+                }
+
+                function parseCellNumber(text) {
+                    if (!text) return null;
+                    var s = String(text).trim();
+                    if (!s) return null;
+
+                    // Treat (123.45) as negative
+                    var negative = false;
+                    s = s.replace(/\s+/g, "");
+                    if (s.length >= 2 && s.charAt(0) === "(" && s.charAt(s.length - 1) === ")") {
+                        negative = true;
+                        s = s.substring(1, s.length - 1);
+                    }
+
+                    // Remove common formatting
+                    s = s.replace(/[$,]/g, "");
+
+                    var n = parseFloat(s);
+                    if (isNaN(n)) return null;
+                    return negative ? -n : n;
+                }
+
+                function highlightNegativeDiffs() {
+                    if (!isReportPage()) return;
+
+                    var tables = document.querySelectorAll("table");
+                    for (var t = 0; t < tables.length; t++) {
+                        var table = tables[t];
+
+                        // Find the first row that has THs (GridView often doesn't render <thead>)
+                        var headerTh = table.querySelector("th");
+                        if (!headerTh) continue;
+                        var headerRow = headerTh.closest ? headerTh.closest("tr") : headerTh.parentNode;
+                        if (!headerRow || !headerRow.children) continue;
+
+                        var diffIdx = [];
+                        for (var i = 0; i < headerRow.children.length; i++) {
+                            var th = headerRow.children[i];
+                            var headerText = (th.innerText || th.textContent || "").trim().toLowerCase();
+                            if (!headerText) continue;
+                            if (headerText.indexOf("diff") >= 0 || headerText.indexOf("difference") >= 0) {
+                                diffIdx.push(i);
+                            }
+                        }
+                        if (!diffIdx.length) continue;
+
+                        // Prefer tbody rows if present; otherwise scan all rows but skip header rows (rows containing TH)
+                        var rows = [];
+                        if (table.tBodies && table.tBodies.length && table.tBodies[0].rows) {
+                            rows = table.tBodies[0].rows;
+                        } else if (table.rows) {
+                            rows = table.rows;
+                        }
+
+                        for (var r = 0; r < rows.length; r++) {
+                            var row = rows[r];
+                            if (!row || !row.cells) continue;
+                            if (row.querySelector && row.querySelector("th")) continue;
+
+                            for (var d = 0; d < diffIdx.length; d++) {
+                                var idx = diffIdx[d];
+                                if (idx < 0 || idx >= row.cells.length) continue;
+
+                                var cell = row.cells[idx];
+                                if (!cell) continue;
+
+                                var val = parseCellNumber(cell.innerText || cell.textContent);
+                                if (val !== null && val < 0) {
+                                    if (cell.classList) cell.classList.add("neg-diff");
+                                    else cell.className = (cell.className ? (cell.className + " ") : "") + "neg-diff";
+                                } else {
+                                    // keep idempotent when re-running after ajax
+                                    if (cell.classList) cell.classList.remove("neg-diff");
+                                    else cell.className = (cell.className || "").replace(/\bneg-diff\b/g, "").trim();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (!isReportPage()) return;
+
+                // Initial pass + re-run after any jQuery ajax completes (many reports bind tables via ajax)
+                $(function () {
+                    highlightNegativeDiffs();
+                    $(document).ajaxComplete(function () {
+                        window.setTimeout(highlightNegativeDiffs, 0);
+                    });
+                });
+            })();
         </script>
     </form>
 </body>

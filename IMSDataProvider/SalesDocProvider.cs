@@ -11,13 +11,6 @@ using PayrollDataAccess;
 using System.Data;
 #endregion
 
-/*
- ****************************************************
- Author: Satyendra Singh
- Created Date: 13-October-2019
- Updated Date: 09-November-2019
- ****************************************************
- */
 
 namespace IMSDataProvider
 {
@@ -474,7 +467,6 @@ namespace IMSDataProvider
                 string errorMsg = ex.Message;
                 return (int)ScreenMessageEnum.SomethingWentWorng;
             }
-
         }
         #endregion
 

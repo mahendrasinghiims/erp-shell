@@ -100,7 +100,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
+                                                <a href='<%# "../OpenDocument.aspx?filePath=" + IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblSalePhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>
@@ -164,7 +164,7 @@
                                         </asp:TemplateField>
                                         <asp:TemplateField HeaderText="Physical File Name">
                                             <ItemTemplate>
-                                                <a href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
+                                                <a href='<%# "../OpenDocument.aspx?filePath=" + IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
                                                     <asp:Label ID="lblFuelPhyName" runat="server" Text='<%# Eval("PhysicalName") %>'></asp:Label></a>
                                             </ItemTemplate>
                                             <FooterTemplate>

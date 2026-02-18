@@ -49,7 +49,7 @@ namespace IMS.EOD
                 else { Response.Redirect("../default.aspx"); }
             }
         }
-        protected void btnAttachSurvey_Click(object sender, EventArgs e)
+        protected async void btnAttachSurvey_Click(object sender, EventArgs e)
         {
             if (lstCount < 2)
             {
@@ -102,8 +102,7 @@ namespace IMS.EOD
                     return;
                 }
                 if (fu != null)
-                {
-                    string filePath = null;
+                {                    
                     string file = "";
                     string fileName = null;
                     if (fu.PostedFile != null)
@@ -134,7 +133,7 @@ namespace IMS.EOD
                                     {
                                         if (srchdt.Rows.Count == 0)
                                         {
-                                            file = txtDate.Text + "_Fuel_Survey";
+                                            file = txtDate.Text + "_Fuel_Survey"+Path.GetExtension(fileName);
                                         }
                                         else
                                         {
@@ -143,10 +142,11 @@ namespace IMS.EOD
                                         srchdt.Dispose(); srchdt.Clear(); srchdt = null;
                                     }
                                     //file = "FSL"+DateTime.Now.ToString("yyMMddhhmmss") + "_" + fileName;
-                                    filePath = Path.Combine(Server.MapPath("/FileUpload/".Trim()), file);
-                                    if (File.Exists(filePath))
-                                        File.Delete(filePath);
-                                    fu.PostedFile.SaveAs(filePath);
+                                    // filePath = Path.Combine(Server.MapPath("/FileUpload/".Trim()), file);
+                                    string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+                                    string generatedName = $"{Session["SId"]}/{DateTime.Now.ToString("yyyyMMM")}/{no}_{file}";
+                                    await OneDriveApiUploader.UploadFileToApiAsync(fu, generatedName);                                    
+                                    generatedName = "FileUpload/" + generatedName;
                                     if (Session["File"] != null && Session["image"] != null)
                                     {
                                         file = Session["File"].ToString();
@@ -154,7 +154,7 @@ namespace IMS.EOD
                                         imgType = Session["imgType"].ToString();
                                     }
                                     Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODFile]([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate],[SurveyShift],[OurFuelPrice],[CompetitorPrice])" +
-                                                              "VALUES('" + ddlfueltype.SelectedValue + "','" + file + "','" + imgName + "','" + txtDesc.Text.Trim().Replace("'", "''") + "','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "','" + ddlSurvey.SelectedValue + "','" + txtOurPrice.Text + "','" + txtCompetitorPrice.Text + "')");
+                                                              "VALUES('" + ddlfueltype.SelectedValue + "','" + generatedName + "','" + imgName + "','" + txtDesc.Text.Trim().Replace("'", "''") + "','" + Session["EId"].ToString() + "','" + Session["VId"].ToString() + "','" + Session["SId"].ToString() + "','" + txtDate.Text + "','" + ddlSurvey.SelectedValue + "','" + txtOurPrice.Text + "','" + txtCompetitorPrice.Text + "')");
 
 
                                     DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODFile] WHERE [InitBy]='" + Session["EId"].ToString() + "' And [VendorId]='" + Session["VId"].ToString() + "' And [SiteId]='" + Session["SId"].ToString() + "' And [InitDate]='" + txtDate.Text + "' AND [SaleType] IN('Fuel Survey','Diesel','Gas')");

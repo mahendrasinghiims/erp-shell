@@ -290,7 +290,7 @@ namespace IMS.EOD
             if (!fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = OneDriveApiUploader.GenerateFileName(Session["Sid"].ToString(), Session["Eid"].ToString(), Session["VId"].ToString(), originalName, ddlSale.SelectedValue, txtDate.Text.Trim());
+            string generatedName = OneDriveApiUploader.GenerateFileName(Session["Sid"].ToString(), Session["Eid"].ToString(), Session["VId"].ToString(), originalName, "Sale", txtDate.Text.Trim());
 
             try
             {
@@ -338,7 +338,8 @@ namespace IMS.EOD
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = ddlLSale.SelectedValue.Replace(" ", "_");
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             await OneDriveApiUploader.UploadAndSaveAsync(fu, generatedName, originalName, "Lotto", this, ddlLSale.SelectedValue);
             FillGrid();
@@ -350,10 +351,10 @@ namespace IMS.EOD
 
             FileUpload fu = fileupload;
             if (!fu.HasFile) return;
-
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = ddlLSale.SelectedValue.Replace(" ", "_");
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             await OneDriveApiUploader.UploadAndSaveAsync(fu, generatedName, originalName, "Milk", this, "_Milk_Sale");
             FillGrid();
@@ -365,7 +366,8 @@ namespace IMS.EOD
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = ddlLSale.SelectedValue.Replace(" ", "_");
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             await OneDriveApiUploader.UploadAndSaveAsync(fu, generatedName, originalName, "WWF", this, "_WWF_Sale");
             FillGrid();
@@ -376,7 +378,8 @@ namespace IMS.EOD
             FileUpload fu = fileupload;
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = "_Gift_Card";
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             await OneDriveApiUploader.UploadAndSaveAsync(fu, generatedName, originalName, "WWF", this, "_Gift_Card");
             FillGrid();
@@ -387,7 +390,8 @@ namespace IMS.EOD
             FileUpload fu = fileupload;
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
             string baseName = "_Phone_Card";
-            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{baseName}{Path.GetExtension(originalName)}";
+            string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            string generatedName = $"{Session["SId"]}/{txtDate.Text.Trim()}_{no}_{baseName}{Path.GetExtension(originalName)}";
 
             await OneDriveApiUploader.UploadAndSaveAsync(fu, generatedName, originalName, "Phone Card", this, baseName);
             FillGrid();
@@ -498,7 +502,7 @@ namespace IMS.EOD
             if (!fu.HasFile) return;
 
             string originalName = Path.GetFileName(fu.PostedFile.FileName);
-            string generatedName = OneDriveApiUploader.GenerateFileName(Session["SId"].ToString(), Session["EId"].ToString(), Session["VId"].ToString(), originalName, ddlShift.SelectedValue, txtDate.Text.Trim());
+            string generatedName = OneDriveApiUploader.GenerateFileName(Session["SId"].ToString(), Session["EId"].ToString(), Session["VId"].ToString(), originalName, "Physical", txtDate.Text.Trim());
 
             try
             {
@@ -515,6 +519,11 @@ namespace IMS.EOD
             Query.ShowResult.DMLanguage("UPDATE tbl_EODFile SET DocDirect=2 WHERE DocDirect=1 and Siteid='" + Session["SId"].ToString() + "' AND initDate='" + txtDate.Text + "'");
             ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Document saved successfully');", true);
             return;
+        }
+
+        protected void txtDate_TextChanged(object sender, EventArgs e)
+        {
+            FillGrid();
         }
     }
 }
