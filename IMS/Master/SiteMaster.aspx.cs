@@ -24,7 +24,7 @@ namespace IMS.Master
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 Query.FillDDNon(ddlBrand, "SELECT [BrandId],[BrandName] FROM [tbl_Brand] ORDER BY [BrandName]", "BrandName", "BrandId");
                 Query.FillDDNon(ddlCountry, "SELECT [CountryId],[CountryName] FROM tbl_Country", "CountryName", "CountryId");
-                Query.FillDDNon(ddlCompany, "SELECT PayrollCompanyId,PayrollCompanyName FROM tbl_PayrollCompany", "PayrollCompanyName", "PayrollCompanyId");
+                Query.FillDDNon(ddlCompany, "SELECT SiteCompanyId AS PayrollCompanyId,SiteCompanyName AS PayrollCompanyName FROM tbl_SiteCompany", "PayrollCompanyName", "PayrollCompanyId");
                 ddlCountry.Items.Insert(0, new ListItem("---Select---", "0"));
                 Fillgrid();
                 ddlBrand.Items.Insert(0, new ListItem("---Select---", "0"));
@@ -43,7 +43,7 @@ namespace IMS.Master
                     }
                     else
                     {
-                        Query.ShowResult.DMLanguage("EXEC usp_insertSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" + ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue + "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
+                        Query.ShowResult.DMLanguage("EXEC usp_insertSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedValue + "',null,null,null,null,null,null,null,'" + ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue + "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
                         Fillgrid();
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Site Details is Saveed Successfully.');", true);
                     }
@@ -66,7 +66,7 @@ namespace IMS.Master
             {
                 try
                 {
-                    Query.ShowResult.DMLanguage("EXEC usp_UpdateSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedItem.Text + "',null,null,null,null,null,null,null,'" +ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue+ "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
+                    Query.ShowResult.DMLanguage("EXEC usp_UpdateSiteMaster '" + txtSiteCodeByVendor.Text + "','" + txtSiteName.Text + "','" + txtSiteAddress.Text + "'," + ddlCountry.SelectedValue + "," + ddlState.SelectedValue + ",'" + ddlCity.SelectedValue + "','" + txtPin.Text + "','" + txtContactNo.Text + "','" + txtEmailId.Text + "','" + ddlCompany.SelectedValue + "',null,null,null,null,null,null,null,'" +ddlOpenTime.SelectedValue + "','" + ddlCloseTime.SelectedValue+ "','SL-V001','" + txtPassword.Text + "','"+ txtWorkingHours.Text + "','"+ddlBrand.SelectedValue+"'");
                     ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Site Details is Updated Successfully.');", true);
                     Fillgrid();
                 }
@@ -99,7 +99,7 @@ namespace IMS.Master
                         txtPin.Text = dt.Rows[0]["SitePin"].ToString();
                         txtContactNo.Text = dt.Rows[0]["ContactNo"].ToString();
                         txtEmailId.Text = dt.Rows[0]["EmailId"].ToString();
-                        ddlCompany.SelectedItem.Text = dt.Rows[0]["CompanyName"].ToString();
+                        ddlCompany.SelectedValue = dt.Rows[0]["CompanyName"].ToString();
                         txtPassword.Text = dt.Rows[0]["EmailPassword"].ToString();
                         //txtGstNumber.Text = dt.Rows[0]["GSTNumber"].ToString();
                         //txtPayrollNo.Text = dt.Rows[0]["PayrollNumber"].ToString();

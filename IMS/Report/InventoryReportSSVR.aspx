@@ -145,13 +145,19 @@
 
                                 <div class="row mb-3">
                                     <br />
-                                    <%--<div class="row mb-3 col-sm-4">
+                                    <div class="row mb-3 col-sm-4" id="divCompany">
                                         <label for="Company" title="Company" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Company</label>
                                         <div class="col-sm-10">
-                                            <%--<select class="form-control" id="ddlSite" onchange="bindTable()"></select>
                                             <select class="form-control" id="ddlCompany"></select>
                                         </div>
-                                    </div>--%>
+                                    </div>
+
+                                    <div class="row mb-3 col-sm-4" id="divSite">
+                                        <label for="Site" title="Site" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Site</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control" id="ddlSite"></select>
+                                        </div>
+                                    </div>
 
                                     <div class="row mb-3 col-sm-4" id="divMonth">
                                         <label for="Month" title="Month" style="padding: 5px" class="col-sm-2 col-form-label col-form-label-sm">Month</label>
@@ -333,6 +339,18 @@
             bindMonths();
             bindTable(3);
             getItemCategoryList();
+            getCompantList();
+            const role = '<%=Session["mRoleID"]%>';
+            if (role === "2") {
+                // Site users: keep session site filter and hide dropdowns to avoid confusion
+                $('#divCompany').hide();
+                $('#divSite').hide();
+            }
+            else {
+                $('#ddlCompany').change(function () {
+                    getSiteByCompany();
+                });
+            }
             $('#ddlMonth').change(function () {
                 var selectedMonth = parseInt($("#ddlMonth").val(), 10);
                 var currentYear = "";
@@ -536,10 +554,12 @@
             if (stockpoint == '') { stockpoint = 0; }
             if (category == '') { category = 0; }
             var role = '<%=Session["mRoleID"]%>';
-            var siteId = "0";
             if (role == "2") {
-                siteId ='<%= Session["SId"] %>'
-            }
+                siteId = '<%= Session["SId"] %>';
+             }
+             else {
+                 siteId = ($("#ddlSite").val() || "0");
+             }
             var dataToSend = {
                 fromDate: fDate,
                 toDate: tDate,
@@ -846,6 +866,69 @@
                 dropdown.append($('<option>', {
                     value: item.ItemCategoryId,
                     text: item.ItemCategoryName
+                }));
+            });
+        }
+
+        function getCompantList() {
+            $.ajax({
+                type: 'POST',
+                url: 'InventoryReport.aspx/GetCompanyForDropdown',
+                data: {},
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        let data = $.parseJSON(response.d);
+                        populateCompanyDropdown(data);
+                    }
+                }
+            });
+        }
+
+        function populateCompanyDropdown(data) {
+            const dropdown = $('#ddlCompany');
+            dropdown.empty();
+            dropdown.append($('<option>', { value: 0, text: 'Select an option' }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.PayrollCompanyId,
+                    text: item.PayrollCompanyName
+                }));
+            });
+
+            // Reset sites until a company is chosen
+            populateSiteDropdown([]);
+        }
+
+        function getSiteByCompany() {
+            const companyId = $('#ddlCompany option:selected').val() || 0;
+            const dataToSend = { companyName: parseInt(companyId, 10) || 0 };
+            $.ajax({
+                type: 'POST',
+                url: 'InventoryReport.aspx/GetSiteByCompanyNameForDropdown',
+                data: JSON.stringify(dataToSend),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                async: true,
+                success: function (response) {
+                    if (response != null && response.d != null) {
+                        let data = $.parseJSON(response.d);
+                        populateSiteDropdown(data);
+                    }
+                }
+            });
+        }
+
+        function populateSiteDropdown(data) {
+            const dropdown = $('#ddlSite');
+            dropdown.empty();
+            dropdown.append($('<option>', { value: '0', text: 'All Sites' }));
+            $.each(data, function (index, item) {
+                dropdown.append($('<option>', {
+                    value: item.SiteId != null ? item.SiteId : item.SiteCode,
+                    text: item.SiteName
                 }));
             });
         }

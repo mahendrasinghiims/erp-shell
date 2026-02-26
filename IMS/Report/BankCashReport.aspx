@@ -351,7 +351,8 @@
                                     totalBalance += parseFloat(item.Balance) || 0;
                                     totalPrincipalBalanceAmount += parseFloat(item.PrincipalBalanceAmount) || 0;
                                     totalDiff += parseFloat(item.Diff) || 0;
-                                    var row = '<tr>' +
+                                    var rowColor = (index < 2) ? 'style="background-color: #ffffcc;"' : '';
+                                    var row = '<tr ' + rowColor + '>' +
                                         '<td style="text-align: center;">' + (index + 1) + '</td>' +
                                         '<td style="text-align:center">' + item.StrTransactionDate + '</td>' +
                                         '<td style="text-align: center;">' + item.SiteName + '</td>' +

@@ -14,10 +14,9 @@ namespace IMS.Report
 {
     public partial class InventoryReport : System.Web.UI.Page
     {
-        static IReport report;
+        private static IReport report { get { return new AllReportProvider(); } }
         protected void Page_Load(object sender, EventArgs e)
         {
-            report = new AllReportProvider();
         }
         [WebMethod]
         public static string GetInventoryReport(DateTime fromDate, DateTime toDate, int type,string category,int storePoint,string sitecode)
@@ -59,7 +58,7 @@ namespace IMS.Report
         [WebMethod]
         public static string GetCompanyForDropdown()
         {
-            List<PayrollCompanyModel> result = report.GetCompanyForDropdown();
+            List<SiteCompanyModel> result = report.GetCompanyForDropdown();
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             string jsonData = serializer.Serialize(result);
             HttpContext.Current.Response.ContentType = "application/json";

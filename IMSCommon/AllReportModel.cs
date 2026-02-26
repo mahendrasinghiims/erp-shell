@@ -481,7 +481,7 @@ namespace IMSCommon
     {
         public string PayrollCompanyId { get; set; }
         public string PayrollCompanyName { get; set; }
-    }
+    }    
     public class SiteCommonModel
     {
         public string SiteId { get; set; }

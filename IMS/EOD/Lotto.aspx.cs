@@ -64,6 +64,10 @@ namespace IMS.EOD
                     Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                     if (Session["EId"] != null)
                     {
+                        if (Request.QueryString["EODDt"] != null)
+                        {
+                            Session["DEODt"] = Request.QueryString["EODDt"].ToString();
+                        }
                         _RoleId = Session["mRoleID"].ToString();
                         if (Request.QueryString["VId"] == null)
                         {
@@ -246,7 +250,18 @@ namespace IMS.EOD
             try
             {
                 dt = dt.Date;
-                var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(txtDate.Text, ItemCategoryEnum.Lotto, Session["SId"].ToString());
+                string siteId = "";
+                if (Session["SId"] != null)
+                {
+                    siteId = Session["SId"].ToString();
+                }
+                if (Request.QueryString["SId"] != null)// for view only
+                {
+                    siteId = Request.QueryString["SId"];
+                    btnSubmit.Visible = false;
+                    btnUpdate.Visible = false;
+                }
+                var voucherRecord = new SalesDocProvider().GetSalesDocVoucher(txtDate.Text, ItemCategoryEnum.Lotto, siteId);
                 Pk_SalesDocId = voucherRecord.SalesDocId;
                 _SiteId = voucherRecord.SiteId;
                 ddlSite.SelectedValue = _SiteId;

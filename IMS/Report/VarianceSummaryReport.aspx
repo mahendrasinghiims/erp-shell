@@ -20,7 +20,6 @@
                         $('#to_Datepicker').datepicker({ autoclose: true, format: 'dd-M-yyyy' });
                     });
                 </script>
-
                 <style type="text/css">
                     .div1 {
                         max-height: 550px;
@@ -196,21 +195,24 @@
                                         <br />
                                         <div class="row mb-3 col-sm-4">
                                             <label for="Company" title="Company" style="padding: 5px"
-                                                class="col-sm-2 col-form-label col-form-label-sm">Company</label>
+                                                class="col-sm-2 col-form-label col-form-label-sm">
+                                                Company</label>
                                             <div class="col-sm-10">
                                                 <select class="form-control" id="ddlCompany"></select>
                                             </div>
                                         </div>
                                         <div class="row mb-3 col-sm-4">
                                             <label for="Site" title="Site" style="padding: 5px"
-                                                class="col-sm-2 col-form-label col-form-label-sm">Site</label>
+                                                class="col-sm-2 col-form-label col-form-label-sm">
+                                                Site</label>
                                             <div class="col-sm-10">
                                                 <select class="form-control" id="ddlSite"></select>
                                             </div>
                                         </div>
                                         <div class="row mb-3 col-sm-4">
                                             <label for="From" title="From" style="padding: 5px"
-                                                class="col-sm-2 col-form-label col-form-label-sm">From</label>
+                                                class="col-sm-2 col-form-label col-form-label-sm">
+                                                From</label>
                                             <div class="col-sm-10">
                                                 <input type="text" autocomplete="off"
                                                     class="form-control form-control-sm" id="fm_Datepicker" />
@@ -218,7 +220,8 @@
                                         </div>
                                         <div class="row mb-3 col-sm-4">
                                             <label for="To" title="To" style="padding: 5px"
-                                                class="col-sm-2 col-form-label col-form-label-sm">To</label>
+                                                class="col-sm-2 col-form-label col-form-label-sm">
+                                                To</label>
                                             <div class="col-sm-10">
                                                 <input type="text" autocomplete="off"
                                                     class="form-control form-control-sm" id="to_Datepicker" />
@@ -300,8 +303,10 @@
                                                 <tr>
                                                     <td colspan="20" style="font-weight: 700; text-align: right;">Total:
                                                     </td>
-                                                    <td class="tableAmount report-diff"><label
-                                                            id="lbl_TotalSumDiff"></label></td>
+                                                    <td class="tableAmount report-diff">
+                                                        <label id="lbl_TotalSumDiff">
+                                                        </label>
+                                                    </td>
                                                 </tr>
                                             </tfoot>
                                         </table>
@@ -320,7 +325,7 @@
                 <div class="vs-progress">
                     <div></div>
                 </div>
-                <div style="margin-top:10px; font-size:12px; color:#555;">Please wait while data is loading.</div>
+                <div style="margin-top: 10px; font-size: 12px; color: #555;">Please wait while data is loading.</div>
             </div>
         </div>
 
@@ -389,7 +394,7 @@
                 return n !== 0;
             }
 
-            function bindTable() {
+            function bindTable1() {
                 reset();
                 tblBody.empty();
                 $("#vsLoading").addClass("is-active");
@@ -444,7 +449,6 @@
 
                                     displayedCount++;
                                     totalSumDiff += parseFloat(item.SumOfDifference || 0);
-
                                     const row = '<tr>' +
                                         '<td>' + fmtText(item.StrDate) + '</td>' +
 
@@ -502,7 +506,120 @@
                     }
                 });
             }
+            function bindTable() {
+                reset();
+                tblBody.empty();
+                $("#vsLoading").addClass("is-active");
+                const siteId = $("#ddlSite").val() || "";
+                const fromDate = $("#fm_Datepicker").val();
+                const toDate = $("#to_Datepicker").val();
 
+                if (!siteId || fromDate === "" || toDate === "") {
+                    tblBody.append('<tr><td colspan="21" class="text-center">Please select Company, Site and Date range.</td></tr>');
+                    $("#vsLoading").removeClass("is-active");
+                    return;
+                }
+
+                const dataToSend = { siteCode: siteId, fromDate: fromDate, toDate: toDate };
+                $.ajax({
+                    type: 'POST',
+                    url: 'VarianceSummaryReport.aspx/GetVarianceSummaryReport',
+                    data: JSON.stringify(dataToSend),
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    async: true,
+                    complete: function () {
+                        $("#vsLoading").removeClass("is-active");
+                    },
+                    success: function (response) {
+                        tblBody.empty();
+                        if (response != null && response.d != null) {
+                            let data = response.d;
+                            data = $.parseJSON(data);
+                            if (data.length > 0) {
+                                let totalSumDiff = 0;
+                                let displayedCount = 0;
+
+                                $.each(data, function (index, item) {
+                                    // Show record only if any "Difference" is > 0 or < 0 (i.e., non-zero)
+                                    const showRow =
+                                        isNonZero(item.VarianceBackOfficeDifference) ||
+                                        isNonZero(item.VarianceFrontOfficeDifference) ||
+                                        isNonZero(item.InventoryBackOfficeDifference) ||
+                                        isNonZero(item.InventoryFrontOfficeDifference) ||
+                                        isNonZero(item.MilkDifference) ||
+                                        isNonZero(item.WwfDifference) ||
+                                        isNonZero(item.ElectronicDifferencePOS) ||
+                                        isNonZero(item.ElectronicDifferenceSettlements) ||
+                                        isNonZero(item.EftNotification) ||
+                                        isNonZero(item.BankDropDifference) ||
+                                        isNonZero(item.LottoOnlineDifferenceSold) ||
+                                        isNonZero(item.LottoOnlineDifferencePayout) ||
+                                        isNonZero(item.SumOfDifference);
+
+                                    if (!showRow) return; // skip 0-difference records
+
+                                    displayedCount++;
+                                    totalSumDiff += parseFloat(item.SumOfDifference || 0);
+
+                                    const row = '<tr>' +
+                                        '<td>' + fmtText(item.StrDate) + '</td>' +
+
+                                        '<td class="cell-multiline">' + fmtText(item.VarianceBackOfficeCategoryName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + fmtText(item.VarianceBackOfficeDifferenceText || fmtNum(item.VarianceBackOfficeDifference)) + '</td>' +
+                                        '<td class="cell-multiline">' + fmtText(item.VarianceFrontOfficeCategoryName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + fmtText(item.VarianceFrontOfficeDifferenceText || fmtNum(item.VarianceFrontOfficeDifference)) + '</td>' +
+
+                                        '<td class="cell-multiline">' + fmtText(item.InventoryBackOfficeItemName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + fmtText(item.InventoryBackOfficeDifferenceText || fmtNum(item.InventoryBackOfficeDifference)) + '</td>' +
+                                        '<td class="cell-multiline">' + fmtText(item.InventoryFrontOfficeItemName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + fmtText(item.InventoryFrontOfficeDifferenceText || fmtNum(item.InventoryFrontOfficeDifference)) + '</td>' +
+
+                                        '<td class="cell-multiline">' + fmtText(item.MilkItemName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + (parseFloat(item.MilkDifference || 0) !== 0 ? '<a href="../PhysInventory/PhyInvMilk.aspx?EODDt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtText(item.MilkDifferenceText || fmtNum(item.MilkDifference)) + '</a>' : fmtText(item.MilkDifferenceText || fmtNum(item.MilkDifference))) + '</td>' +
+                                        '<td class="cell-multiline">' + fmtText(item.WwfItemName) + '</td>' +
+                                        '<td class="tableAmount report-diff cell-multiline diff-col">' + (parseFloat(item.WwfDifference || 0) !== 0 ? '<a href="../PhysInventory/PhyInvWWF.aspx?EODDt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtText(item.WwfDifferenceText || fmtNum(item.WwfDifference)) + '</a>' : fmtText(item.WwfDifferenceText || fmtNum(item.WwfDifference))) + '</td>' +
+
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.ElectronicDifferencePOS || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.ElectronicDifferencePOS) + '</a>' : fmtNum(item.ElectronicDifferencePOS)) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.ElectronicDifferenceSettlements || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.ElectronicDifferenceSettlements) + '</a>' : fmtNum(item.ElectronicDifferenceSettlements)) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.EftNotification || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.EftNotification) + '</a>' : fmtNum(item.EftNotification)) + '</td>' +
+                                        //'<td class="tableAmount report-diff">' + fmtNum(item.EftNotification) + '</td>' +
+
+                                        '<td>' + fmtText(item.BankDropName) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.BankDropDifference || 0) !== 0 ? '<a href="../EOD/BankDrops.aspx?EODDt=' + item.StrDate + '&SId=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.BankDropDifference) + '</a>' : fmtNum(item.BankDropDifference)) + '</td>' +
+
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.LottoOnlineDifferenceSold || 0) !== 0 ? '<a href="../EOD/Lotto.aspx?EODDt=' + item.StrDate + '&SId=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.LottoOnlineDifferenceSold) + '</a>' : fmtNum(item.LottoOnlineDifferenceSold)) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.LottoOnlineDifferencePayout || 0) !== 0 ? '<a href="../EOD/Lotto.aspx?EODDt=' + item.StrDate + '&SId=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.LottoOnlineDifferencePayout) + '</a>' : fmtNum(item.LottoOnlineDifferencePayout)) + '</td>' +
+
+                                        '<td class="tableAmount report-diff">' + fmtNum(item.SumOfDifference) + '</td>' +
+                                        '</tr>';
+
+                                    tblBody.append(row);
+                                });
+
+                                count = displayedCount;
+                                if (displayedCount > 0) {
+                                    $("#lbl_TotalSumDiff").text(fmtNum(totalSumDiff));
+                                    if (window.applyReportNegativeDiffColors) {
+                                        window.applyReportNegativeDiffColors(tbl[0]);
+                                    }
+                                } else {
+                                    $("#lbl_TotalSumDiff").text("");
+                                    tblBody.append('<tr><td colspan="21" class="text-center">NO RECORDS FOUND</td></tr>');
+                                }
+                            } else {
+                                count = 0;
+                                tblBody.append('<tr><td colspan="21" class="text-center">NO RECORDS FOUND</td></tr>');
+                            }
+                        }
+                    },
+                    error: function (error) {
+                        count = 0;
+                        console.log('Error:', error);
+                        tblBody.append('<tr><td colspan="21" class="text-center">Error loading report.</td></tr>');
+                    }
+                });
+            }
             function exportReport() {
                 if (confirm("Are you sure you want to download this report?")) {
                     let table = document.getElementsByClassName("tableVarianceSummary")[0];

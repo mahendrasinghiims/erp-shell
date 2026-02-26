@@ -17,11 +17,186 @@ namespace IMS.Report
 {
     public partial class VarianceSummaryReport : System.Web.UI.Page
     {
-        static IReport report;
+        private static IReport report { get { return new AllReportProvider(); } }
+        private enum LinkContext
+        {
+            VarianceBackOffice,
+            VarianceFrontOffice,
+            InventoryBackOffice,
+            InventoryFrontOffice,
+            Milk,
+            WWF
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            report = new ReportsProvider();
+        }
+
+        [WebMethod]
+        public static string GetVarianceSummaryReport1(string siteCode, string fromDate, string toDate)
+        {
+            var rows = new List<VarianceSummaryReportModel>();
+
+            if (!TryParseUiDate(fromDate, out DateTime startDt) || !TryParseUiDate(toDate, out DateTime endDt))
+                return Serialize(rows);
+
+            startDt = startDt.Date;
+            endDt = endDt.Date;
+            if (endDt < startDt) return Serialize(rows);
+
+            try
+            {
+                // Reuse existing report provider logic (same as existing report pages).
+                var invBack = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 1) ?? new List<InventoryReportModel>();
+                var invFront = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 2) ?? new List<InventoryReportModel>();
+                var allInv = invBack.Concat(invFront).ToList();
+
+                var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
+
+                var invBackByDate = GroupInventoryByDate(invBack);
+                var invFrontByDate = GroupInventoryByDate(invFront);
+                var allInvByDate = GroupInventoryByDate(allInv);
+                var settleByDate = GroupSettlementByDate(settle);
+
+                // Variance Back office: pull from the same sources as:
+                // - PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=23
+                // - PhysInventory/LottoBackReport.aspx
+                var tobaccoBackByDate = GetTobaccoBackOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 23);
+                var lottoBackByDate = GetLottoBackOfficeVarianceByDate(siteCode, startDt, endDt);
+
+                // Variance Front office: pull from the same sources as:
+                // - PhysInventory/PhyInventoryTobaccoFrontOfficeReport.aspx?CategoryId=4&SubCategortId=23/26/27
+                // - PhysInventory/E-CigrateReport.aspx?CategoryId=7
+                // - PhysInventory/LottoFrontReport.aspx
+                var tobaccoFrontByDate = MergeByDate(
+                    GetTobaccoFrontOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 23, label: "Tobacco (Cigarette)"),
+                    GetTobaccoFrontOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 26, label: "Tobacco (Chewing)"),
+                    GetTobaccoFrontOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 27, label: "Tobacco (Cigars)")
+                );
+                var eCigFrontByDate = GetECigaretteFrontVarianceByDate(siteCode, startDt, endDt, categoryId: 7);
+                var lottoFrontByDate = GetLottoFrontOfficeVarianceByDate(siteCode, startDt, endDt);
+
+                // Bank Drop and Lotto Online data
+                var allReportProvider = new AllReportProvider();
+                var bankDropData = allReportProvider.GetBankReceiveReport(ReportTypeEnum.BankDropDailyReport, siteCode, startDt, endDt) ?? new List<BankReceiveReportModel>();
+                var lottoSoldData = allReportProvider.GetDepartmentSalesReport(ReportTypeEnum.DepartmentSalesDailyReport, siteCode, startDt, endDt) ?? new List<DepartmentSalesReportModel>();
+                var lottoPayoutData = new ReportsProvider().GetEODSummaryReport(siteCode, startDt, endDt) ?? new List<SummaryReportModel>();
+
+                var bankDropByDate = GroupBankDropByDate(bankDropData);
+                var lottoSoldByDate = GroupDepartmentSalesByDate(lottoSoldData);
+                var lottoPayoutByDate = GroupLottoPayoutByDate(lottoPayoutData);
+
+                for (var dt = startDt; dt <= endDt; dt = dt.AddDays(1))
+                {
+                    invBackByDate.TryGetValue(dt, out var invBackDay);
+                    invFrontByDate.TryGetValue(dt, out var invFrontDay);
+                    allInvByDate.TryGetValue(dt, out var invAllDay);
+                    settleByDate.TryGetValue(dt, out var settleDay);
+                    tobaccoBackByDate.TryGetValue(dt, out var tobaccoBackDay);
+                    lottoBackByDate.TryGetValue(dt, out var lottoBackDay);
+                    tobaccoFrontByDate.TryGetValue(dt, out var tobaccoFrontDay);
+                    eCigFrontByDate.TryGetValue(dt, out var eCigFrontDay);
+                    lottoFrontByDate.TryGetValue(dt, out var lottoFrontDay);
+
+                    bankDropByDate.TryGetValue(dt, out var bankDropDay);
+                    lottoSoldByDate.TryGetValue(dt, out var lottoSoldDay);
+                    lottoPayoutByDate.TryGetValue(dt, out var lottoPayoutDay);
+
+                    var row = new VarianceSummaryReportModel
+                    {
+                        ReportName = "Variance Summary Report",
+                        StrDate = dt.ToString("d-MMM-yyyy", CultureInfo.InvariantCulture),
+                    };
+                    var rowDateForLinks = dt; // always use the grid's first-column date for hyperlinks
+                    // "Variance Report Back office" columns:
+                    // Show ALL items (non-zero differences) from Tobacco Back office + Lotto Back office sources for that date.
+                    var backCandidates = new List<InventoryReportModel>();
+                    if (tobaccoBackDay != null) backCandidates.AddRange(tobaccoBackDay);
+                    if (lottoBackDay != null) backCandidates.AddRange(lottoBackDay);
+                    var backFmt = BuildCategoryWiseDisplay(backCandidates, x => x.Item, LinkContext.VarianceBackOffice, rowDateForLinks, siteCode);
+                    row.VarianceBackOfficeCategoryName = backFmt.NamesHtml;
+                    row.VarianceBackOfficeDifferenceText = backFmt.DiffsHtml;
+                    row.VarianceBackOfficeDifference = backFmt.SumAbsDiff;
+
+                    // "Variance Report Front office" columns:
+                    // Show ALL items (non-zero differences) from Tobacco Front office + E-Cigarette + Lotto Front sources.
+                    var frontCandidates = new List<InventoryReportModel>();
+                    if (tobaccoFrontDay != null) frontCandidates.AddRange(tobaccoFrontDay);
+                    if (eCigFrontDay != null) frontCandidates.AddRange(eCigFrontDay);
+                    if (lottoFrontDay != null) frontCandidates.AddRange(lottoFrontDay);
+                    var frontFmt = BuildCategoryWiseDisplay(frontCandidates, x => x.Item ,LinkContext.VarianceFrontOffice, rowDateForLinks, siteCode);
+                    row.VarianceFrontOfficeCategoryName = frontFmt.NamesHtml;
+                    row.VarianceFrontOfficeDifferenceText = frontFmt.DiffsHtml;
+                    row.VarianceFrontOfficeDifference = frontFmt.SumAbsDiff;
+
+                    // "Inventory Report" columns: show ALL items (non-zero differences) for each stockpoint.
+                    var invBackFmt = BuildCategoryWiseDisplay(invBackDay, x => x.Item, LinkContext.InventoryBackOffice, rowDateForLinks, siteCode);
+                    row.InventoryBackOfficeItemName = invBackFmt.NamesHtml;
+                    row.InventoryBackOfficeDifferenceText = invBackFmt.DiffsHtml;
+                    row.InventoryBackOfficeDifference = invBackFmt.SumAbsDiff;
+
+                    var invFrontFmt = BuildCategoryWiseDisplay(invFrontDay, x => x.Item, LinkContext.InventoryFrontOffice, rowDateForLinks, siteCode);
+                    row.InventoryFrontOfficeItemName = invFrontFmt.NamesHtml;
+                    row.InventoryFrontOfficeDifferenceText = invFrontFmt.DiffsHtml;
+                    row.InventoryFrontOfficeDifference = invFrontFmt.SumAbsDiff;
+
+                    // Milk / WWF (all stockpoints combined): show ALL items (non-zero differences) for that category.
+                    var milkFmt = BuildCategoryWiseDisplay(
+                        (invAllDay ?? new List<InventoryReportModel>()).Where(x => x != null && string.Equals(x.ItemCategoryName, "Milk", StringComparison.OrdinalIgnoreCase)),
+                        x => x.Item,
+                        LinkContext.Milk,
+                        rowDateForLinks,
+                        siteCode);
+                    row.MilkItemName = milkFmt.NamesHtml;
+                    row.MilkDifferenceText = milkFmt.DiffsHtml;
+                    row.MilkDifference = milkFmt.SumAbsDiff;
+
+                    var wwfFmt = BuildCategoryWiseDisplay(
+                        (invAllDay ?? new List<InventoryReportModel>()).Where(x => x != null && string.Equals(x.ItemCategoryName, "WWF", StringComparison.OrdinalIgnoreCase)),
+                        x => x.Item,
+                        LinkContext.WWF,
+                        rowDateForLinks,
+                        siteCode);
+                    row.WwfItemName = wwfFmt.NamesHtml;
+                    row.WwfDifferenceText = wwfFmt.DiffsHtml;
+                    row.WwfDifference = wwfFmt.SumAbsDiff;
+
+                    // Electronic settlement: use the day record.
+                    if (settleDay != null)
+                    {
+                        row.ElectronicDifferencePOS = settleDay.SumOfDiffCrDr;
+                        row.ElectronicDifferenceSettlements = settleDay.SumOfDiffSettlements;
+                        row.ElectronicSumOfDiff = settleDay.SumOfDiffCrDr + settleDay.SumOfDiffSettlements;
+                    }
+
+                    // Bank drop + Lotto online
+                    row.BankDropName = "Bank Drop Difference";
+                    row.BankDropDifference = bankDropDay?.SumOfDifference ?? 0;
+                    row.LottoOnlineDifferenceSold = lottoSoldDay?.OnlineLottoSale ?? 0;
+                    row.LottoOnlineDifferencePayout = lottoPayoutDay?.CashLottoPayout ?? 0;
+
+                    // Final Sum of Difference: sum abs across the populated numeric diffs
+                    row.SumOfDifference =
+                        Math.Abs(row.VarianceBackOfficeDifference) +
+                        Math.Abs(row.VarianceFrontOfficeDifference) +
+                        Math.Abs(row.InventoryBackOfficeDifference) +
+                        Math.Abs(row.InventoryFrontOfficeDifference) +
+                        Math.Abs(row.MilkDifference) +
+                        Math.Abs(row.WwfDifference) +
+                        Math.Abs(row.ElectronicSumOfDiff) +
+                        Math.Abs(row.BankDropDifference) +
+                        Math.Abs(row.LottoOnlineDifferenceSold) +
+                        Math.Abs(row.LottoOnlineDifferencePayout);
+
+                    rows.Add(row);
+                }
+            }
+            catch
+            {
+                // return what we have (or empty list) without throwing to the client
+            }
+
+            return Serialize(rows);
         }
 
         [WebMethod]
@@ -68,6 +243,19 @@ namespace IMS.Report
                 var eCigFrontByDate = GetECigaretteFrontVarianceByDate(siteCode, startDt, endDt, categoryId: 7);
                 var lottoFrontByDate = GetLottoFrontOfficeVarianceByDate(siteCode, startDt, endDt);
 
+                // Bank Drop Variance: Get from BankReceiveReport (which returns daily entries when isMonthly=false)
+                var bankDrops = report.GetBankReceiveReport(ReportTypeEnum.BankDropDailyReport, siteCode, startDt, endDt) ?? new List<BankReceiveReportModel>();
+                var bankDropsByDate = bankDrops
+                    .Where(x => !string.IsNullOrEmpty(x.StrTransactionDate))
+                    .GroupBy(x =>
+                    {
+                        DateTime.TryParseExact(x.StrTransactionDate, "dd-MMM-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime d);
+                        return d.Date;
+                    })
+                    .ToDictionary(g => g.Key, g => g.Sum(x => x.SumOfDifference));
+
+                var lottoOnlineByDate = GetLottoOnlineVarianceByDate(siteCode, startDt, endDt);
+
                 for (var dt = startDt; dt <= endDt; dt = dt.AddDays(1))
                 {
                     invBackByDate.TryGetValue(dt, out var invBackDay);
@@ -79,19 +267,22 @@ namespace IMS.Report
                     tobaccoFrontByDate.TryGetValue(dt, out var tobaccoFrontDay);
                     eCigFrontByDate.TryGetValue(dt, out var eCigFrontDay);
                     lottoFrontByDate.TryGetValue(dt, out var lottoFrontDay);
+                    bankDropsByDate.TryGetValue(dt, out var bankDropDiff);
 
                     var row = new VarianceSummaryReportModel
                     {
                         ReportName = "Variance Summary Report",
-                        StrDate = dt.ToString("d-MMM-yyyy", CultureInfo.InvariantCulture),
+                        StrDate = dt.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture),
                     };
+
+                    var rowDateForLinks = dt; // always use the grid's first-column date for hyperlinks
 
                     // "Variance Report Back office" columns:
                     // Show ALL items (non-zero differences) from Tobacco Back office + Lotto Back office sources for that date.
                     var backCandidates = new List<InventoryReportModel>();
                     if (tobaccoBackDay != null) backCandidates.AddRange(tobaccoBackDay);
                     if (lottoBackDay != null) backCandidates.AddRange(lottoBackDay);
-                    var backFmt = BuildCategoryWiseDisplay(backCandidates, x => x.Item);
+                    var backFmt = BuildCategoryWiseDisplay(backCandidates, x => x.Item, LinkContext.VarianceBackOffice, rowDateForLinks, siteCode);
                     row.VarianceBackOfficeCategoryName = backFmt.NamesHtml;
                     row.VarianceBackOfficeDifferenceText = backFmt.DiffsHtml;
                     row.VarianceBackOfficeDifference = backFmt.SumAbsDiff;
@@ -102,18 +293,18 @@ namespace IMS.Report
                     if (tobaccoFrontDay != null) frontCandidates.AddRange(tobaccoFrontDay);
                     if (eCigFrontDay != null) frontCandidates.AddRange(eCigFrontDay);
                     if (lottoFrontDay != null) frontCandidates.AddRange(lottoFrontDay);
-                    var frontFmt = BuildCategoryWiseDisplay(frontCandidates, x => x.Item);
+                    var frontFmt = BuildCategoryWiseDisplay(frontCandidates, x => x.Item, LinkContext.VarianceFrontOffice, rowDateForLinks, siteCode);
                     row.VarianceFrontOfficeCategoryName = frontFmt.NamesHtml;
                     row.VarianceFrontOfficeDifferenceText = frontFmt.DiffsHtml;
                     row.VarianceFrontOfficeDifference = frontFmt.SumAbsDiff;
 
                     // "Inventory Report" columns: show ALL items (non-zero differences) for each stockpoint.
-                    var invBackFmt = BuildCategoryWiseDisplay(invBackDay, x => x.Item);
+                    var invBackFmt = BuildCategoryWiseDisplay(invBackDay, x => x.Item, LinkContext.InventoryBackOffice, rowDateForLinks, siteCode);
                     row.InventoryBackOfficeItemName = invBackFmt.NamesHtml;
                     row.InventoryBackOfficeDifferenceText = invBackFmt.DiffsHtml;
                     row.InventoryBackOfficeDifference = invBackFmt.SumAbsDiff;
 
-                    var invFrontFmt = BuildCategoryWiseDisplay(invFrontDay, x => x.Item);
+                    var invFrontFmt = BuildCategoryWiseDisplay(invFrontDay, x => x.Item, LinkContext.InventoryFrontOffice, rowDateForLinks, siteCode);
                     row.InventoryFrontOfficeItemName = invFrontFmt.NamesHtml;
                     row.InventoryFrontOfficeDifferenceText = invFrontFmt.DiffsHtml;
                     row.InventoryFrontOfficeDifference = invFrontFmt.SumAbsDiff;
@@ -121,31 +312,46 @@ namespace IMS.Report
                     // Milk / WWF (all stockpoints combined): show ALL items (non-zero differences) for that category.
                     var milkFmt = BuildCategoryWiseDisplay(
                         (invAllDay ?? new List<InventoryReportModel>()).Where(x => x != null && string.Equals(x.ItemCategoryName, "Milk", StringComparison.OrdinalIgnoreCase)),
-                        x => x.Item);
+                        x => x.Item,
+                        LinkContext.Milk,
+                        rowDateForLinks,
+                        siteCode);
                     row.MilkItemName = milkFmt.NamesHtml;
                     row.MilkDifferenceText = milkFmt.DiffsHtml;
                     row.MilkDifference = milkFmt.SumAbsDiff;
 
                     var wwfFmt = BuildCategoryWiseDisplay(
                         (invAllDay ?? new List<InventoryReportModel>()).Where(x => x != null && string.Equals(x.ItemCategoryName, "WWF", StringComparison.OrdinalIgnoreCase)),
-                        x => x.Item);
+                        x => x.Item,
+                        LinkContext.WWF,
+                        rowDateForLinks,
+                        siteCode);
                     row.WwfItemName = wwfFmt.NamesHtml;
                     row.WwfDifferenceText = wwfFmt.DiffsHtml;
                     row.WwfDifference = wwfFmt.SumAbsDiff;
 
                     // Electronic settlement: use the day record.
+                    //if (settleDay != null)
+                    //{
+                    //    row.ElectronicDifferencePOS = settleDay.DifferencePOS;
+                    //    row.ElectronicDifferenceSettlements = settleDay.DifferenceSettlements;
+                    //    row.EftNotification = settleDay.DifferenceEFTNotifications;
+                    //    //row.ElectronicSumOfDiff = settleDay.DifferencePOS + settleDay.DifferenceSettlements;
+                    //}
                     if (settleDay != null)
                     {
-                        row.ElectronicDifferencePOS = settleDay.DifferencePOS;
-                        row.ElectronicDifferenceSettlements = settleDay.DifferenceSettlements;
-                        row.ElectronicSumOfDiff = settleDay.DifferencePOS + settleDay.DifferenceSettlements + settleDay.DifferenceEFTNotifications;
+                        row.ElectronicDifferencePOS = settleDay.SumOfDiffCrDr;
+                        row.ElectronicDifferenceSettlements = settleDay.SumOfDiffSettlements;
+                        row.ElectronicSumOfDiff = settleDay.SumOfDiffCrDr + settleDay.SumOfDiffSettlements;
                     }
 
                     // Bank drop + Lotto online: placeholders (kept for screenshot-format parity)
                     row.BankDropName = string.Empty;
-                    row.BankDropDifference = 0;
-                    row.LottoOnlineDifferenceSold = 0;
-                    row.LottoOnlineDifferencePayout = 0;
+                    row.BankDropDifference = Convert.ToDecimal(bankDropDiff);
+
+                    lottoOnlineByDate.TryGetValue(dt, out var lottoOnlineDay);
+                    row.LottoOnlineDifferenceSold = lottoOnlineDay.Sold;
+                    row.LottoOnlineDifferencePayout = lottoOnlineDay.Payout;
 
                     // Final Sum of Difference: sum abs across the populated numeric diffs
                     row.SumOfDifference =
@@ -155,7 +361,7 @@ namespace IMS.Report
                         Math.Abs(row.InventoryFrontOfficeDifference) +
                         Math.Abs(row.MilkDifference) +
                         Math.Abs(row.WwfDifference) +
-                        Math.Abs(row.ElectronicSumOfDiff) +
+                        Math.Abs(row.ElectronicDifferencePOS) + Math.Abs(row.ElectronicDifferenceSettlements) +
                         Math.Abs(row.BankDropDifference) +
                         Math.Abs(row.LottoOnlineDifferenceSold) +
                         Math.Abs(row.LottoOnlineDifferencePayout);
@@ -170,7 +376,48 @@ namespace IMS.Report
 
             return Serialize(rows);
         }
+        private static Dictionary<DateTime, (decimal Sold, decimal Payout)> GetLottoOnlineVarianceByDate(
+            string siteId,
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var dict = new Dictionary<DateTime, (decimal Sold, decimal Payout)>();
+            try
+            {
+                var cs = ConfigurationManager.ConnectionStrings["SwiftIMS"]?.ConnectionString;
+                if (string.IsNullOrWhiteSpace(cs)) return dict;
 
+                using (var con = new SqlConnection(cs))
+                using (var cmd = new SqlCommand(@"
+                    SELECT doc.SaleDocDate, dtl.ShiftDiffSold, dtl.ShiftDiffPayout
+                    FROM Tbl_OnlineLottoSale dtl
+                    INNER JOIN Tbl_SalesDocVoucher doc ON dtl.SalesDocID = doc.SalesDocID
+                    WHERE doc.SiteId = @SiteId AND doc.ItemCategoryID = 2
+                    AND doc.SaleDocDate >= @FromDate AND doc.SaleDocDate <= @ToDate", con))
+                {
+                    cmd.Parameters.AddWithValue("@SiteId", siteId ?? string.Empty);
+                    cmd.Parameters.AddWithValue("@FromDate", fromDate.Date);
+                    cmd.Parameters.AddWithValue("@ToDate", toDate.Date.AddDays(1).AddSeconds(-1));
+
+                    var dt = new DataTable();
+                    using (var da = new SqlDataAdapter(cmd))
+                    {
+                        con.Open();
+                        da.Fill(dt);
+                    }
+
+                    foreach (DataRow r in dt.Rows)
+                    {
+                        if (!TryReadDate(r, "SaleDocDate", out var trxDt)) continue;
+                        var sold = ReadDecimalCol(r, "ShiftDiffSold");
+                        var payout = ReadDecimalCol(r, "ShiftDiffPayout");
+                        dict[trxDt.Date] = (sold, payout);
+                    }
+                }
+            }
+            catch { }
+            return dict;
+        }
         private class CategoryWiseDisplayResult
         {
             public string NamesHtml { get; set; } = string.Empty;
@@ -178,7 +425,12 @@ namespace IMS.Report
             public decimal SumAbsDiff { get; set; }
         }
 
-        private static CategoryWiseDisplayResult BuildCategoryWiseDisplay(IEnumerable<InventoryReportModel> items, Func<InventoryReportModel, string> itemTextSelector)
+        private static CategoryWiseDisplayResult BuildCategoryWiseDisplay(
+            IEnumerable<InventoryReportModel> items,
+            Func<InventoryReportModel, string> itemTextSelector,
+            LinkContext linkContext,
+            DateTime rowDateForLinks,
+            string siteIdForLinks)
         {
             var result = new CategoryWiseDisplayResult();
             if (items == null) return result;
@@ -206,10 +458,16 @@ namespace IMS.Report
                              .ThenBy(x => (itemTextSelector?.Invoke(x) ?? x.Item ?? string.Empty)))
                 {
                     var itemText = itemTextSelector?.Invoke(it) ?? it.Item ?? string.Empty;
+                    var url = TryGetLinkUrl(cat, linkContext, rowDateForLinks, siteIdForLinks);
+
                     names.Append("<div class='val-row'>")
+                        .Append(string.IsNullOrWhiteSpace(url)
+                            ? ""
+                            : "<a target='_blank' href='" + HttpUtility.HtmlAttributeEncode(url) + "'>")
                         .Append(HttpUtility.HtmlEncode(cat))
                         .Append(" ")
                         .Append(HttpUtility.HtmlEncode(itemText))
+                        .Append(string.IsNullOrWhiteSpace(url) ? "" : "</a>")
                         .Append("</div>");
                     diffs.Append("<div class='val-row'>")
                         .Append(it.DifferenceQuantity.ToString("0.##", inv))
@@ -224,6 +482,118 @@ namespace IMS.Report
             return result;
         }
 
+        private static string TryGetLinkUrl(string categoryLabel, LinkContext ctx, DateTime rowDateForLinks, string siteIdForLinks)
+        {
+            categoryLabel = (categoryLabel ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(categoryLabel)) return string.Empty;
+
+            var normalizedDate = rowDateForLinks.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture);
+            siteIdForLinks = (siteIdForLinks ?? string.Empty).Trim();
+
+            // Variance report category links (tobacco subcategories, e-cig, lotto)
+            if (ctx == LinkContext.VarianceBackOffice || ctx == LinkContext.VarianceFrontOffice)
+            {
+                // Lotto
+                if (categoryLabel.IndexOf("Lotto", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    var baseUrl = ctx == LinkContext.VarianceBackOffice
+                        ? "../PhysInventory/LottoBackReport.aspx"
+                        : "../PhysInventory/LottoFrontReport.aspx";
+                    return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+                }
+
+                // E-Cigarette
+                if (categoryLabel.IndexOf("E-Cigarette", StringComparison.OrdinalIgnoreCase) >= 0
+                    || categoryLabel.IndexOf("E Cigarette", StringComparison.OrdinalIgnoreCase) >= 0
+                    || categoryLabel.IndexOf("E-Cig", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    // User asked link like TobaccoBackOfficeReport with CategoryId=7&SubCategortId=0 (back)
+                    var baseUrl = ctx == LinkContext.VarianceBackOffice
+                        ? "../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=7&SubCategortId=0"
+                        : "../PhysInventory/E-CigrateReport.aspx?CategoryId=7";
+                    return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+                }
+
+                // Tobacco subcategories
+                if (categoryLabel.IndexOf("Tobacco", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    var subId = 0;
+                    if (categoryLabel.IndexOf("Cigarette", StringComparison.OrdinalIgnoreCase) >= 0) subId = 23;
+                    else if (categoryLabel.IndexOf("Chewing", StringComparison.OrdinalIgnoreCase) >= 0) subId = 26;
+                    else if (categoryLabel.IndexOf("Cigars", StringComparison.OrdinalIgnoreCase) >= 0) subId = 27;
+                    else if (categoryLabel.IndexOf("Singles", StringComparison.OrdinalIgnoreCase) >= 0) subId = 28;
+
+                    if (subId > 0)
+                    {
+                        var baseUrl = ctx == LinkContext.VarianceBackOffice
+                            ? $"../PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId={subId}"
+                            : $"../PhysInventory/PhyInventoryTobaccoFrontOfficeReport.aspx?CategoryId=4&SubCategortId={subId}";
+                        return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+                    }
+
+                    // Fallback generic tobacco pages
+                    var fallback = ctx == LinkContext.VarianceBackOffice
+                        ? "../PhysInventory/Physinventory_Tobacco_Backoff.aspx"
+                        : "../PhysInventory/Physinventory_Tobacco_FontOffice.aspx";
+                    return AppendCommonQuery(fallback, normalizedDate, siteIdForLinks);
+                }
+            }
+
+            // Inventory / Milk / WWF links
+            if (categoryLabel.Equals("Milk", StringComparison.OrdinalIgnoreCase) || ctx == LinkContext.Milk)
+                return AppendCommonQuery("../PhysInventory/PhyInvMilk.aspx", normalizedDate, siteIdForLinks);
+            if (categoryLabel.Equals("WWF", StringComparison.OrdinalIgnoreCase) || ctx == LinkContext.WWF)
+                return AppendCommonQuery("../PhysInventory/PhyInvWWF.aspx", normalizedDate, siteIdForLinks);
+
+            if (categoryLabel.Equals("Lotto", StringComparison.OrdinalIgnoreCase))
+            {
+                var baseUrl = (ctx == LinkContext.InventoryBackOffice)
+                    ? "../PhysInventory/LottoBack_OffPhysicalInventory.aspx"
+                    : "../PhysInventory/LottoFront_OffPhysicalInventory.aspx";
+                return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+            }
+            if (categoryLabel.Equals("Tobacco", StringComparison.OrdinalIgnoreCase))
+            {
+                var baseUrl = (ctx == LinkContext.InventoryBackOffice)
+                    ? "../PhysInventory/Physinventory_Tobacco_Backoff.aspx"
+                    : "../PhysInventory/Physinventory_Tobacco_FontOffice.aspx";
+                return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+            }
+            if (categoryLabel.Equals("E-Cigarette", StringComparison.OrdinalIgnoreCase) || categoryLabel.Equals("E Cigarette", StringComparison.OrdinalIgnoreCase))
+            {
+                var baseUrl = (ctx == LinkContext.InventoryBackOffice)
+                    ? "../PhysInventory/E_CigBack_OffInventory.aspx"
+                    : "../PhysInventory/E_CigFront_OffInventory.aspx";
+                return AppendCommonQuery(baseUrl, normalizedDate, siteIdForLinks);
+            }
+
+            return string.Empty;
+        }
+
+        private static string AppendCommonQuery(string url, string date, string siteId)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return string.Empty;
+
+            var sep = url.Contains("?") ? "&" : "?";
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(date))
+            {
+                var encodedDate = HttpUtility.UrlEncode(date);
+                // Add three common keys to maximize compatibility with existing pages.
+                // Pages can choose to read FromDate/ToDate or EODDt.
+                parts.Add("FromDate=" + encodedDate);
+                parts.Add("ToDate=" + encodedDate);
+                parts.Add("EODDt=" + encodedDate);
+            }
+            if (!string.IsNullOrWhiteSpace(siteId))
+            {
+                var encodedSite = HttpUtility.UrlEncode(siteId);
+                parts.Add("SiteId=" + encodedSite);
+                parts.Add("SId=" + encodedSite);
+            }
+            if (parts.Count == 0) return url;
+            return url + sep + string.Join("&", parts);
+        }
         private static Dictionary<DateTime, List<InventoryReportModel>> GetTobaccoBackOfficeVarianceByDate(
             string siteId,
             DateTime fromDate,
@@ -234,7 +604,7 @@ namespace IMS.Report
             var dict = new Dictionary<DateTime, List<InventoryReportModel>>();
             try
             {
-                var cs = ConfigurationManager.ConnectionStrings["SwiftIMSPark"]?.ConnectionString;
+                var cs = ConfigurationManager.ConnectionStrings["SwiftIMS"]?.ConnectionString;
                 if (string.IsNullOrWhiteSpace(cs)) return dict;
 
                 using (var con = new SqlConnection(cs))
@@ -305,7 +675,7 @@ namespace IMS.Report
             var dict = new Dictionary<DateTime, List<InventoryReportModel>>();
             try
             {
-                var cs = ConfigurationManager.ConnectionStrings["SwiftIMSPark"]?.ConnectionString;
+                var cs = ConfigurationManager.ConnectionStrings["SwiftIMS"]?.ConnectionString;
                 if (string.IsNullOrWhiteSpace(cs)) return dict;
 
                 using (var con = new SqlConnection(cs))
@@ -362,7 +732,7 @@ namespace IMS.Report
             var dict = new Dictionary<DateTime, List<InventoryReportModel>>();
             try
             {
-                var cs = ConfigurationManager.ConnectionStrings["SwiftIMSPark"]?.ConnectionString;
+                var cs = ConfigurationManager.ConnectionStrings["SwiftIMS"]?.ConnectionString;
                 if (string.IsNullOrWhiteSpace(cs)) return dict;
 
                 using (var con = new SqlConnection(cs))
@@ -489,7 +859,7 @@ namespace IMS.Report
         {
             try
             {
-                if (r?.Table?.Columns == null) return null;
+                if (r == null || r.Table == null || r.Table.Columns == null) return null;
                 if (!r.Table.Columns.Contains(col)) return null;
                 return Convert.ToString(r[col]);
             }
@@ -573,18 +943,60 @@ namespace IMS.Report
             return dict;
         }
 
-        private static Dictionary<DateTime, TenderDetailParkModel> GroupSettlementByDate(IEnumerable<TenderDetailParkModel> items)
+        private static Dictionary<DateTime, ElectronicSalesReportModel> GroupSettlementByDate(IEnumerable<ElectronicSalesReportModel> items)
         {
-            var dict = new Dictionary<DateTime, TenderDetailParkModel>();
+            var dict = new Dictionary<DateTime, ElectronicSalesReportModel>();
             if (items == null) return dict;
 
             foreach (var it in items)
             {
                 if (it == null) continue;
-                if (!TryParseReportDate(it.StrSessionDate, out var dt)) continue;
+                if (!TryParseReportDate(it.VoucherDate, out var dt)) continue;
                 dt = dt.Date;
                 if (!dict.ContainsKey(dt))
                     dict[dt] = it;
+            }
+            return dict;
+        }
+
+        private static Dictionary<DateTime, BankReceiveReportModel> GroupBankDropByDate(IEnumerable<BankReceiveReportModel> items)
+        {
+            var dict = new Dictionary<DateTime, BankReceiveReportModel>();
+            if (items == null) return dict;
+            foreach (var it in items)
+            {
+                if (it == null) continue;
+                if (!TryParseReportDate(it.StrTransactionDate, out var dt)) continue;
+                dt = dt.Date;
+                if (!dict.ContainsKey(dt)) dict[dt] = it;
+            }
+            return dict;
+        }
+
+        private static Dictionary<DateTime, DepartmentSalesReportModel> GroupDepartmentSalesByDate(IEnumerable<DepartmentSalesReportModel> items)
+        {
+            var dict = new Dictionary<DateTime, DepartmentSalesReportModel>();
+            if (items == null) return dict;
+            foreach (var it in items)
+            {
+                if (it == null) continue;
+                if (!TryParseReportDate(it.SaleDocDate, out var dt)) continue;
+                dt = dt.Date;
+                if (!dict.ContainsKey(dt)) dict[dt] = it;
+            }
+            return dict;
+        }
+
+        private static Dictionary<DateTime, SummaryReportModel> GroupLottoPayoutByDate(IEnumerable<SummaryReportModel> items)
+        {
+            var dict = new Dictionary<DateTime, SummaryReportModel>();
+            if (items == null) return dict;
+            foreach (var it in items)
+            {
+                if (it == null) continue;
+                if (!TryParseReportDate(it.Date, out var dt)) continue;
+                dt = dt.Date;
+                if (!dict.ContainsKey(dt)) dict[dt] = it;
             }
             return dict;
         }

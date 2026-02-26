@@ -160,11 +160,11 @@ namespace IMS.EOD
                         dbamount = Convert.ToDecimal(item.DebitAmount);
                     if (!string.IsNullOrEmpty(item.PrincipalBalanceAmount))
                         PrincipalBalanceAmount = Convert.ToDecimal(item.PrincipalBalanceAmount);
-                    Query.ShowResult.DMLanguage("INSERT INTO BankTrans (SNO,TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES(1,'" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.TransactionType + "'," + dbamount + "," + cramount + ",'','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + item.AccountRtn + "','" + item.AccountNumber + "','BDropInv','" + item.CustomerReferenceNumber + "','" + item.BankReferenceNumber + "'," + PrincipalBalanceAmount + ")");
+                    if (!string.IsNullOrEmpty(item.TransactionDate))
+                        Query.ShowResult.DMLanguage("INSERT INTO BankTrans (TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES('" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.TransactionType + "'," + dbamount + "," + cramount + ",'','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + item.AccountRtn + "','" + item.AccountNumber + "','BDropInv','" + item.CustomerReferenceNumber + "','" + item.BankReferenceNumber + "'," + PrincipalBalanceAmount + ")");
                 }
                 BindGridview();
             }
-
         }
         private void CibcBankImport()
         {

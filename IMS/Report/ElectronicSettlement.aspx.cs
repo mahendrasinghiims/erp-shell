@@ -14,10 +14,9 @@ namespace IMS.Report
 {
     public partial class ElectronicSettlement : System.Web.UI.Page
     {
-        static IReport report;
+        private static IReport report { get { return new AllReportProvider(); } }
         protected void Page_Load(object sender, EventArgs e)
         {
-            report = new AllReportProvider();
         }
 
         [WebMethod]

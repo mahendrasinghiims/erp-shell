@@ -239,7 +239,7 @@
                                                     <asp:Label ID="hfSNo" runat="server" Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
-                                             <asp:TemplateField HeaderText="Disputed Transaction" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
+                                            <asp:TemplateField HeaderText="Disputed Transaction" HeaderStyle-HorizontalAlign="Center" ItemStyle-HorizontalAlign="Center">
                                                 <HeaderStyle Width="120px" />
                                                 <ItemStyle Width="120px" />
                                                 <ItemTemplate>
@@ -353,6 +353,64 @@
                                         </asp:GridView>
                                     </div>
                                 </div>
+                                <div style="margin-top: 20px;">
+                                    <asp:Label ID="lblDisputed" runat="server" Text=":: Disputed Records ::"
+                                        Style="font-size: 18px; color: #d9534f; font-weight: bold;"></asp:Label>
+                                </div>
+                                <div>
+                                    <div style="width: 100%; overflow: scroll; max-height: 700px">
+                                        <asp:GridView ID="gvDisputed" Width="600px" Height="150px" ShowHeader="true"
+                                            runat="server" AutoGenerateColumns="false"
+                                            CssClass="table table-bordered">
+                                            <EmptyDataTemplate>
+                                                <div class="text-center">No record found</div>
+                                            </EmptyDataTemplate>
+                                            <Columns>
+                                                <asp:TemplateField HeaderText="SNo">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblSNo" runat="server" Width="50px"
+                                                            Text='<%# Container.DataItemIndex+1 %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Bank Name" DataField="Bank" />
+                                                <asp:BoundField HeaderText="Transaction Date"
+                                                    DataField="TransactionDate" />
+                                                <asp:TemplateField HeaderText="Description"
+                                                    HeaderStyle-Width="200px">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblDesc" runat="server"
+                                                            Text='<%#Eval("Description")%>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Vendor Name" DataField="VendorDesc"
+                                                    HeaderStyle-Wrap="false" FooterStyle-Wrap="false"
+                                                    ItemStyle-Wrap="false" />
+                                                <asp:BoundField HeaderText="Debit" DataField="BDebit" />
+                                                <asp:BoundField HeaderText="Credit" DataField="BCredit" />
+                                                <asp:BoundField HeaderText="Cheque No" DataField="BCheque" />
+                                                <asp:TemplateField HeaderText="Direct Reconcile">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="lblReconcile" runat="server"
+                                                            Text='<%# Eval("DirConcile") %>'></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:BoundField HeaderText="Reconcile Amount"
+                                                    DataField="TotalAmt" />
+                                                <asp:TemplateField HeaderText="Action">
+                                                    <ItemTemplate>
+                                                        <i class="fa fa-remove" id="iClearDisputed"></i>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                                <asp:TemplateField HeaderText="">
+                                                    <ItemTemplate>
+                                                        <asp:Label ID="hfSNoRe" runat="server" CssClass="hfSNo"
+                                                            Text='<%# Eval("SNo") %>' ForeColor="White"></asp:Label>
+                                                    </ItemTemplate>
+                                                </asp:TemplateField>
+                                            </Columns>
+                                        </asp:GridView>
+                                    </div>
+                                </div>
                                 <div style="width: 100%; max-height: 700px">
                                     <asp:Button ID="tblUpdate" runat="server" CssClass="btn btn-primary" Text="Update Records" OnClick="tblUpdate_Click"></asp:Button>
                                 </div>
@@ -405,6 +463,9 @@
             }
             var ddlSite = $("[id*=ddlSite]");
             var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
             var frdt = $("#txtDate").val();
@@ -424,7 +485,13 @@
                     var row1 = "";
                     var flag = 1;
                     for (var key in data) {
-                        row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
+                        var isReconciled = data[key]["ReconcileStatus"] == "1";
+                        if (isReconciled) {
+                            row1 = "<tr><td><span class='label label-success'>Reconciled</span></td>";
+                        } else {
+                            row1 = "<tr><td><input type=checkbox id=chk1 onclick='calculatebankAmount()'></td>";
+                        }
+
                         var date = "";
                         var bankDropId = "";
                         for (var k in data[key]) {
@@ -533,6 +600,11 @@
         $(document).on("click", "[id*=iBankPay]", function (ele) {
             debugger;
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var ddlSite = $("[id*=ddlSite]");
             var selectedText = ddlSite.find("option:selected").text();
@@ -556,7 +628,12 @@
                     row1 = "";
                     var flag = 1;
                     for (var key in data) {
-                        row1 = "<tr><td><input type=checkbox id=chk1 ></td>";
+                        var isReconciled = data[key]["ReconcileStatus"] == "1";
+                        if (isReconciled) {
+                            row1 = "<tr><td><span class='label label-success'>Reconciled</span></td>";
+                        } else {
+                            row1 = "<tr><td><input type=checkbox id=chk1 onclick='calculatebankAmount()'></td>";
+                        }
                         for (var k in data[key]) {
                             //row1 = row1 + '</td><td>' + data[key][k] + '</td>';
                             if (k === "InvoiceNo") {
@@ -672,7 +749,7 @@
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
-                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Credit Card Name</label></th></tr>');
+                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Credit Card Name</label></th><th><label style="font-size:16px;">Description</label></th><th><label style="font-size:16px;">Amount</label></th><th><label style="font-size:16px;">ID</label></th><th><label style="font-size:16px;">Status</label></th></tr>');
                     row = "";
                     row1 = "";
                     var flag = 1;
@@ -819,6 +896,11 @@
         });
         $(document).on("click", "[id*=lblReConBankDropId]", function (ele) {
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(8).find("span").eq(0).html();
             $.ajax({
@@ -887,6 +969,11 @@
         });
         $(document).on("click", "[id*=lblReConInvId]", function (ele) {
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var eid = row.find("td").eq(9).find("span").eq(0).html();
             $.ajax({
@@ -1003,6 +1090,11 @@
         $(document).on("click", "[id*=iToBank]", function (ele) {
             debugger;
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
             var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
@@ -1206,6 +1298,11 @@
         $(document).on("click", "[id*=iFrBank]", function (ele) {
             debugger;
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
             var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
@@ -1309,6 +1406,11 @@
         $(document).on("click", "[id*=iFrBank1]", function (ele) {
             var row = $(this).closest("tr");
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             var row = $(this).closest("tr");
             var date = $(row[0].cells[2]).find("span").text().trim(); // e.g., "02-Apr-2025"
             var eid = row.find("td").eq(16).find("span").eq(0).html() + "|" + date + "|" + sid;
@@ -1427,6 +1529,11 @@
         $(document).on("click", "[id*=iSattlement]", function (ele) {
             debugger;
             var sid = '<%= Session["SId"] %>';
+            var ddlSite = $("[id*=ddlSite]");
+            var siteid = ddlSite.val();
+            if (sid == "0") {
+                sid = siteid;
+            }
             $("#divamt").hide();
             var row = $(this).closest("tr");
             var eids = row.find("td").eq(16).find("span").eq(0).html();
@@ -1448,7 +1555,13 @@
                     var row1 = "";
                     var tid = 0;
                     for (var key in data) {
-                        row1 = "<tr><td><input type='checkbox' id='chk1' onclick='calculateAmount()'></td>";
+                        var isReconciled = data[key]["ReconcileStatus"] == "1";
+                        if (isReconciled) {
+                            row1 = "<tr><td><span class='label label-success'>Reconciled</span></td>";
+                        } else {
+                            row1 = "<tr><td><input type='checkbox' id='chk1' onclick='calculateAmount()'></td>";
+                        }
+                        //row1 = "<tr><td><input type='checkbox' id='chk1' onclick='calculateAmount()'></td>";
                         for (var k in data[key]) {
                             if (k === "TenderNewID") {
                                 var url = "/EOD/TenderDetailsNew.aspx?sid=" + sid + "&dt=" + encodeURIComponent(data[key]["TenderNewID"]) + "&tid=" + encodeURIComponent(data[key]["TenderNewID"]);
@@ -1575,6 +1688,30 @@
                     alert(response.responseText);
                 }
             });
+        });
+        $(document).on("click", "[id*=iClearDisputed]", function (ele) {
+            var row = $(this).closest("tr");
+            var eid = row.find(".hfSNo").html();
+           
+            eid = eid;// + "|" + Crretid;
+            $.ajax({
+                type: "POST",
+                url: "/EOD/ConsolidateBankStatement.aspx/ClearDisputed",
+                data: '{eid: "' + eid + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "Json",
+                success: function (response) {
+                    alert('This Record Successfully Unreconciled');
+                    location.reload();
+                },
+                failure: function (response) {
+                    alert(response.responseText);
+                },
+                error: function (response) {
+                    alert(response.responseText);
+                }
+            });
+
         });
     </script>
     <script type="text/javascript">

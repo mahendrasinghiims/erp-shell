@@ -19,6 +19,7 @@ namespace IMS.EOD
         private SqlDatabase db;
         DataTable ConsoTable = new DataTable();
         DataTable ConsoTable2 = new DataTable();
+        DataTable ConsoTableDisputed = new DataTable();
         static string DateFrom, DateTo;
         static string SIte = "";
         protected void Page_Load(object sender, EventArgs e)
@@ -85,7 +86,7 @@ namespace IMS.EOD
                 GridView1.DataSource = GridView1.EmptyDataText;
                 GridView1.DataBind();
             }
-            ConsoTable2 = Query.ShowResult.FetchDataTable("SELECT [SNo],REPLACE(CONVERT(varchar(20),[TransactionDate], 106),' ','-') AS [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[BankDropId],[TotalAmt],[Bank],[InvoiceId],[InvoiceReturnId],[CreditCardSNo],[FrBank],[ToBank],[SattlementNo],[DirConcile],SiteId FROM [BankTranSave] WHERE [TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND [BStatus]='" + "1" + "' AND SIteId='" + ddlSite.SelectedValue + "' ORDER BY [TransactionDate]");// AND [TransactionType]='" + "BDropInv" + "'
+            ConsoTable2 = Query.ShowResult.FetchDataTable("SELECT [SNo],REPLACE(CONVERT(varchar(20),[TransactionDate], 106),' ','-') AS [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[BankDropId],[TotalAmt],[Bank],[InvoiceId],[InvoiceReturnId],[CreditCardSNo],[FrBank],[ToBank],[SattlementNo],[DirConcile],SiteId FROM [BankTranSave] WHERE [TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' AND [BStatus]='" + "1" + "' AND SIteId='" + ddlSite.SelectedValue + "' AND ISNULL([DirConcile],'') <> 'Disputed Reconciled'  ORDER BY [TransactionDate]");
             if (ConsoTable2 != null)
             {
                 gvRecon2.DataSource = ConsoTable2;
@@ -96,6 +97,17 @@ namespace IMS.EOD
             {
                 gvRecon2.DataSource = GridView1.EmptyDataText;
                 gvRecon2.DataBind();
+            }
+            ConsoTableDisputed = Query.ShowResult.FetchDataTable("SELECT [SNo],REPLACE(CONVERT(varchar(20),[TransactionDate], 106),' ','-') AS [TransactionDate],[Description],[VendorDesc],[BDebit],[BCredit],[BCheque],[TotalAmt],[Bank],[DirConcile],SiteId FROM [BankTranSave] WHERE [TransactionDate] BETWEEN '" + txtDate.Text + "' AND '" + txtToDate.Text + "' and [Bank]='" + ddlbank.SelectedValue + "' AND [BStatus]='1' AND SIteId='" + ddlSite.SelectedValue + "' AND [DirConcile] = 'Disputed Reconciled' ORDER BY [TransactionDate]");
+            if (ConsoTableDisputed != null)
+            {
+                gvDisputed.DataSource = ConsoTableDisputed;
+                gvDisputed.DataBind();
+            }
+            else
+            {
+                gvDisputed.DataSource = GridView1.EmptyDataText;
+                gvDisputed.DataBind();
             }
             if (ConsoTable != null && ConsoTable2 != null)
             {
@@ -126,7 +138,8 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID],SaleDocDate As BankDropDate FROM [tbl_EODBankDrop] WHERE  ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' Order BY BankDropDate DESC");
+                //strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID],SaleDocDate As BankDropDate FROM [tbl_EODBankDrop] WHERE  ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' Order BY BankDropDate DESC");
+                strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID],[SaleDocDate]AS SaleDate, ISNULL(ReconcileStatus, 0) as ReconcileStatus FROM [tbl_EODBankDrop] WHERE SiteID='" + _employeeId[3] + "' AND [SaleDocDate] >= DATEADD(month, -6, GETDATE()) order by SaleDate desc");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
@@ -229,7 +242,21 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID],InvoiceDate As InvDate FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID],InvoiceDate As InvDate FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],InvoiceTotalAmount*(-1) AS[InvoiceTotalAmount],InvoiceID AS[InvoiceID],InvoiceDate AS invDate FROM tbl_otherinvoice WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND Siteid='" + _employeeId[3] + "' Order By InvDate DESC");
+                strBuilder.Append(@"
+                    SELECT [InvoiceNo], convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate], [dbo].[udf_VendorById]([VendorID]) AS [VendorID], [InvoiceTotalAmount], [InvoiceID], InvoiceDate AS invDate, ISNULL(ReconcileStatus, 0) as ReconcileStatus 
+                    FROM [tbl_Invoice] 
+                    WHERE SiteID='" + _employeeId[3] + @"' AND InvoiceDate >= DATEADD(month, -6, GETDATE())
+                    UNION ALL 
+                    SELECT [InvoiceNo], convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate], '' AS [VendorID], [TotalInvoiceAmount]*(-1) AS [InvoiceTotalAmount], [ReturnInventoryID] AS [InvoiceID], InvoiceDate AS invDate, ISNULL(ReconcileStatus, 0) as ReconcileStatus 
+                    FROM [Tbl_ReturnInventory] 
+                    WHERE SiteCode='" + _employeeId[3] + @"' AND InvoiceDate >= DATEADD(month, -6, GETDATE())
+                    UNION ALL 
+                    SELECT [InvoiceNo], convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate], [dbo].[udf_VendorById]([VendorID]) AS [VendorID], InvoiceTotalAmount*(-1) AS [InvoiceTotalAmount], InvoiceID AS [InvoiceID], InvoiceDate AS invDate, ISNULL(ReconcileStatus, 0) as ReconcileStatus 
+                    FROM tbl_otherinvoice 
+                    WHERE Siteid='" + _employeeId[3] + @"' AND InvoiceDate >= DATEADD(month, -6, GETDATE())
+                    ORDER BY invDate DESC");
+
+                //strBuilder.Append("SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],[InvoiceTotalAmount],[InvoiceID],InvoiceDate As InvDate FROM [tbl_Invoice] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteID='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],'' AS[VendorID],[TotalInvoiceAmount]*(-1) AS[InvoiceTotalAmount],[ReturnInventoryID] AS[InvoiceID],InvoiceDate As InvDate FROM [Tbl_ReturnInventory] WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND SiteCode='" + _employeeId[3] + "' UNION ALL SELECT [InvoiceNo],convert(varchar(15),[InvoiceDate],106) AS [InvoiceDate],[dbo].[udf_VendorById]([VendorID]) AS [VendorID],InvoiceTotalAmount*(-1) AS[InvoiceTotalAmount],InvoiceID AS[InvoiceID],InvoiceDate AS invDate FROM tbl_otherinvoice WHERE ([ReconcileStatus] IS NULL OR [ReconcileStatus]=0) AND Siteid='" + _employeeId[3] + "' Order By InvDate DESC");
                 //strBuilder.Append("SELECT convert(varchar(15),[SaleDocDate],106) AS [SaleDocDate],[Bank],[Particular],[ActualBankDropAmount],[BankDropID] FROM [tbl_EODBankDrop] WHERE [SaleDocDate] BETWEEN '" + _employeeId[1].ToString() + "' AND '" + _employeeId[2].ToString() + "'");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
@@ -348,7 +375,12 @@ namespace IMS.EOD
                 //cmd.CommandType = CommandType.StoredProcedure;
                 con.Open();
                 StringBuilder strBuilder = new StringBuilder();
-                strBuilder.Append("SELECT [dbo].[udf_Site]([SiteId]) AS [SiteId],Particular as [CrCardNm] FROM [CreditCardMaster] ORDER BY [SiteId],[CrCardNm]");
+                //strBuilder.Append("SELECT [dbo].[udf_Site]([SiteId]) AS [SiteId],Particular as [CrCardNm] FROM [CreditCardMaster] ORDER BY [SiteId],[CrCardNm]");
+                strBuilder.Append(@"
+                    SELECT convert(varchar(15),[TransactionDate], 106) AS [TransactionDate], [Bank], [Description], [BDebit], [SNo], ISNULL(CrStatus, 0) as ReconcileStatus 
+                    FROM [CreditCard] 
+                    WHERE TransactionDate >= DATEADD(month, -6, GETDATE()) 
+                    ORDER BY TransactionDate DESC");
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
@@ -1070,10 +1102,10 @@ namespace IMS.EOD
                 StringBuilder strBuilder = new StringBuilder();
                 if (_employeeId[2] == "C11490")
                 {
-                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode ='" + _employeeId[2] + "' order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "'
+                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID,ISNULL(ReconcileStatus, 0) as ReconcileStatus  from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode ='" + _employeeId[2] + "' AND TenderDetailNew.SaleDocDate >= DATEADD(month, -6, GETDATE()) order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "'
                 }
                 else
-                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode in('C11487','C11488','C11489') order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "' 
+                    strBuilder.Append("select convert(varchar(15), TenderDetailNew.SaleDocDate,106) AS SaleDocDate,FInalSettlement,tbl_Site.SiteName,TenderDetailNew.TenderNewID, ISNULL(ReconcileStatus, 0) as ReconcileStatus  from TenderDetailNew INNER JOIN tbl_site ON  TenderDetailNew.SiteCode=tbl_site.SiteCode where TenderDetailNew.SiteCode in('C11487','C11488','C11489')  AND TenderDetailNew.SaleDocDate >= DATEADD(month, -6, GETDATE())  order by TenderDetailNew.SaleDocDate desc");//and SaleDocDate BETWEEN '" + DateFrom + "' AND '" + DateTo + "' 
                 string sqlQuery = strBuilder.ToString();
                 using (SqlCommand command = new SqlCommand(sqlQuery, con))
                 {
@@ -1093,6 +1125,16 @@ namespace IMS.EOD
                 }
                 parentRow.Add(childRow);
             }
+            return jsSerializer.Serialize(parentRow);
+        }
+
+        [System.Web.Services.WebMethod]
+        public static string ClearDisputed(string eid)
+        {
+            string id = eid;
+            Query.ShowResult.DMLanguage("DELETE FROM [BankTranSave] WHERE [SNo]='" + id + "'");
+            JavaScriptSerializer jsSerializer = new JavaScriptSerializer();
+            List<Dictionary<string, object>> parentRow = new List<Dictionary<string, object>>();
             return jsSerializer.Serialize(parentRow);
         }
 

@@ -42,9 +42,14 @@
         }
 
         /* Report: highlight negative Diff/Difference values */
-        .neg-diff {
-            background-color: #ffe5e5 !important;
-            color: #b00020 !important;
+        .neg-diff, .neg-diff *, .diff-negative, .diff-negative * {
+            color: red !important;
+            font-weight: 700 !important;
+        }
+
+        /* Report: highlight positive Diff/Difference values */
+        .pos-diff, .pos-diff *, .diff-positive, .diff-positive * {
+            color: green !important;
             font-weight: 700 !important;
         }
 
@@ -484,98 +489,102 @@
             (function () {
                 function isReportPage() {
                     try {
-                        return (window.location && window.location.pathname || "").toLowerCase().indexOf("/report/") >= 0;
+                        var path = (window.location && window.location.pathname || "").toLowerCase();
+                        return path.indexOf("/report/") >= 0 || path.indexOf("/reports/") >= 0 || path.indexOf("/eod/") >= 0;
                     } catch (e) {
-                        return false;
+                        return true;
                     }
                 }
 
                 function parseCellNumber(text) {
                     if (!text) return null;
                     var s = String(text).trim();
-                    if (!s) return null;
+                    if (!s || s === "-") return null;
 
-                    // Treat (123.45) as negative
                     var negative = false;
                     s = s.replace(/\s+/g, "");
                     if (s.length >= 2 && s.charAt(0) === "(" && s.charAt(s.length - 1) === ")") {
                         negative = true;
                         s = s.substring(1, s.length - 1);
                     }
+                    if (s.charAt(0) === "-") {
+                        negative = true;
+                        s = s.substring(1);
+                    }
 
-                    // Remove common formatting
                     s = s.replace(/[$,]/g, "");
-
                     var n = parseFloat(s);
                     if (isNaN(n)) return null;
-                    return negative ? -n : n;
+                    return negative ? -Math.abs(n) : n;
                 }
 
-                function highlightNegativeDiffs() {
-                    if (!isReportPage()) return;
-
-                    var tables = document.querySelectorAll("table");
-                    for (var t = 0; t < tables.length; t++) {
-                        var table = tables[t];
-
-                        // Find the first row that has THs (GridView often doesn't render <thead>)
-                        var headerTh = table.querySelector("th");
-                        if (!headerTh) continue;
-                        var headerRow = headerTh.closest ? headerTh.closest("tr") : headerTh.parentNode;
-                        if (!headerRow || !headerRow.children) continue;
-
-                        var diffIdx = [];
-                        for (var i = 0; i < headerRow.children.length; i++) {
-                            var th = headerRow.children[i];
-                            var headerText = (th.innerText || th.textContent || "").trim().toLowerCase();
-                            if (!headerText) continue;
-                            if (headerText.indexOf("diff") >= 0 || headerText.indexOf("difference") >= 0) {
-                                diffIdx.push(i);
-                            }
-                        }
-                        if (!diffIdx.length) continue;
-
-                        // Prefer tbody rows if present; otherwise scan all rows but skip header rows (rows containing TH)
-                        var rows = [];
-                        if (table.tBodies && table.tBodies.length && table.tBodies[0].rows) {
-                            rows = table.tBodies[0].rows;
-                        } else if (table.rows) {
-                            rows = table.rows;
-                        }
-
-                        for (var r = 0; r < rows.length; r++) {
-                            var row = rows[r];
-                            if (!row || !row.cells) continue;
-                            if (row.querySelector && row.querySelector("th")) continue;
-
-                            for (var d = 0; d < diffIdx.length; d++) {
-                                var idx = diffIdx[d];
-                                if (idx < 0 || idx >= row.cells.length) continue;
-
-                                var cell = row.cells[idx];
-                                if (!cell) continue;
-
-                                var val = parseCellNumber(cell.innerText || cell.textContent);
-                                if (val !== null && val < 0) {
-                                    if (cell.classList) cell.classList.add("neg-diff");
-                                    else cell.className = (cell.className ? (cell.className + " ") : "") + "neg-diff";
-                                } else {
-                                    // keep idempotent when re-running after ajax
-                                    if (cell.classList) cell.classList.remove("neg-diff");
-                                    else cell.className = (cell.className || "").replace(/\bneg-diff\b/g, "").trim();
-                                }
-                            }
-                        }
+                function applyElementColor(el) {
+                    var $el = $(el);
+                    var txt = $el.text().trim();
+                    if (!txt || txt === "-" || txt === "0" || txt === "0.00") {
+                        $el.removeClass("diff-negative diff-positive neg-diff pos-diff");
+                        return;
+                    }
+                    var val = parseCellNumber(txt);
+                    $el.removeClass("diff-negative diff-positive neg-diff pos-diff");
+                    if (val !== null && !isNaN(val)) {
+                        if (val < 0) $el.addClass("diff-negative neg-diff");
+                        else if (val > 0) $el.addClass("diff-positive pos-diff");
                     }
                 }
 
-                if (!isReportPage()) return;
+                function colorizeCell(cell) {
+                    var $cell = $(cell);
+                    var valRows = $cell.find(".val-row");
+                    if (valRows.length > 0) {
+                        valRows.each(function() { applyElementColor(this); });
+                    } else {
+                        applyElementColor(cell);
+                    }
+                }
 
-                // Initial pass + re-run after any jQuery ajax completes (many reports bind tables via ajax)
+                window.applyReportNegativeDiffColors = function (scope) {
+                    var $scope = $(scope || document);
+                    $scope.find('.report-diff, .diff-col, .neg-diff, .pos-diff').each(function() {
+                        colorizeCell(this);
+                    });
+
+                    // Auto-detect tables if scope is document or a table
+                    var $tables = $scope.is('table') ? $scope : $scope.find('table');
+                    $tables.each(function() {
+                        var table = this;
+                        var $rows = $(table).find('tr');
+                        if (!$rows.length) return;
+
+                        var diffCols = [];
+                        // Scan headers (including multi-row headers)
+                        $(table).find('th').each(function() {
+                            var txt = $(this).text().trim().toLowerCase();
+                            if (txt.indexOf("diff") >= 0 || txt.indexOf("difference") >= 0) {
+                                // For complex tables, we check the class of the data cells too
+                                // But for simple ones, we can use column index
+                                var idx = this.cellIndex;
+                                if (diffCols.indexOf(idx) === -1) diffCols.push(idx);
+                            }
+                        });
+
+                        $rows.each(function() {
+                            var row = this;
+                            if ($(row).find('th').length) return; // skip header rows
+                            $(row).find('td').each(function(idx) {
+                                if (diffCols.indexOf(idx) >= 0 || $(this).hasClass('report-diff')) {
+                                    colorizeCell(this);
+                                }
+                            });
+                        });
+                    });
+                };
+
                 $(function () {
-                    highlightNegativeDiffs();
+                    if (!isReportPage()) return;
+                    window.applyReportNegativeDiffColors();
                     $(document).ajaxComplete(function () {
-                        window.setTimeout(highlightNegativeDiffs, 0);
+                        window.setTimeout(function() { window.applyReportNegativeDiffColors(); }, 200);
                     });
                 });
             })();
