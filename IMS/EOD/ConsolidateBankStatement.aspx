@@ -4,10 +4,45 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
     <link href="../dist/css/jquery-ui.css" rel="stylesheet" />
     <style type="text/css">
-        .gridview th, .gridview td {
-            border: 1px solid #ccc !important;
-        }
-    </style>
+                .gridview th {
+                    position: sticky;
+                    top: 0;
+                    background-color: #006699 !important;
+                    color: white !important;
+                    z-index: 10;
+                    border-right: 1px solid #ccc !important;
+                    border-bottom: 1px solid #ccc !important;
+                    background-clip: padding-box;
+                    text-align: center;
+                    white-space: nowrap;
+                    box-sizing: border-box !important;
+                    padding: 8px !important;
+                }
+
+                .gridview td {
+                    border-right: 1px solid #ccc !important;
+                    border-bottom: 1px solid #ccc !important;
+                    box-sizing: border-box !important;
+                    padding: 8px !important;
+                    vertical-align: middle;
+                }
+
+                .gridview {
+                    border-collapse: separate !important;
+                    border-spacing: 0;
+                    width: 2020px !important;
+                    table-layout: fixed;
+                    border-top: 1px solid #ccc !important;
+                    border-left: 1px solid #ccc !important;
+                }
+
+                .grid-container {
+                    width: 100%;
+                    max-height: 700px;
+                    overflow: auto;
+                    position: relative;
+                }
+            </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="content-wrapper" style="min-height: 560px;">
@@ -272,7 +307,7 @@
                                     <asp:Label ID="lblReConcile" runat="server" Text=":: Reconciled Records ::" Style="font-size: 18px; color: #367FA9; font-weight: bold;"></asp:Label>
                                 </div>
                                 <div>
-                                    <div style="width: 100%; overflow: scroll; max-height: 700px">
+                                    <div style="width: 100%; overflow: auto; max-height: 700px">
                                         <asp:GridView ID="gvRecon2" Width="600px" Height="150px" ShowHeader="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered">
                                             <EmptyDataTemplate>
                                                 <div class="text-center">No record found</div>
@@ -740,16 +775,15 @@
             var eid = row.find("td").eq(16).find("span").eq(0).html();
             $.ajax({
                 type: "POST",
-                url: "/EOD/ConsolidateBankStatement.aspx/GetCreditCard",
+                url: "/EOD/ConsolidateBankStatement.aspx/GetCreditCardList",
                 data: '{eid: "' + eid + '" }',
                 contentType: "application/json; charset=utf-8",
                 dataType: "Json",
                 success: function (response) {
-                    $('#dialogSearchWrapper').empty();
                     $('#tbl_rpt thead').empty();
                     $('#tbl_rpt tbody').empty();
                     var data = JSON.parse(response.d);
-                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Site Name</label></th><th><label style="font-size:16px;">Credit Card Name</label></th><th><label style="font-size:16px;">Description</label></th><th><label style="font-size:16px;">Amount</label></th><th><label style="font-size:16px;">ID</label></th><th><label style="font-size:16px;">Status</label></th></tr>');
+                    $('#tbl_rpt thead').append('<tr><th><label style="font-size:16px;">Select</label></th><th><label style="font-size:16px;">Credit Card No</label></th><th><label style="font-size:16px;">Credit Card Name</label></th></tr>');
                     row = "";
                     row1 = "";
                     var flag = 1;
@@ -1713,80 +1747,5 @@
             });
 
         });
-    </script>
-    <script type="text/javascript">
-        var GridId = "<%=GridView1.ClientID %>";
-        var ScrollHeight = 300;
-        window.onload = function () {
-            var grid = document.getElementById(GridId);
-            if (!grid) return;
-
-            var gridWidth = grid.offsetWidth;
-            var headerCellWidths = [];
-            var headerCells = grid.getElementsByTagName("TH");
-            var dataCells = grid.rows.length > 1 ? grid.rows[1].cells : [];
-
-            // Get widths of header cells
-            for (var i = 0; i < headerCells.length; i++) {
-                headerCellWidths[i] = headerCells[i].offsetWidth;
-            }
-
-            // Create wrapper div
-            var parentDiv = grid.parentNode;
-            var wrapperDiv = document.createElement("div");
-            wrapperDiv.style.position = "relative";
-            parentDiv.insertBefore(wrapperDiv, grid);
-
-            // Create header table
-            var headerTable = document.createElement("table");
-            headerTable.className = grid.className;
-            headerTable.style.cssText = grid.style.cssText;
-            headerTable.style.width = gridWidth + "px";
-            headerTable.style.tableLayout = "fixed";
-
-            // Clone header row
-            var headerRow = grid.rows[0].cloneNode(true);
-            var thead = document.createElement("thead");
-            thead.appendChild(headerRow);
-            headerTable.appendChild(thead);
-
-            // Set widths for both header and data cells
-            for (var i = 0; i < headerCells.length; i++) {
-                var width = Math.max(headerCellWidths[i], dataCells[i] ? dataCells[i].offsetWidth : 0);
-                headerRow.cells[i].style.width = width + "px";
-
-                // Set the same width for all cells in that column
-                for (var j = 0; j < grid.rows.length; j++) {
-                    if (grid.rows[j].cells[i]) {
-                        grid.rows[j].cells[i].style.width = width + "px";
-                    }
-                }
-            }
-
-            // Create scrollable container
-            var scrollDiv = document.createElement("div");
-            scrollDiv.style.overflow = "auto";
-            scrollDiv.style.maxHeight = ScrollHeight + "px";
-            scrollDiv.style.width = gridWidth + "px";
-            scrollDiv.style.position = "relative";
-
-            // Setup header div
-            var headerDiv = document.createElement("div");
-            headerDiv.style.position = "relative";
-            headerDiv.appendChild(headerTable);
-
-            // Remove original header
-            grid.deleteRow(0);
-
-            // Append elements
-            wrapperDiv.appendChild(headerDiv);
-            scrollDiv.appendChild(grid);
-            wrapperDiv.appendChild(scrollDiv);
-
-            // Sync horizontal scroll
-            scrollDiv.addEventListener("scroll", function () {
-                headerDiv.scrollLeft = scrollDiv.scrollLeft;
-            });
-        }
-    </script>
+    </script>    
 </asp:Content>

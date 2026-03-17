@@ -35,7 +35,7 @@ namespace IMSCommon.Interfaces
         TimesheetReportModel GetTimesheetReport(int companyId, string siteCode,
                                 int year=0, int month=0, string empId = "");
         List<EmployeeModelDropdown> GetEmployeeFromClockinNew(string siteCode, int month, int year);
-        List<PayrollCompanyModel> GetCompanyForDropdown();
+        List<SiteCompanyModel> GetCompanyForDropdown();
         List<SiteCommonModel> GetSiteByCompanyNameForDropdown(string companyName = "");
         List<EmployeeModelDropdown> GetEmployeeFromClockin(int companyId, string siteCode);
         List<PayrollReportModel> GetPayrollReport(int payrollCompanyId, int year, int month, string CompId = "", string empId = "");

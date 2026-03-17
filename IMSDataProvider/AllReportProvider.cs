@@ -905,25 +905,35 @@ namespace IMSDataProvider
             { string errorMsg = ex.Message; return new List<EmployeeModelDropdown>(); }
         }
         #endregion
-        public List<PayrollCompanyModel> GetCompanyForDropdown()
+        public List<SiteCompanyModel> GetCompanyForDropdown()
         {
-            using (RetailERPEntities db = new RetailERPEntities())
+            //using (RetailERPEntities db = new RetailERPEntities())
+            //{
+            //    try
+            //    {
+            //        List<PayrollCompanyModel> lstEmployee = db.tbl_PayrollCompany
+            //                    .Select(cc => new PayrollCompanyModel
+            //                    {
+            //                        PayrollCompanyId = cc.PayrollCompanyId,
+            //                        PayrollCompanyName = cc.PayrollCompanyName
+            //                    }).ToList();
+            //        return lstEmployee;
+            //    }
+            //    catch (Exception ex)
+            //    {
+            //        return new List<PayrollCompanyModel>();
+            //    }
+            //}
+
+            try
             {
-                try
-                {
-                    List<PayrollCompanyModel> lstEmployee = db.tbl_PayrollCompany
-                                .Select(cc => new PayrollCompanyModel
-                                {
-                                    PayrollCompanyId = cc.PayrollCompanyId,
-                                    PayrollCompanyName = cc.PayrollCompanyName
-                                }).ToList();
-                    return lstEmployee;
-                }
-                catch (Exception ex)
-                {
-                    return new List<PayrollCompanyModel>();
-                }
+                var _proc = @"usp_GetCompany";
+                var queryResult = ExecuteSQLQueryToList<SiteCompanyModel>(_proc);
+                return queryResult;
             }
+            catch (Exception ex)
+            { string errorMsg = ex.Message; return new List<SiteCompanyModel>(); }
+
         }
         public List<SiteCommonModel> GetSiteByCompanyNameForDropdown(string companyName = "")
         {
