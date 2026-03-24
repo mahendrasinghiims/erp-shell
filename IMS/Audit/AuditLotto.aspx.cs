@@ -232,7 +232,11 @@ namespace IMS.Audit
                 TextBox txtFBalanceStock = (TextBox)gvTLotto.FooterRow.FindControl("lblFBalanceStock");
                 txtFStockInhand.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.StockInHand).ToString();
                 txtFBalanceStock.Text = voucherRecord.SalesDocVoucherItemList.Sum(cc => cc.BalanceQuantity).ToString();
-                txtInit.Text = voucherRecord.App1Comment.Replace("'","");
+                //txtInit.Text = voucherRecord.App1Comment.Replace("'","");
+                if (voucherRecord != null && txtInit != null)
+                {
+                    txtInit.Text = (voucherRecord.App1Comment ?? "").Replace("'", "");
+                }
                 DataTable dtCon = Query.ShowResult.FetchDataTable("EXEC usp_GetCStoreStatus '" + txtDate.Text + "','" + Session["SId"].ToString() + "'");
                 if (voucherRecord.SalesDocVoucherItemList.Count > 0)
                 {
@@ -559,7 +563,7 @@ namespace IMS.Audit
         //        salesDocVoucherModel.StrSaleDocDate = txtDate.Text;
         //        salesDocVoucherModel.InitiateBy = Session["EId"].ToString();
         //        if (!string.IsNullOrEmpty(txtInit.Text))
-        //            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim();
+        //            salesDocVoucherModel.InitiateComment = txtInit.Text.Trim().Replace("'","");
         //        salesDocVoucherModel.App1 = arr[0].ToString();
         //        //if (!string.IsNullOrEmpty(txtApp1.Text))
         //        //    salesDocVoucherModel.App1Comment = txtApp1.Text.Trim();
@@ -813,11 +817,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text.Trim().Replace("'", "") + "', Status=3,IsApproved=1,App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App2Comment='" + txtInit.Text + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=0,App2Comment='" + txtInit.Text.Trim().Replace("'", "") + "', Status=3,IsApproved=1,App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "', ApprovedDate='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "' where  SalesDocID=" + Pk_SalesDocId;
                 }
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
@@ -846,11 +850,11 @@ namespace IMS.Audit
 
                 if (Session["mRoleID"].ToString() == "3") // For Auditor Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App1Comment='" + txtInit.Text.Trim() + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App1Comment='" + txtInit.Text.Trim().Replace("'","") + "',App1Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
                 }
                 else if (Session["mRoleID"].ToString() == "4")// for Management Role
                 {
-                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App2Comment='" + txtInit.Text.Trim() + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update Tbl_SalesDocVoucher set IsReturned=1,App2Comment='" + txtInit.Text.Trim().Replace("'","") + "',App2Date='" + System.DateTime.Now.ToString("yyyy-MM-dd") + "',Status=1 where  SalesDocID=" + Pk_SalesDocId;
                 }
 
                 cmd = new SqlCommand(sql, contran);
@@ -996,7 +1000,7 @@ namespace IMS.Audit
             try
             {
 
-                sql = "update tbl_SalesDocVoucher set IsReturned=0,InitiateComment='" + txtInit.Text + "', Status=4 where  SalesDocID=" + Pk_SalesDocId;
+                sql = "update tbl_SalesDocVoucher set IsReturned=0,InitiateComment='" + txtInit.Text.Trim().Replace("'", "") + "', Status=4 where  SalesDocID=" + Pk_SalesDocId;
                 cmd = new SqlCommand(sql, contran);
                 cmd.Transaction = tran;
                 cmd.ExecuteNonQuery();
@@ -1104,7 +1108,7 @@ namespace IMS.Audit
                 try
                 {
 
-                    sql = "update tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text + "', Status=2 where  SalesDocID=" + Pk_SalesDocId;
+                    sql = "update tbl_SalesDocVoucher set IsReturned=0,App1Comment='" + txtInit.Text.Trim().Replace("'", "") + "', Status=2 where  SalesDocID=" + Pk_SalesDocId;
                     cmd = new SqlCommand(sql, contran);
                     cmd.Transaction = tran;
                     cmd.ExecuteNonQuery();
@@ -1131,7 +1135,7 @@ namespace IMS.Audit
             try
             {
                 sql = "";
-                sql = "EXEC [dbo].[usp_InsertConversation]  " + Pk_SalesDocId + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text + "','ALS'";
+                sql = "EXEC [dbo].[usp_InsertConversation]  " + Pk_SalesDocId + "," + Session["EId"].ToString() + ",'" + ddlForwardTo.SelectedValue + "','" + txtInit.Text.Trim().Replace("'","") + "','ALS'";
                 bool val = Query.ShowResult.DMLanguage(sql);
             }
             catch (Exception ex)
