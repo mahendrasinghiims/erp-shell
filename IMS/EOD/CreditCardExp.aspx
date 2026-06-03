@@ -107,7 +107,7 @@
                             </div>
                             <div class="col-md-3">
                                 <div class="input-group">
-                                    <span class="input-group-addon"><i>Tip</i></span>
+                                    <span class="input-group-addon"><i>Tips</i></span>
                                     <asp:TextBox ID="txtTip" runat="server" class="form-control" Text="0.00"
                                         Style="text-align: right; padding-right: 10px;" AutoPostBack="true"
                                         OnTextChanged="txtTransAmount_TextChanged"></asp:TextBox>
@@ -246,9 +246,9 @@
                                             <asp:Label ID="lblTotalPST" runat="server" Font-Bold="true"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Tip" HeaderStyle-HorizontalAlign="Center">
+                                    <asp:TemplateField HeaderText="Tips" HeaderStyle-HorizontalAlign="Center">
                                         <ItemTemplate>
-                                            <asp:Label ID="lblgTip" runat="server" Text='<%# Eval("Tip") %>'>
+                                            <asp:Label ID="lblgTip" runat="server" Text='<%# Eval("Tips") %>'>
                                             </asp:Label>
                                         </ItemTemplate>
                                         <FooterTemplate>

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="Lotto.aspx.cs" Inherits="IMS.EOD.Lotto" EnableEventValidation="false" MaintainScrollPositionOnPostback="true" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="Lotto.aspx.cs" Inherits="IMS.EOD.Lotto" EnableEventValidation="false" MaintainScrollPositionOnPostback="true" Async="true" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -368,8 +368,10 @@
                                                         <asp:TextBox ID="txtShiftPayout" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox>
                                                     </td>
                                                     <td>Cut off Lotto Report Match</td>
-                                                    <td><asp:TextBox ID="TextBox2" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
-                                                    <td><asp:TextBox ID="TextBox3" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
+                                                    <td>
+                                                        <asp:TextBox ID="TextBox2" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
+                                                    <td>
+                                                        <asp:TextBox ID="TextBox3" runat="server" CssClass="form-control" Style="background-color: red; font-size: 16px; color: black; font-weight: 700" Enabled="False">0.00</asp:TextBox></td>
                                                 </tr>
                                                 <tr>
                                                     <td>Scratch & Win.
@@ -394,8 +396,8 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="File Name">
                                                     <ItemTemplate>
-                                                        <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
-                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
+                                                        <a id="fulink" href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
+                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# !string.IsNullOrWhiteSpace(Convert.ToString(Eval("LinkName"))) ? Convert.ToString(Eval("LinkName")) : (!string.IsNullOrWhiteSpace(Convert.ToString(Eval("PhysicalName"))) ? Convert.ToString(Eval("PhysicalName")) : Convert.ToString(Eval("SaleLink"))) %>'></asp:Label></a>
                                                         <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>
@@ -441,16 +443,5 @@
 
         });
     </script>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
-    </div>
+
 </asp:Content>

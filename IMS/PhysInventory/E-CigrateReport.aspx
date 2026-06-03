@@ -1,9 +1,7 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="E-CigrateReport.aspx.cs" Inherits="IMS.PhysInventory.E_CigrateReport" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="E-CigrateReport.aspx.cs" Inherits="IMS.PhysInventory.E_CigrateReport" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 
-<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
-</asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
     <script>
@@ -88,7 +86,7 @@
     </script>
     <iframe width="174" height="189" name="gToday:normal:agenda.js" id="gToday:normal:agenda.js"
         src="../CalenderDate/ipopeng.htm" scrolling="no" frameborder="0" style="visibility: visible; z-index: 999; position: absolute; top: -500px; left: -500px;"></iframe>
-    <div class="content-wrapper" style="min-height: 560px;">
+    <div class="content-wrapper">
         <section class="content-header">
             <h1>
                 <a href="../Common/Dashboard.aspx">Welcome To Retail ERP</a>
@@ -108,15 +106,21 @@
                         <!-- /.box-header -->
                         <div class="box-body">
                             <div class="col-md-12">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
+                                    <div class="input-group">
+                                        <span class="input-group-addon">Site</span>
+                                        <asp:DropDownList ID="ddlSite" runat="server" CssClass="select2 form-control custom-select"></asp:DropDownList>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
                                     <asp:Label ID="lblfrom" runat="server" Text="From Date"></asp:Label>
                                     <asp:TextBox ID="txtDateFrom" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off"></asp:TextBox>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <asp:Label ID="Label1" runat="server" Text="To Date"></asp:Label>
                                     <asp:TextBox ID="txtToDate" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off"></asp:TextBox>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary btnStyle"
                                         Text="Search" OnClick="btnSubmit_Click"></asp:Button>
                                 </div>
@@ -143,7 +147,7 @@
                                             <asp:Label ID="lblFTobaccoLastDayInventory" runat="server" Text="0.00" Style="text-align: right;" Enabled="false"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                    <asp:TemplateField HeaderText="Add">
+                                    <asp:TemplateField HeaderText="Add(pcs)Transfer B To F">
                                         <ItemTemplate>
                                             <asp:Label ID="lblTransferredQuantity" CssClass="lblTransferredQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("TransferredQuantity") %>'></asp:Label>
                                         </ItemTemplate>
@@ -151,13 +155,12 @@
                                             <asp:Label ID="lblFTransferredQuantity" runat="server" Text="0.00" Style="text-align: right;" Enabled="false"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-
                                     <asp:TemplateField HeaderText="Count Sold">
                                         <ItemTemplate>
                                             <asp:Label ID="lblSoldQuantity" CssClass="lblSoldQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("SoldQuantity") %>'></asp:Label>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:Label ID="lblFSoldQuantity" runat="server" Text="0.00" Style="text-align: right;" Enabled="false"></asp:Label>
+                                            <asp:Label ID="lblFSoldQuantity" runat="server" CssClass="txtFVolume" Style="text-align: right;" Enabled="false"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Return">
@@ -168,20 +171,12 @@
                                             <asp:Label ID="lblTReturnQty" runat="server" CssClass="txtFReturnQuantity" Text="" Style="text-align: right;" Enabled="false" Width="100px"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
-                                   <%-- <asp:TemplateField HeaderText="Back Return Qty(pcs)">
-                                        <ItemTemplate>
-                                            <asp:Label ID="txtbackReturnQuantity" runat="server" Style="text-align: right; padding-right: 5px;" CssClass="txtReturnQuantity" Text='<%# Eval("BackReturnQuantity") %>' Width="100px"></asp:Label>
-                                        </ItemTemplate>
-                                        <FooterTemplate>
-                                            <asp:Label ID="lblbackTReturnQty" runat="server" CssClass="txtFReturnQuantity" Text="" Style="text-align: right;" Enabled="false" Width="100px"></asp:Label>
-                                        </FooterTemplate>
-                                    </asp:TemplateField>--%>
                                     <asp:TemplateField HeaderText="Balance Quantity(Pcs)">
                                         <ItemTemplate>
                                             <asp:Label ID="lblBalanceQuantity" runat="server" Style="text-align: right; padding-right: 5px;" Text='<%# Eval("BalanceQuantity") %>'></asp:Label>
                                         </ItemTemplate>
                                         <FooterTemplate>
-                                            <asp:Label ID="lblFBalanceQuantity" runat="server" CssClass="txtFVolume" Text="" Style="text-align: right; display: none" Enabled="false"></asp:Label>
+                                            <asp:Label ID="lblFBalanceQuantity" runat="server" CssClass="txtFVolume" Text="" Style="text-align: right;" Enabled="false"></asp:Label>
                                         </FooterTemplate>
                                     </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Closing Count">

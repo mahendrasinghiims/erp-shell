@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +11,8 @@ namespace IMSCommon
         public decimal EODFileId { get; set; }
         public decimal EODCashpayoutId { get; set; }
         public string SaleLink { get; set; }
+        /// <summary>Original file name from tbl_EODlink.LinkName (also mirrored on PhysicalName for older UI).</summary>
+        public string LinkName { get; set; }
         public string PhysicalName { get; set; }
         public string SaleType { get; set; }
         public string Description { get; set; }

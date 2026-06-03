@@ -18,7 +18,29 @@ namespace IMS.PhysInventory
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            if (!IsPostBack)
+            {
+                if (!IsPostBack)
+                {
+                    Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                    if (Session["SId"] != null)
+                    {
+                        ddlSite.SelectedValue = Session["SId"].ToString();
+                    }
+                    if (Request.QueryString["SId"] != null)
+                    {
+                        ddlSite.SelectedValue = Request.QueryString["SId"].ToString();
+                    }
+                    var fromQs = Request.QueryString["FromDate"] ?? Request.QueryString["fromDate"] ?? Request.QueryString["EODDt"];
+                    var toQs = Request.QueryString["ToDate"] ?? Request.QueryString["toDate"] ?? fromQs;
+                    if (!string.IsNullOrWhiteSpace(fromQs))
+                    {
+                        txtFromDate.Text = fromQs;
+                        txtToDate.Text = string.IsNullOrWhiteSpace(toQs) ? fromQs : toQs;
+                        BindMilkGrid2();
+                    }
+                }
+            }
         }
         protected void btnSubmit_Click(object sender, EventArgs e)
         {
@@ -83,7 +105,7 @@ namespace IMS.PhysInventory
                 for (DateTime currentDate = fromDate; currentDate <= toDate; currentDate = currentDate.AddDays(1))
                 {
                     var voucherRecord = new LottoryProvider().GetLottoPhysicalInventoryVoucher(
-                        currentDate, _CategoryId, Session["SId"].ToString());
+                        currentDate, _CategoryId, ddlSite.SelectedValue);
 
                     if (voucherRecord != null && voucherRecord.PhysicalInventoryVoucherItemList != null)
                     {

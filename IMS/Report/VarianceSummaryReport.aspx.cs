@@ -51,12 +51,12 @@ namespace IMS.Report
                 var invFront = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 2) ?? new List<InventoryReportModel>();
                 var allInv = invBack.Concat(invFront).ToList();
 
-                var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
-
+                //var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
+                var settle = report.GetTenderReport(ReportTypeEnum.TenderDailyReport, siteCode, startDt, endDt) ?? new List<TenderReportModel>();
                 var invBackByDate = GroupInventoryByDate(invBack);
                 var invFrontByDate = GroupInventoryByDate(invFront);
                 var allInvByDate = GroupInventoryByDate(allInv);
-                var settleByDate = GroupSettlementByDate(settle);
+                var settleByDate = GroupTenderByDate(settle);
 
                 // Variance Back office: pull from the same sources as:
                 // - PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=23
@@ -164,9 +164,7 @@ namespace IMS.Report
                     // Electronic settlement: use the day record.
                     if (settleDay != null)
                     {
-                        row.ElectronicDifferencePOS = settleDay.SumOfDiffCrDr;
-                        row.ElectronicDifferenceSettlements = settleDay.SumOfDiffSettlements;
-                        row.ElectronicSumOfDiff = settleDay.SumOfDiffCrDr + settleDay.SumOfDiffSettlements;
+                        row.SumDayDifference = settleDay.DayDifference;                        
                     }
 
                     // Bank drop + Lotto online
@@ -218,12 +216,12 @@ namespace IMS.Report
                 var invFront = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 2) ?? new List<InventoryReportModel>();
                 var allInv = invBack.Concat(invFront).ToList();
 
-                var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
-
+                //var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
+                var settle = report.GetTenderReport(ReportTypeEnum.TenderDailyReport, siteCode, startDt, endDt) ?? new List<TenderReportModel>();
                 var invBackByDate = GroupInventoryByDate(invBack);
                 var invFrontByDate = GroupInventoryByDate(invFront);
                 var allInvByDate = GroupInventoryByDate(allInv);
-                var settleByDate = GroupSettlementByDate(settle);
+                var settleByDate = GroupTenderByDate(settle);
 
                 // Variance Back office: pull from the same sources as:
                 // - PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=23
@@ -340,9 +338,9 @@ namespace IMS.Report
                     //}
                     if (settleDay != null)
                     {
-                        row.ElectronicDifferencePOS = settleDay.SumOfDiffCrDr;
-                        row.ElectronicDifferenceSettlements = settleDay.SumOfDiffSettlements;
-                        row.ElectronicSumOfDiff = settleDay.SumOfDiffCrDr + settleDay.SumOfDiffSettlements;
+                        row.SumDayDifference = settleDay.DayDifference;
+                        //row.ElectronicDifferenceSettlements = settleDay.SumOfDiffSettlements;
+                        //row.ElectronicSumOfDiff = settleDay.SumOfDiffCrDr + settleDay.SumOfDiffSettlements;
                     }
 
                     // Bank drop + Lotto online: placeholders (kept for screenshot-format parity)
@@ -952,6 +950,21 @@ namespace IMS.Report
             {
                 if (it == null) continue;
                 if (!TryParseReportDate(it.VoucherDate, out var dt)) continue;
+                dt = dt.Date;
+                if (!dict.ContainsKey(dt))
+                    dict[dt] = it;
+            }
+            return dict;
+        }
+        private static Dictionary<DateTime, TenderReportModel> GroupTenderByDate(IEnumerable<TenderReportModel> items)
+        {
+            var dict = new Dictionary<DateTime, TenderReportModel>();
+            if (items == null) return dict;
+
+            foreach (var it in items)
+            {
+                if (it == null) continue;
+                if (!TryParseReportDate(it.SaleDocDate, out var dt)) continue;
                 dt = dt.Date;
                 if (!dict.ContainsKey(dt))
                     dict[dt] = it;

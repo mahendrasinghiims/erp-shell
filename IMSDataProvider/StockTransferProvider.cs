@@ -526,13 +526,15 @@ namespace IMSDataProvider
                     {
                         PurchasedQuantity = itemPurchaseInvetoryInfo.Sum(pp => pp.InwardQuantity); // Purchased
                         TransferredQuantity = itemTransferredInfo.Sum(ss => ss.OutwardQuantity);//Transferred Quantity
+                        ExternalTransfer = itemExternalTransferredCurrentDate.Sum(ff => ff.OutwardQuantity);
                     }
                     else
                     {
                         PurchasedQuantity = itemPurchaseInvetoryInfo.Sum(pp => pp.InwardQuantity) / item.UOMCompoundValue;// Purchased
                         TransferredQuantity = itemTransferredInfo.Sum(ss => ss.OutwardQuantity) / item.UOMCompoundValue;//Transferred Quantity
+                        ExternalTransfer = itemExternalTransferredCurrentDate.Sum(ff => ff.OutwardQuantity) / item.UOMCompoundValue;// External Transfer 
                     }
-                    ExternalTransfer = itemExternalTransferredCurrentDate.Sum(ff => ff.OutwardQuantity);
+                    
                     //decimal SoldQuantity = itemSoldInvetoryInfo.Sum(ss => ss.OutwardQuantity) / item.UOMCompoundValue;//Sold
 
                     //stockInHand = itemPhysicalInvetoryInfo[0].Quantity; //lottoItemInfo.Sum(cc => cc.InwardQuantity) - itemInfo.Sum(cc => cc.OutwardQuantity);

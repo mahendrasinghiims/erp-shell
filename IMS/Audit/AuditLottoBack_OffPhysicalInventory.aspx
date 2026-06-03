@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditLottoBack_OffPhysicalInventory.aspx.cs" Inherits="IMS.Audit.AuditLottoBack_OffPhysicalInventory" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditLottoBack_OffPhysicalInventory.aspx.cs" Inherits="IMS.Audit.AuditLottoBack_OffPhysicalInventory" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 
@@ -22,17 +22,16 @@
                 physicalQty = Number($(this).val());
                 differenceQty = physicalQty - balanceQty;
                 $('.txtFVolume').val(Ftotal.toFixed(3));
-                $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
-                $(currow.find('td:eq(9)').html(differenceQty));
+                currow.find('.lblDifferenceQuantity').text(differenceQty.toFixed(3));
 
-                var sumOfColumn8 = 0;
-                $('table tr').each(function () {
+                var sumOfColumn9 = 0;
+                $('#<%=gvFuel.ClientID %> tr').each(function () {
                     var value = parseFloat($(this).find('td:eq(9)').text());
                     if (!isNaN(value)) {
-                        sumOfColumn8 += value;
+                        sumOfColumn9 += value;
                     }
                 });
-                $('.lblFDifferenceQuantity').val(sumOfColumn8.toFixed(3));
+                $('.lblFDifferenceQuantity').val(sumOfColumn9.toFixed(3));
 
             });
             $('.txtReturnQuantity').on('change', function (evt) {
@@ -46,35 +45,31 @@
             });
         });
         function CalculateDiff() {
-            var sumOfColumn8 = 0, sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn6 = 0, sumOfColumn7 = 0; var Ftotal = 0; var totalReturn = 0;
-            $('table tr').each(function () {
-                var value = parseFloat($(this).find('td:eq(9)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn8 += value;
+            var sumOfColumn9 = 0, sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn7 = 0; var Ftotal = 0; var totalReturn = 0;
+            $('#<%=gvFuel.ClientID %> tr').each(function () {
+                var val9 = parseFloat($(this).find('td:eq(9)').text());
+                if (!isNaN(val9)) {
+                    sumOfColumn9 += val9;
                 }
 
-                var value = parseFloat($(this).find('td:eq(2)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn2 += value;
+                var val2 = parseFloat($(this).find('td:eq(2)').text());
+                if (!isNaN(val2)) {
+                    sumOfColumn2 += val2;
                 }
-                var value = parseFloat($(this).find('td:eq(3)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn3 += value;
+                var val3 = parseFloat($(this).find('td:eq(3)').text());
+                if (!isNaN(val3)) {
+                    sumOfColumn3 += val3;
                 }
-                var value = parseFloat($(this).find('td:eq(4)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn4 += value;
+                var val4 = parseFloat($(this).find('td:eq(4)').text());
+                if (!isNaN(val4)) {
+                    sumOfColumn4 += val4;
                 }
-                var value = parseFloat($(this).find('td:eq(6)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn6 += value;
-                }
-                var value = parseFloat($(this).find('td:eq(7)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn7 += value;
+                var val7 = parseFloat($(this).find('td:eq(7)').text());
+                if (!isNaN(val7)) {
+                    sumOfColumn7 += val7;
                 }
             });
-            $('.lblFDifferenceQuantity').val(sumOfColumn8.toFixed(3));
+            $('.lblFDifferenceQuantity').val(sumOfColumn9.toFixed(3));
 
             $('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
             $('.lblActivatedLotteryInventory').val(sumOfColumn3.toFixed(3));

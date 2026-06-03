@@ -1,4 +1,4 @@
-﻿
+
 #region [ Namespaces ]
 
 using IMSCommon;
@@ -619,10 +619,14 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                List<EODFileModel> result = db.tbl_EODlink.Where(cc => cc.SaleType == saleType && cc.SaleDocDate == dateTime)
+                DateTime date = dateTime.Date;
+                List<EODFileModel> result = db.tbl_EODlink.Where(cc => cc.SaleType == saleType && cc.SaleDocDate != null &&
+                    EntityFunctions.TruncateTime(cc.SaleDocDate.Value) == EntityFunctions.TruncateTime(date))
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,
+                        LinkName = cc.LinkName,
+                        PhysicalName = cc.LinkName,
                     }).ToList();
                 return result;
             }

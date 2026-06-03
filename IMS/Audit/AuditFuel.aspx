@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditFuel.aspx.cs" Inherits="IMS.Audit.AuditFuel" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditFuel.aspx.cs" Inherits="IMS.Audit.AuditFuel" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 
@@ -228,8 +228,8 @@
                                                 </asp:TemplateField>
                                                 <asp:TemplateField HeaderText="File Name">
                                                     <ItemTemplate>
-                                                        <a id="fulink" href='../../FileUpload/<%# Eval("SaleLink") %>' target="_blank">
-                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# Eval("SaleLink") %>'></asp:Label></a>
+                                                        <a id="fulink" href='<%# IMS.OneDriveApiUploader.GetDownloadUrl(Eval("SaleLink").ToString()) %>' target="_blank">
+                                                            <asp:Label ID="lblFileName" runat="server" Text='<%# string.IsNullOrWhiteSpace(Convert.ToString(Eval("LinkName"))) ? Convert.ToString(Eval("SaleLink")) : Convert.ToString(Eval("LinkName")) %>'></asp:Label></a>
                                                         <asp:HiddenField ID="hfUpload" runat="server" Value='<%# Eval("SaleLink") %>'></asp:HiddenField>
                                                     </ItemTemplate>
                                                 </asp:TemplateField>

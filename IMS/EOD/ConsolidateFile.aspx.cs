@@ -178,20 +178,27 @@ namespace IMS.EOD
                         gvbind();
                     }
                     FillAttendanceStatus();
-                    decimal totalCashPaid = 0;
-                    foreach (GridViewRow rwgv in gvCS3.Rows)
-                    {
-                        Label lblDocNm3 = (Label)rwgv.FindControl("lblDocNm3");
-                        Label lblDocFile3 = (Label)rwgv.FindControl("lblDocFile3");
-                        if (lblDocNm3.Text.Trim() == "Total Cash Paid")
-                        {
-                            lblDocFile3.Text = totalCashPaid.ToString();
-                        }
-                        else
-                        {
-                            totalCashPaid += Convert.ToDecimal(lblDocFile3.Text);
-                        }
-                    }
+                    //decimal totalCashPaid = 0;
+                    //foreach (GridViewRow rwgv in gvCS3.Rows)
+                    //{
+                    //    Label lblDocNm3 = (Label)rwgv.FindControl("lblDocNm3");
+                    //    Label lblDocFile3 = (Label)rwgv.FindControl("lblDocFile3");
+                    //    if (lblDocNm3.Text.Trim() == "Total Cash Paid")
+                    //    {
+                    //        lblDocFile3.Text = totalCashPaid.ToString();
+                    //    }
+                    //    else
+                    //    {
+                    //        if (!string.IsNullOrWhiteSpace(lblDocFile3.Text))
+                    //        {
+                    //            totalCashPaid+= Convert.ToDecimal(lblDocFile3.Text);
+                    //        }
+                    //        else
+                    //        { totalCashPaid += 0M; }
+                            
+                    //        //totalCashPaid += Convert.ToDecimal(lblDocFile3.Text);
+                    //    }
+                    //}
                     //BindPendingInvoices();
                     //PhysicalInventoryStatus();
                 }
@@ -775,7 +782,7 @@ namespace IMS.EOD
                 HtmlGenericControl dvOk = (HtmlGenericControl)rwgv.FindControl("dvOk");
                 dvOk.Style["display"] = "none";
             }
-            srchdt = Data_Access.Query.ShowResult.FetchDataTable("SELECT [CashPayOutFromTill],[CashLottoPayOutFromTill],[TotalPayout],[CashRecieved],[CashPaidToStorePurchase],[CashPaidToEmployee],[CashPaidToManagement] FROM [tbl_EODCashOut] WHERE [InitiateBy]='" + Session["EId"].ToString() + "' AND [TransactionDocDate]='" + txtDate.Text + "'");
+            srchdt = Data_Access.Query.ShowResult.FetchDataTable("SELECT [CashPayOutFromTill],[CashLottoPayOutFromTill],[TotalPayout],[CashRecieved],[CashPaidToStorePurchase],[CashPaidToEmployee],[CashPaidToManagement] FROM [tbl_EODCashOut] WHERE EODCashpayoutID='" + _CashPayoutId + "' and SiteId='"+ Session["SId"].ToString() + "' AND [TransactionDocDate]='" + txtDate.Text + "'");
             if (srchdt != null)
             {
                 if (srchdt.Rows.Count > 0)

@@ -1,4 +1,4 @@
-﻿using IMS.Helper;
+using IMS.Helper;
 using IMSCommon;
 using IMSDataProvider;
 using Microsoft.Practices.EnterpriseLibrary.Data.Sql;
@@ -26,11 +26,13 @@ namespace IMS.EOD
         static string _SiteId = string.Empty;
         string salesDocDate = "";
         private static Random random = new Random();
+        private const string TenderNewSaleType = "TenderNew";
         protected void Page_Load(object sender, EventArgs e)
         {
             db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             if (!IsPostBack)
             {
+                string sitecode = "";
                 if (Session["mRoleID"] != null)
                 {
                     DateTime now = DateTime.Now;
@@ -51,13 +53,24 @@ namespace IMS.EOD
                             txtDate.Text = Session["DEODt"].ToString();
                         else
                             txtDate.Text = DateTime.Now.ToString("dd-MMM-yyyy");
-                        string str = "T" + Session["VId"].ToString() + "/" + Session["SId"].ToString() + "/" + DateTime.Now.ToString("yyMMddHHmmss") + "/";
+                        if(Request.QueryString["dt"]!=null)
+                        {
+                            txtDate.Text = Request.QueryString["dt"];
+                        }
+                        if (Request.QueryString["sid"] != null) {
+                            sitecode = Request.QueryString["sid"].ToString();
+                        }
+                        if (!string.IsNullOrEmpty(Session["SId"].ToString())&& Session["SId"].ToString()!="0")
+                        {
+                            sitecode = Session["SId"].ToString();
+                        }
+                        string str = "T" + Session["VId"].ToString() + "/" + sitecode + "/" + DateTime.Now.ToString("yyMMddHHmmss") + "/";
                         txtDocNo.Text = new TenderProvider().GenerateDocumentNoBySiteId(str);
                         if (!string.IsNullOrEmpty(txtDate.Text))
-                            ViewState["_tenderDetailId"] = new TenderProvider().GetTenderIdByDate(txtDate.Text, Session["SId"].ToString());
+                            ViewState["_tenderDetailId"] = new TenderProvider().GetTenderIdByDate(txtDate.Text, sitecode);
                         decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderId);
 
-                        FillTenderdataList();
+                        FillTenderdataList(sitecode);
                         DisableEnable();
 
                     }
@@ -81,9 +94,9 @@ namespace IMS.EOD
                 }
             }
         }
-        private void FillTenderdataList()
+        private void FillTenderdataList(string sitecode)
         {
-            sql = "EXEC usp_GetTenderNewList '" + Session["SId"].ToString() + "','" + Convert.ToDateTime(txtFromdate.Text).ToString("yyyy-MM-dd") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "'";
+            sql = "EXEC usp_GetTenderNewList '" + sitecode + "','" + Convert.ToDateTime(txtFromdate.Text).ToString("yyyy-MM-dd") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("yyyy-MM-dd") + "'";
             DataTable dt = Query.ShowResult.FetchDataTable(sql);
             if (dt.Rows.Count > 0)
             {
@@ -164,7 +177,7 @@ namespace IMS.EOD
             {
                 sql = "EXEC [dbo].[usp_insertupdateTendernew] " + hdnTenderId.Value + ",'" + Session["SId"].ToString() + "','" + txtDocNo.Text + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + Convert.ToDateTime(txtDate.Text).ToString("yyyy-MMM-dd") + "','" + txtTotalPosSale.Text + "','" + txttaxes.Text + "','" + txtServices.Text + "','" + txtlottrywinners.Text + "','" + txtfuelsale.Text + "','" + txtcreditdebitcards.Text + "','" + txtamcash.Text + "','" + txtdaydiff.Text + "','" + txtCustomerInvoice.Text + "','" + txtTfuelSale.Text + "','" + txtcardreimbt.Text + "','" + txtOtherCredit.Text + "','" + txtfairshare.Text + "','" + txtotherdebit.Text + "','" + txtSettlementCreditDebit.Text + "','" + txtfinalSettlement.Text + "','" + txtsalediff.Text + "'," + txtFuelSaleDiff.Text + ",'" + txtCardDifference.Text + "','" + txtDiffInSettlement.Text + "','" + txtInit.Text + "','" + Session["EId"].ToString() + "','" + txtTobaccosale.Text + "','" + txtTotalStore.Text + "','" + txtTobaccoSaleWeeklyInv.Text + "','" + txtPushPull.Text + "','" + txtTotalPOS.Text + "','" + txtShellWest.Text + "','" + txtcollagepark.Text + "','" + txtShellWeaver.Text + "'";
                 Query.ShowResult.FetchDataTable(sql);
-                FillTenderdataList();
+                FillTenderdataList(Session["SId"].ToString());
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "Redit", "alert('Record saved successfully!');", true);
             }
             catch (Exception ex)
@@ -345,7 +358,26 @@ namespace IMS.EOD
 
         protected void btnSearch_Click(object sender, EventArgs e)
         {
-            FillTenderdataList();
+            string sitecode = "";
+            if (Request.QueryString["sid"] != null)
+            {
+                sitecode = Request.QueryString["sid"].ToString();
+            }
+            if (!string.IsNullOrEmpty(Session["SId"].ToString()) && Session["SId"].ToString() != "0")
+            {
+                sitecode = Session["SId"].ToString();
+            }
+            FillTenderdataList(sitecode);
+        }
+
+        private string BuildTenderUploadPath(string originalFileName)
+        {
+            string siteId = Session["SId"] != null && !string.IsNullOrWhiteSpace(Session["SId"].ToString()) ? Session["SId"].ToString() : "UnknownSite";
+            string yearMonth = DateTime.Now.ToString("MMM-yyyy");
+            DateTime parsedDate;
+            string datePart = DateTime.TryParse(txtDate.Text, out parsedDate) ? parsedDate.ToString("dd-MMM-yyyy") : DateTime.Now.ToString("dd-MMM-yyyy");
+            string unique = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            return string.Format("{0}/{1}/{2}_{3}_TenderNew{4}", siteId, yearMonth, datePart, unique, Path.GetExtension(originalFileName));
         }
 
         protected async void btnUpload_Click(object sender, EventArgs e)
@@ -361,14 +393,21 @@ namespace IMS.EOD
                     {
 
                         string originalName = Path.GetFileName(flUploadImage.PostedFile.FileName);                        
-                        string Folder = DateTime.Now.ToString("yyyyMMM");
-                        string no = DateTime.Now.ToString("yyyyMMddHHmmssfff");
-                        string generatedName = $"{Session["SId"]}/{Folder}/{no}_{Path.GetExtension(originalName)}";
+                        string generatedName = BuildTenderUploadPath(originalName);
 
-                        await OneDriveApiUploader.UploadFileToApiAsync(flUploadImage, generatedName);
+                        await EodOneDriveUploader.UploadAndSaveAsync(new EodUploadSaveRequest
+                        {
+                            FileUpload = flUploadImage,
+                            GeneratedFileName = generatedName,
+                            OriginalFileName = originalName,
+                            SaleType = TenderNewSaleType,
+                            Page = this,
+                            StorageTable = EodStorageTable.TblEODLink,
+                            SaleDocId = txtDocNo.Text,
+                            SaleDocDate = txtDate.Text,
+                            LinkName = imgName
+                        });
 
-                        string saleLink = "FileUpload/" + generatedName;
-                        Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODlink]([SaleDocId],[SaleDocDate],[SaleType],[SaleLink],[LinkName]) VALUES('" + txtDocNo.Text + "','" + txtDate.Text + "','TenderNew','" + saleLink + "','" + imgName + "')");
                         DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
                         if (srch != null)
                         {

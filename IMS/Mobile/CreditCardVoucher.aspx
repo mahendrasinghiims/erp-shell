@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CreditCardVoucher.aspx.cs"
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="CreditCardVoucher.aspx.cs"
     Inherits="IMS.Mobile.CreditCardVoucher" %>
 
     <!DOCTYPE html>
@@ -8,6 +8,19 @@
         <title>Credit Card Payment Through Bank</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <style>
+            a.btn.doc-upload {
+                background-color: #ffd8a8 !important;
+                color: #5f370e !important;
+                border: 1px solid #ffc078 !important;
+            }
+
+            a.btn.doc-view {
+                background-color: #0d6efd !important;
+                color: #ffffff !important;
+                border: 1px solid #0d6efd !important;
+            }
+        </style>
     </head>
 
     <body class="bg-light">
@@ -108,7 +121,7 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label class="form-label fw-bold">Tip</label>
+                        <label class="form-label fw-bold">Tips</label>
                         <asp:TextBox ID="txtTip" runat="server" CssClass="form-control text-end" Text="0.00"
                             AutoPostBack="true" OnTextChanged="txtTransAmount_TextChanged"></asp:TextBox>
                     </div>
@@ -151,10 +164,30 @@
                 <div class="card-header bg-secondary text-white">
                     <h6 class="mb-0">Saved Vendor Payment Records</h6>
                 </div>
+                <div class="card-body border-bottom">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Filter by Trans Date</label>
+                            <asp:TextBox ID="txtFilterTransDate" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Filter by Amount</label>
+                            <asp:TextBox ID="txtFilterAmount" runat="server" CssClass="form-control"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">Filter by Total Amount</label>
+                            <asp:TextBox ID="txtFilterTotalAmount" runat="server" CssClass="form-control"></asp:TextBox>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <asp:Button ID="btnFilter" runat="server" Text="Filter" CssClass="btn btn-primary me-2" OnClick="btnFilter_Click" />
+                            <asp:Button ID="btnClearFilter" runat="server" Text="Clear" CssClass="btn btn-secondary" OnClick="btnClearFilter_Click" />
+                        </div>
+                    </div>
+                </div>
                 <div class="card-body table-responsive">
                     <asp:GridView ID="gvCrCard" runat="server" AutoGenerateColumns="false"
                         CssClass="table table-bordered table-hover table-striped" ShowFooter="true"
-                        AutoGenerateSelectButton="True" OnSelectedIndexChanged="gvCrCard_SelectedIndexChanged" AllowPaging="True" OnPageIndexChanging="gvCrCard_PageIndexChanging">
+                        AutoGenerateSelectButton="True" OnSelectedIndexChanged="gvCrCard_SelectedIndexChanged" AllowPaging="True" OnPageIndexChanging="gvCrCard_PageIndexChanging" OnRowDataBound="gvCrCard_RowDataBound">
                         <HeaderStyle BackColor="#DEB886" HorizontalAlign="Center" />
                         <Columns>
                             <asp:TemplateField HeaderText="Site" HeaderStyle-HorizontalAlign="Center">
@@ -223,7 +256,7 @@
                                     <asp:Label ID="lblgPst" runat="server" Text='<%# Eval("PST") %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
-                            <asp:TemplateField HeaderText="Tip" HeaderStyle-HorizontalAlign="Center">
+                            <asp:TemplateField HeaderText="Tips" HeaderStyle-HorizontalAlign="Center">
                                 <ItemTemplate>
                                     <asp:Label ID="lblgTip" runat="server" Text='<%# Eval("Tips") %>'></asp:Label>
                                 </ItemTemplate>
@@ -248,9 +281,7 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="View Document" HeaderStyle-HorizontalAlign="Center">
                                 <ItemTemplate>
-                                    <a href='<%#"CreditCardUploadFile.aspx?SNO=" + Eval("SNo") %>'
-                                        class="btn btn-sm btn-info text-white">View Document
-                                    </a>
+                                    <asp:HyperLink ID="lnkDocument" runat="server" CssClass="btn btn-sm"></asp:HyperLink>
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>

@@ -43,6 +43,7 @@ namespace IMS.PhysInventory
         {
             if (!IsPostBack)
             {
+                
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["mRoleID"] != null)
                 {

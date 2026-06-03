@@ -40,7 +40,7 @@
                 $('.txtFReturnQuantity').val(Ftotal.toFixed(3)););
         });
     </script>
-    <script type = "text/javascript">
+    <script type="text/javascript">
         var GridId = "<%=gvFrontendTobaccoInventory.ClientID %>";
         var ScrollHeight = 300;
         window.onload = function () {
@@ -153,19 +153,24 @@
                         <!-- /.box-header -->
                         <div class="box-body">
                             <div class="col-md-12">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
+                                   <asp:Label ID="lblsite" runat="server" Text="Site"></asp:Label>
+                                    <asp:DropDownList ID="ddlSite" runat="server" CssClass="form-control custom-select"></asp:DropDownList>
+                                </div>
+                                <div class="col-md-3">
                                     <asp:Label ID="lblfrom" runat="server" Text="From Date"></asp:Label>
                                     <asp:TextBox ID="txtDateFrom" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off"></asp:TextBox>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <asp:Label ID="Label1" runat="server" Text="To Date"></asp:Label>
                                     <asp:TextBox ID="txtToDate" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off"></asp:TextBox>
                                 </div>
-                                <div class="col-md-4">
+                                
+                            </div>
+                            <div class="col-md-2">
                                     <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary btnStyle"
                                         Text="Search" OnClick="btnSubmit_Click"></asp:Button>
                                 </div>
-                            </div>
                             <asp:GridView ID="gvFrontendTobaccoInventory" runat="server" AutoGenerateColumns="False" class="table table-bordered table-hover" ShowFooter="True" OnRowCommand="gvFrontendTobaccoInventory_RowCommand">
                                 <Columns>
                                     <asp:TemplateField HeaderText="SNo">
@@ -296,7 +301,7 @@
             $('#txtToDate').datepicker({
                 autoclose: true,
                 format: 'dd-M-yyyy'
-            });            
+            });
         })
     </script>
 </asp:Content>

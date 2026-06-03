@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="LottoBackReport.aspx.cs" Inherits="IMS.PhysInventory.LottoBackReport" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="LottoBackReport.aspx.cs" Inherits="IMS.PhysInventory.LottoBackReport" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -30,18 +30,28 @@
                         <div class="box-body">
                             <div class="col-md-12">
                                 <div class="col-md-3">
-                                    <asp:Label ID="lblDocNo" runat="server" Text="From Date"></asp:Label>
-                                    <asp:TextBox ID="txtFromDate" runat="server" class="form-control pull-right"
-                                        AutoCompleteType="Disabled" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <div class="form-group">
+                                        <label>Site</label>
+                                        <asp:DropDownList ID="ddlSite" runat="server" CssClass="select2 form-control custom-select"></asp:DropDownList>
+                                    </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <asp:Label ID="lblDate" runat="server" Text="To Date : "></asp:Label>
+                                        <asp:Label ID="lblDocNo" runat="server" Text="From Date"></asp:Label>
+                                        <div class="input-group date">
+                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                            <asp:TextBox ID="txtFromDate" runat="server" class="form-control pull-right"
+                                                AutoCompleteType="Disabled" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <asp:Label ID="lblDate" runat="server" Text="To Date"></asp:Label>
                                         <div class="input-group date">
                                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                             <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right"
                                                 AutoCompleteType="Disabled" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
-
                                         </div>
                                     </div>
                                 </div>

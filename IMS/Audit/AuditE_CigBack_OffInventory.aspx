@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditE_CigBack_OffInventory.aspx.cs" Inherits="IMS.Audit.AuditE_CigBack_OffInventory" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="AuditE_CigBack_OffInventory.aspx.cs" Inherits="IMS.Audit.AuditE_CigBack_OffInventory" %>
 
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 
@@ -21,17 +21,16 @@
                 physicalQty = Number($(this).val());
                 differenceQty = physicalQty - balanceQty;
                 $('.txtFVolume').val(Ftotal.toFixed(3));
-                $('#lblDifferenceQuantity').val(differenceQty.toFixed(3));
-                $(currow.find('td:eq(12)').html(differenceQty));
+                currow.find('.lblDifferenceQuantity').text(differenceQty.toFixed(3));
 
-                var sumOfColumn8 = 0;
-                $('table tr').each(function () {
+                var sumOfColumn12 = 0;
+                $('#<%=gvFuel.ClientID %> tr').each(function () {
                     var value = parseFloat($(this).find('td:eq(12)').text());
                     if (!isNaN(value)) {
-                        sumOfColumn8 += value;
+                        sumOfColumn12 += value;
                     }
                 });
-                $('.txtFVolumeDiff').val(sumOfColumn8.toFixed(3));
+                $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
 
             });
             $('.txtReturnQuantity').on('change', function (evt) {
@@ -45,49 +44,50 @@
             });
         });
         function CalculateDiff() {
+            debugger;
             var Ftotal = 0; var totalReturn = 0;
             var sumOfColumn12 = 0, sumOfColumn2 = 0, sumOfColumn3 = 0, sumOfColumn4 = 0, sumOfColumn6 = 0, sumOfColumn7 = 0, sumOfColumn10 = 0;
-            $('table tr').each(function () {
-                var value = parseFloat($(this).find('td:eq(12)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn12 += value;
+            $('#<%=gvFuel.ClientID %> tr').each(function () {
+                var val12 = parseFloat($(this).find('td:eq(12)').text());
+                if (!isNaN(val12)) {
+                    sumOfColumn12 += val12;
                 }
 
-                var value = parseFloat($(this).find('td:eq(2)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn2 += value;
+                var val2 = parseFloat($(this).find('td:eq(2)').text());
+                if (!isNaN(val2)) {
+                    sumOfColumn2 += val2;
                 }
-                var value = parseFloat($(this).find('td:eq(3)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn3 += value;
-                }
-
-                var value = parseFloat($(this).find('td:eq(4)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn4 += value;
+                var val3 = parseFloat($(this).find('td:eq(3)').text());
+                if (!isNaN(val3)) {
+                    sumOfColumn3 += val3;
                 }
 
-                var value = parseFloat($(this).find('td:eq(6)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn6 += value;
+                var val4 = parseFloat($(this).find('td:eq(4)').text());
+                if (!isNaN(val4)) {
+                    sumOfColumn4 += val4;
                 }
-                var value = parseFloat($(this).find('td:eq(7)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn7 += value;
+
+                var val6 = parseFloat($(this).find('td:eq(6)').text());
+                if (!isNaN(val6)) {
+                    sumOfColumn6 += val6;
                 }
-                var value = parseFloat($(this).find('td:eq(10)').text());
-                if (!isNaN(value)) {
-                    sumOfColumn10 += value;
+                var val7 = parseFloat($(this).find('td:eq(7)').text());
+                if (!isNaN(val7)) {
+                    sumOfColumn7 += val7;
+                }
+                var val10 = parseFloat($(this).find('td:eq(10)').text());
+                if (!isNaN(val10)) {
+                    sumOfColumn10 += val10;
                 }
             });
             $('.txtFVolumeDiff').val(sumOfColumn12.toFixed(3));
 
             $('.lblLastDayInventory').val(sumOfColumn2.toFixed(3));
             $('.lblPurchasedQuantity').val(sumOfColumn3.toFixed(3));
-            $('.lblSoldQuantity').val(sumOfColumn4.toFixed(3))
-            $('.lblExternalStockTransfer').val(sumOfColumn6.toFixed(3))
-            $('.lblExternalstockReceived').val(sumOfColumn7.toFixed(3))
-            $('.lblBalanceQuantity').val(sumOfColumn10.toFixed(3))
+            $('.lblSoldQuantity').val(sumOfColumn4.toFixed(3));
+            $('.lblExternalStockTransfer').val(sumOfColumn6.toFixed(3));
+            $('.lblExternalstockReceived').val(sumOfColumn7.toFixed(3));
+            $('.lblBalanceQuantity').val(sumOfColumn10.toFixed(3));
 
             $('.txtVolume').each(function () {
                 Ftotal = Number($(this).val()) + Ftotal;

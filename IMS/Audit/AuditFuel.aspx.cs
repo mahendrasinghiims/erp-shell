@@ -1,4 +1,4 @@
-﻿using Data_Access;
+using Data_Access;
 using IMS.Helper;
 using IMSCommon;
 using IMSDataProvider;
@@ -17,6 +17,7 @@ namespace IMS.Audit
 {
     public partial class AuditFuel : System.Web.UI.Page
     {
+        private const string FuelSaleType = "Fuel";
         static ArrayList arr = new ArrayList();
         SqlDatabase db; SqlConnection contran; SqlCommand cmd;
         String sql, field; DataSet ds; IDataReader DataReader = null;//IDataReader
@@ -230,7 +231,7 @@ namespace IMS.Audit
                     {
                         HiddenField hfUpload = (HiddenField)rw2.FindControl("hfUpload");
                         sql = "";
-                        sql = "UPDATE [tbl_EODlink] SET [SaleDocId]='" + txtDocNo.Text + "',[SaleDocDate]='" + datepicker.Text + "' WHERE [SaleLink]='" + hfUpload.Value + "' AND [SaleType]='Fuel'";
+                        sql = "UPDATE [tbl_EODlink] SET [SaleDocId]='" + txtDocNo.Text.Replace("'", "''") + "',[SaleDocDate]='" + datepicker.Text.Replace("'", "''") + "' WHERE [SaleLink]='" + hfUpload.Value.Replace("'", "''") + "' AND [SaleType]='Fuel'";
                         cmd = new SqlCommand(sql, contran);
                         cmd.Transaction = tran;
                         cmd.ExecuteNonQuery();
@@ -282,6 +283,8 @@ namespace IMS.Audit
         {
             string saleType = "Fuel";
             List<EODFileModel> result = new SalesDocProvider().GetEodDEOUploadedFileLinksByDate(saleType, Convert.ToDateTime(datepicker.Text));
+            string saleType1 = "Delivery";
+            result = new SalesDocProvider().GetEodDEOUploadedFileLinksByDate(saleType1, Convert.ToDateTime(datepicker.Text));
             gvUpload.DataSource = result;
             gvUpload.DataBind();
         }
@@ -290,56 +293,68 @@ namespace IMS.Audit
             //SalesDocVoucherModel model = new SalesDocProvider().GetSalesDocVoucherByDate(Convert.ToDateTime(datepicker.Text));
             //dgfgdfg
         }
-        protected void btnUpload_Click(object sender, EventArgs e)
+        private string BuildFuelUploadPath(string originalFileName)
         {
-            if (flUploadImage != null)
-            {
-                string filePath = null;
-                string file = "";
-                string fileName = null;
-                if (flUploadImage.PostedFile != null)
-                {
-                    if (flUploadImage.PostedFile.FileName != "" && flUploadImage.PostedFile.FileName != null)
-                    {
-                        string imgType = flUploadImage.PostedFile.ContentType;
-                        string imgName = flUploadImage.PostedFile.FileName.ToString();
-                        if (imgName != "" && flUploadImage.PostedFile.FileName != null)
-                        {
-                            if (imgType.Trim() == "image/jpeg" || imgType.Trim() == "image/jpg" || imgType.Trim() == "image/pjpeg" || imgType.Trim() == "application/msword" || imgType.Trim() == "text/plain" || imgType.Trim() == "application/vnd.ms-excel" || imgType.Trim() == "application/pdf" || imgType.Trim() == "image/png" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.wordprocessingml.document" || imgType.Trim() == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                            {
-                                fileName = flUploadImage.PostedFile.FileName.ToString().Substring(flUploadImage.PostedFile.FileName.ToString().LastIndexOf("\\") + 1);
+            string siteId = Session["SId"] != null ? Session["SId"].ToString() : "UnknownSite";
+            string yearMonth = DateTime.Now.ToString("MMM-yyyy");
+            string datePart = !string.IsNullOrWhiteSpace(datepicker.Text) ? datepicker.Text.Trim() : DateTime.Now.ToString("dd-MMM-yyyy");
+            string unique = DateTime.Now.ToString("yyyyMMddHHmmssfff");
+            return string.Format("{0}/{1}/{2}_{3}_Fuel{4}", siteId, yearMonth, datePart, unique, Path.GetExtension(originalFileName));
+        }
 
-                                file = (txtDocNo.Text).Replace("/", " ") + "_" + fileName;
-                                filePath = Path.Combine(Server.MapPath("/FileUpload/".Trim()), file);
-                                if (File.Exists(filePath))
-                                    File.Delete(filePath);
-                                flUploadImage.PostedFile.SaveAs(filePath);
-                                Query.ShowResult.DMLanguage("INSERT INTO [tbl_EODlink]([SaleDocId],[SaleDocDate],[SaleType],[SaleLink],[LinkName]) VALUES('" + txtDocNo.Text + "','" + datepicker.Text + "','Fuel','" + file + "','" + imgName + "')");
-                                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text + "'");
-                                if (srch != null)
-                                {
-                                    gvUpload.DataSource = srch;
-                                    gvUpload.DataBind();
-                                    srch.Dispose(); srch.Clear(); srch = null;
-                                }
-                                lblMsg.Text = "File Attached!!";
-                                Session["imagename"] = file;
-                            }
-                        }
-                    }
-                }
-            }
-            else
+        protected async void btnUpload_Click(object sender, EventArgs e)
+        {
+            try
             {
-                lblMsg.Text = "Please Browse the File...!";
+                if (string.IsNullOrWhiteSpace(datepicker.Text))
+                {
+                    OneDriveApiUploader.Alert(this, "Please Enter Date...!");
+                    return;
+                }
+
+                if (flUploadImage == null || !flUploadImage.HasFile)
+                {
+                    lblMsg.Text = "Please Browse the File...!";
+                    return;
+                }
+
+                string originalName = Path.GetFileName(flUploadImage.PostedFile.FileName);
+                string generatedPath = BuildFuelUploadPath(originalName);
+
+                await EodOneDriveUploader.UploadAndSaveAsync(new EodUploadSaveRequest
+                {
+                    FileUpload = flUploadImage,
+                    GeneratedFileName = generatedPath,
+                    OriginalFileName = originalName,
+                    SaleType = FuelSaleType,
+                    Page = this,
+                    StorageTable = EodStorageTable.TblEODLink,
+                    SaleDocId = txtDocNo.Text,
+                    SaleDocDate = datepicker.Text,
+                    LinkName = originalName
+                });
+
+                DataTable srch = Query.ShowResult.FetchDataTable("SELECT * FROM [tbl_EODlink] WHERE [SaleDocId]='" + txtDocNo.Text.Replace("'", "''") + "'");
+                if (srch != null)
+                {
+                    gvUpload.DataSource = srch;
+                    gvUpload.DataBind();
+                    srch.Dispose(); srch.Clear(); srch = null;
+                }
+
+                lblMsg.Text = "File Attached!!";
+            }
+            catch (Exception ex)
+            {
+                OneDriveApiUploader.Alert(this, ex.Message);
             }
         }
         protected void DeleteCustomer(object sender, EventArgs e)
         {
             LinkButton lnkRemove = (LinkButton)sender;
-            Query.ShowResult.DMLanguage("DELETE FROM [tbl_EODlink] WHERE [SaleLink]='" + lnkRemove.CommandName.ToString() + "'");
+            Query.ShowResult.DMLanguage("DELETE FROM [tbl_EODlink] WHERE [SaleLink]='" + lnkRemove.CommandName.ToString().Replace("'", "''") + "'");
 
-            DataTable srch = Query.ShowResult.FetchDataTable("SELECT * from [tbl_EODlink] where [SaleDocId]='" + txtDocNo.Text + "'");
+            DataTable srch = Query.ShowResult.FetchDataTable("SELECT * from [tbl_EODlink] where [SaleDocId]='" + txtDocNo.Text.Replace("'", "''") + "'");
             if (srch != null)
             {
                 gvUpload.DataSource = srch;

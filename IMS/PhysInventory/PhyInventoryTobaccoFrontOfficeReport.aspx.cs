@@ -29,6 +29,11 @@ namespace IMS.PhysInventory
         {
             if (!IsPostBack)
             {
+                Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                if (Session["SId"] != null)
+                {
+                    ddlSite.SelectedValue = Session["SId"].ToString();
+                }
                 Session["Datetime"] = System.DateTime.Now.ToString("yyyy-MM-dd");
                 if (Session["mRoleID"] != null)
                 {
@@ -51,8 +56,12 @@ namespace IMS.PhysInventory
         {
             try
             {
+                var qsSiteId = Request.QueryString["SiteId"] ?? Request.QueryString["SId"] ?? Request.QueryString["siteId"];
+                var siteIdToUse = !string.IsNullOrWhiteSpace(qsSiteId) ? qsSiteId : (Session["SId"]?.ToString() ?? "");
+                if (ddlSite.SelectedIndex != 0)
+                    siteIdToUse = ddlSite.SelectedValue;
                 sql = "";
-                sql = "EXEC usp_GetTobaccoFrontReport '" + Session["SId"].ToString() + "'," + CategoryId + "," + SubCategoryId + ",'" + txtDateFrom.Text + "','" + txtToDate.Text + "'";
+                sql = "EXEC usp_GetTobaccoFrontReport '" + siteIdToUse + "'," + CategoryId + "," + SubCategoryId + ",'" + txtDateFrom.Text + "','" + txtToDate.Text + "'";
                 DataTable dt = Query.ShowResult.FetchDataTable(sql);
                 if (dt.Rows.Count > 0)
                 {

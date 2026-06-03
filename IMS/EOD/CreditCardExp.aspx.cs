@@ -73,7 +73,7 @@ namespace IMS.EOD
                 totalAmount += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "TransAmt"));
                 totalGST += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "GST"));
                 totalPST += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "PST"));
-                totalTip += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "Tip"));
+                totalTip += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "Tips"));
                 totalNetAmount += Convert.ToDecimal(DataBinder.Eval(e.Row.DataItem, "NetAmt"));
             }
 
@@ -92,7 +92,7 @@ namespace IMS.EOD
         {
             if (Request.QueryString["SId"] != null && Request.QueryString["VId"] != null)
             {
-                dtCard = Query.ShowResult.FetchDataTable("SELECT [SNo],[Company],[dbo].[udf_Site]([SiteId]) AS [SiteId],[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],[CrCardNm],[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tip],[NetAmt],[Particular],[CreateDt],[CardStatus],[ReconcileStatus],[EXPLink] FROM [CreditCardExp] WHERE SIteId='" + Request.QueryString["SId"] + "' and SNo='" + Request.QueryString["VId"] + "' Order By TransDate DESC ");
+                dtCard = Query.ShowResult.FetchDataTable("SELECT [SNo],[Company],[dbo].[udf_Site]([SiteId]) AS [SiteId],[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],[CrCardNm],[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tips],[NetAmt],[Particular],[CreateDt],[CardStatus],[ReconcileStatus],[EXPLink] FROM [CreditCardExp] WHERE SIteId='" + Request.QueryString["SId"] + "' and SNo='" + Request.QueryString["VId"] + "' Order By TransDate DESC ");
                 btnUpdate.Visible = false;
                 btnDelete.Visible = false;
             }
@@ -100,17 +100,17 @@ namespace IMS.EOD
             {
                 if (ddlCrCard.SelectedValue != "0")
                 {
-                    dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tip],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo WHERE cc.CrCardNo='" + ddlCrCard.SelectedValue + "' Order By TransDate DESC");
+                    dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tips],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo WHERE cc.CrCardNo='" + ddlCrCard.SelectedValue + "' Order By TransDate DESC");
                 }
                 else
                 {
                     if (ddlVendor.SelectedIndex > 0)
                     {
-                        dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tip],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo where cc.CrCardNo='"+ddlVendor.SelectedValue+"'  Order by TransDate DESC");
+                        dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tips],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo where cc.CrCardNo='"+ddlVendor.SelectedValue+"'  Order by TransDate DESC");
                     }
                     else
                     {
-                        dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tip],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo Order by TransDate DESC");
+                        dtCard = Query.ShowResult.FetchDataTable("SELECT cc.[SNo],cc.[Company],[dbo].[udf_Site](cc.[SiteId]) AS [SiteId],cc.[SiteId] AS [SiteIds],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],CONVERT(VARCHAR(20),[TransDate],106) AS [TransDate],cc.[CrCardNm],cc.[CrCardNo],[dbo].[udf_LocalVendor]([Vendor]) AS [Vendor],[Vendor] AS [Vendors],[VendorDocNo],[TransAmt],[GST],[PST],[Tips],[NetAmt],cc.[Particular],cc.[CreateDt],cc.[CardStatus],[ReconcileStatus],[EXPLink],cm.Particular as CreditCardName FROM [CreditCardExp] cc Inner join CreditcardMaster cm ON cc.CrCardNo=cm.CrCardNo Order by TransDate DESC");
                     }
                 }
                 if (dtCard != null)
@@ -161,7 +161,7 @@ namespace IMS.EOD
                             }
                         }
                     }
-                    if (Query.ShowResult.DMLanguage("INSERT INTO [CreditCardExp] ([Company],[SiteId],[VoucherNo],[VoucherDate],[TransDate],[CrCardNm],[CrCardNo],[Vendor],[VendorDocNo],[TransAmt],[GST],[PST],[Tip],[NetAmt],[Particular],[CreateDt],[CardStatus],[ReconcileStatus],[CrCardSNo],[EXPLink]) VALUES('" + "V001" + "','0','" + txtVNo.Text + "','" + txtDate.Text + "','" + txtTransDate.Text + "','" + ddlCrCard.SelectedValue + "','" + txtCrCardNo.Text + "','" + ddlVendor.SelectedValue + "','" + txtVDocNo.Text + "','" + txtTransAmount.Text + "','" + txtGST.Text + "','" + txtPST.Text + "','" + txtTip.Text + "','" + txtNetAmt.Text + "','" + txtParticular.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "'," + 0 + "," + 0 + ",'" + dts.Rows[0]["SNo"] + "','" + "CPayments/" + file + "')"))
+                    if (Query.ShowResult.DMLanguage("INSERT INTO [CreditCardExp] ([Company],[SiteId],[VoucherNo],[VoucherDate],[TransDate],[CrCardNm],[CrCardNo],[Vendor],[VendorDocNo],[TransAmt],[GST],[PST],[Tips],[NetAmt],[Particular],[CreateDt],[CardStatus],[ReconcileStatus],[CrCardSNo],[EXPLink]) VALUES('" + "V001" + "','0','" + txtVNo.Text + "','" + txtDate.Text + "','" + txtTransDate.Text + "','" + ddlCrCard.SelectedValue + "','" + txtCrCardNo.Text + "','" + ddlVendor.SelectedValue + "','" + txtVDocNo.Text + "','" + txtTransAmount.Text + "','" + txtGST.Text + "','" + txtPST.Text + "','" + txtTip.Text + "','" + txtNetAmt.Text + "','" + txtParticular.Text + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "'," + 0 + "," + 0 + ",'" + dts.Rows[0]["SNo"] + "','" + "CPayments/" + file + "')"))
                     {
                         BindGridview();
                         ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Create Successfully.');", true);
@@ -317,7 +317,7 @@ namespace IMS.EOD
                     }
                 }
 
-                if (Query.ShowResult.DMLanguage("UPDATE [CreditCardExp] SET [SiteId]='0',[TransDate]='" + txtTransDate.Text + "',[CrCardNo]='" + ddlCrCard.SelectedValue + "',[Vendor]='" + ddlVendor.SelectedValue + "',[VendorDocNo]='" + txtVDocNo.Text + "',[TransAmt]='" + txtTransAmount.Text + "',[GST]='" + txtGST.Text + "',[PST]='" + txtPST.Text + "',[Tip]='" + txtTip.Text + "',[NetAmt]='" + txtNetAmt.Text + "',[Particular]='" + txtParticular.Text + "',EXPLink='"+"CPayments/" + file + "' WHERE [SNo]='" + hfSNo.Value + "'"))
+                if (Query.ShowResult.DMLanguage("UPDATE [CreditCardExp] SET [SiteId]='0',[TransDate]='" + txtTransDate.Text + "',[CrCardNo]='" + ddlCrCard.SelectedValue + "',[Vendor]='" + ddlVendor.SelectedValue + "',[VendorDocNo]='" + txtVDocNo.Text + "',[TransAmt]='" + txtTransAmount.Text + "',[GST]='" + txtGST.Text + "',[PST]='" + txtPST.Text + "',[Tips]='" + txtTip.Text + "',[NetAmt]='" + txtNetAmt.Text + "',[Particular]='" + txtParticular.Text + "',EXPLink='"+"CPayments/" + file + "' WHERE [SNo]='" + hfSNo.Value + "'"))
                 {
                     BindGridview();
                     btnCreate.Style["display"] = "inline-block";

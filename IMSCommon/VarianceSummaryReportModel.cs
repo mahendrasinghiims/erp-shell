@@ -33,10 +33,11 @@ namespace IMSCommon
         public decimal WwfDifference { get; set; }
         public string WwfDifferenceText { get; set; } = string.Empty;
 
-        // Electronic settlement
+        // Electronic settlement/tender
         public decimal ElectronicDifferencePOS { get; set; }
         public decimal ElectronicDifferenceSettlements { get; set; }
         public decimal ElectronicSumOfDiff { get; set; }
+        public decimal SumDayDifference { get; set; }
 
         // Bank drop (placeholder until wired)
         public string BankDropName { get; set; } = string.Empty;

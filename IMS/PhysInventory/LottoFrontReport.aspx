@@ -1,4 +1,5 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="LottoFrontReport.aspx.cs" Inherits="IMS.PhysInventory.LottoFrontReport" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true" CodeBehind="LottoFrontReport.aspx.cs" Inherits="IMS.PhysInventory.LottoFrontReport" %>
+
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="asp" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -29,13 +30,24 @@
                         <div class="box-body">
                             <div class="col-md-12">
                                 <div class="col-md-3">
-                                    <asp:Label ID="lblDocNo" runat="server" Text="From Date"></asp:Label>
-                                    <asp:TextBox ID="txtFromDate" runat="server" class="form-control pull-right"
-                                        AutoCompleteType="Disabled" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                    <div class="form-group">
+                                        <label>Site</label>
+                                        <asp:DropDownList ID="ddlSite" runat="server" CssClass="select2 form-control custom-select"></asp:DropDownList>
+                                    </div>
                                 </div>
                                 <div class="col-md-3">
                                     <div class="form-group">
-                                        <asp:Label ID="lblDate" runat="server" Text="To Date : "></asp:Label>
+                                        <asp:Label ID="lblDocNo" runat="server" Text="From Date"></asp:Label>
+                                        <div class="input-group date">
+                                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                                            <asp:TextBox ID="txtFromDate" runat="server" class="form-control pull-right"
+                                                AutoCompleteType="Disabled" autocomplete="off" ClientIDMode="Static"></asp:TextBox>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <asp:Label ID="lblDate" runat="server" Text="To Date"></asp:Label>
                                         <div class="input-group date">
                                             <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
                                             <asp:TextBox ID="txtToDate" runat="server" class="form-control pull-right"
@@ -44,6 +56,9 @@
                                         </div>
                                     </div>
                                 </div>
+
+                            </div>
+                            <div class="col-md-12">
                                 <div class="col-md-3">
                                     <br />
                                     <asp:Button ID="btnSubmit" runat="server" class="btn btn-primary btnStyle"
@@ -60,7 +75,7 @@
                                             <asp:Label ID="Label1" runat="server" Text='<%#Container.DataItemIndex+1 %>'></asp:Label>
                                         </ItemTemplate>
                                     </asp:TemplateField>
-                                     <asp:TemplateField HeaderText="Date">
+                                    <asp:TemplateField HeaderText="Date">
                                         <ItemTemplate>
                                             <asp:Label ID="lblDate" runat="server" Text='<%# Eval("StrSaleDocVoucherDate") %>'></asp:Label>
                                         </ItemTemplate>
@@ -130,7 +145,7 @@
                                         <FooterTemplate>
                                             <asp:TextBox ID="lblFVolumeDiff" runat="server" CssClass="txtFVolumeDiff" Text="0.00" Style="text-align: right;" Enabled="false"></asp:TextBox>
                                         </FooterTemplate>
-                                    </asp:TemplateField>                                    
+                                    </asp:TemplateField>
                                 </Columns>
                             </asp:GridView>
 

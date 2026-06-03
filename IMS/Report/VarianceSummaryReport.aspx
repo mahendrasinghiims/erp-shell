@@ -258,8 +258,8 @@
                                                     <th class="thead1" colspan="2" style="min-width: 260px;">WWF - all
                                                         items</th>
 
-                                                    <th class="thead1" colspan="3" style="min-width: 390px;">Electronic
-                                                        Settlement Report</th>
+                                                    <th class="thead1" style="min-width: 390px;">
+                                                        Tender Report</th>
                                                     <th class="thead1" colspan="2" style="min-width: 260px;">Bank Drop
                                                     </th>
                                                     <th class="thead1" colspan="2" style="min-width: 260px;">Lotto
@@ -287,10 +287,8 @@
                                                     <th class="thead1">Item Name</th>
                                                     <th class="thead1">Difference</th>
 
-                                                    <th class="thead1">Sum of difference POS</th>
-                                                    <th class="thead1">Sum of difference settlements</th>
-                                                    <th class="thead1">Sum of Diff</th>
-
+                                                    <th class="thead1">Day Difference </th>
+                                                    
                                                     <th class="thead1">Category name</th>
                                                     <th class="thead1">Difference</th>
 
@@ -301,7 +299,7 @@
                                             <tbody></tbody>
                                             <tfoot>
                                                 <tr>
-                                                    <td colspan="20" style="font-weight: 700; text-align: right;">Total:
+                                                    <td colspan="18" style="font-weight: 700; text-align: right;">Total:
                                                     </td>
                                                     <td class="tableAmount report-diff">
                                                         <label id="lbl_TotalSumDiff">
@@ -467,9 +465,7 @@
                                         '<td class="cell-multiline">' + fmtText(item.WwfItemName) + '</td>' +
                                         '<td class="tableAmount report-diff cell-multiline diff-col">' + fmtText(item.WwfDifferenceText || fmtNum(item.WwfDifference)) + '</td>' +
 
-                                        '<td class="tableAmount report-diff">' + fmtNum(item.ElectronicDifferencePOS) + '</td>' +
-                                        '<td class="tableAmount report-diff">' + fmtNum(item.ElectronicDifferenceSettlements) + '</td>' +
-                                        '<td class="tableAmount report-diff">' + fmtNum(item.ElectronicSumOfDiff) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + fmtNum(item.SumDayDifference) + '</td>' +                                        
 
                                         '<td>' + fmtText(item.BankDropName) + '</td>' +
                                         '<td class="tableAmount report-diff">' + fmtNum(item.BankDropDifference) + '</td>' +
@@ -515,7 +511,7 @@
                 const toDate = $("#to_Datepicker").val();
 
                 if (!siteId || fromDate === "" || toDate === "") {
-                    tblBody.append('<tr><td colspan="21" class="text-center">Please select Company, Site and Date range.</td></tr>');
+                    tblBody.append('<tr><td colspan="19" class="text-center">Please select Company, Site and Date range.</td></tr>');
                     $("#vsLoading").removeClass("is-active");
                     return;
                 }
@@ -580,9 +576,9 @@
                                         '<td class="cell-multiline">' + fmtText(item.WwfItemName) + '</td>' +
                                         '<td class="tableAmount report-diff cell-multiline diff-col">' + (parseFloat(item.WwfDifference || 0) !== 0 ? '<a href="../PhysInventory/PhyInvWWF.aspx?EODDt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtText(item.WwfDifferenceText || fmtNum(item.WwfDifference)) + '</a>' : fmtText(item.WwfDifferenceText || fmtNum(item.WwfDifference))) + '</td>' +
 
-                                        '<td class="tableAmount report-diff">' + (parseFloat(item.ElectronicDifferencePOS || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.ElectronicDifferencePOS) + '</a>' : fmtNum(item.ElectronicDifferencePOS)) + '</td>' +
-                                        '<td class="tableAmount report-diff">' + (parseFloat(item.ElectronicDifferenceSettlements || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.ElectronicDifferenceSettlements) + '</a>' : fmtNum(item.ElectronicDifferenceSettlements)) + '</td>' +
-                                        '<td class="tableAmount report-diff">' + (parseFloat(item.EftNotification || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.EftNotification) + '</a>' : fmtNum(item.EftNotification)) + '</td>' +
+                                        '<td class="tableAmount report-diff">' + (parseFloat(item.SumDayDifference || 0) !== 0 ? '<a href="../EOD/TenderDetailsnew.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.SumDayDifference) + '</a>' : fmtNum(item.SumDayDifference)) + '</td>' +
+                                        //'<td class="tableAmount report-diff">' + (parseFloat(item.ElectronicDifferenceSettlements || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.ElectronicDifferenceSettlements) + '</a>' : fmtNum(item.ElectronicDifferenceSettlements)) + '</td>' +
+                                        //'<td class="tableAmount report-diff">' + (parseFloat(item.EftNotification || 0) !== 0 ? '<a href="../EOD/TenderDetails_Park_PDI.aspx?dt=' + item.StrDate + '&sid=' + siteId + '" target="_blank" style="color:inherit; text-decoration:underline;">' + fmtNum(item.EftNotification) + '</a>' : fmtNum(item.EftNotification)) + '</td>' +
                                         //'<td class="tableAmount report-diff">' + fmtNum(item.EftNotification) + '</td>' +
 
                                         '<td>' + fmtText(item.BankDropName) + '</td>' +
@@ -605,18 +601,18 @@
                                     }
                                 } else {
                                     $("#lbl_TotalSumDiff").text("");
-                                    tblBody.append('<tr><td colspan="21" class="text-center">NO RECORDS FOUND</td></tr>');
+                                    tblBody.append('<tr><td colspan="19" class="text-center">NO RECORDS FOUND</td></tr>');
                                 }
                             } else {
                                 count = 0;
-                                tblBody.append('<tr><td colspan="21" class="text-center">NO RECORDS FOUND</td></tr>');
+                                tblBody.append('<tr><td colspan="19" class="text-center">NO RECORDS FOUND</td></tr>');
                             }
                         }
                     },
                     error: function (error) {
                         count = 0;
                         console.log('Error:', error);
-                        tblBody.append('<tr><td colspan="21" class="text-center">Error loading report.</td></tr>');
+                        tblBody.append('<tr><td colspan="19" class="text-center">Error loading report.</td></tr>');
                     }
                 });
             }

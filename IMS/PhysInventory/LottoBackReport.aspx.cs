@@ -18,7 +18,22 @@ namespace IMS.PhysInventory
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            if (!IsPostBack)
+            {
+                Query.FillDDNon(ddlSite, "SELECT [SiteCode],[SiteName] FROM [tbl_Site] ORDER BY [SiteName]", "SiteName", "SiteCode");
+                if (Session["SId"] != null)
+                {
+                    ddlSite.SelectedValue = Session["SId"].ToString();
+                }
+                var fromQs = Request.QueryString["FromDate"] ?? Request.QueryString["fromDate"] ?? Request.QueryString["EODDt"];
+                var toQs = Request.QueryString["ToDate"] ?? Request.QueryString["toDate"] ?? fromQs;
+                if (!string.IsNullOrWhiteSpace(fromQs))
+                {
+                    txtFromDate.Text = fromQs;
+                    txtToDate.Text = string.IsNullOrWhiteSpace(toQs) ? fromQs : toQs;
+                    BindMilkGrid();
+                }
+            }
         }
         private void BindMilkGrid()
         {

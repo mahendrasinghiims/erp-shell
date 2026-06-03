@@ -46,7 +46,7 @@ namespace IMSDataProvider
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    CashPayoutModel result = db.tbl_EODCashOut.Where(cc => cc.EODCashpayoutID == eodCashPayoutId && cc.InitiateBy == loginId
+                    CashPayoutModel result = db.tbl_EODCashOut.Where(cc => cc.EODCashpayoutID == eodCashPayoutId 
                     && cc.TransactionDocDate == sessionEntryDate && cc.SiteId == SiteCode).ToList()
                         .Select(cc => new CashPayoutModel
                         {
