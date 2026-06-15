@@ -149,13 +149,18 @@ namespace IMS.Audit
             ViewState["_tenderDetailId"] = new TenderProvider().GetTenderIdByDate(txtDate.Text, Session["SId"].ToString());
             decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderId);
 
+
             if (tenderId > 0M)
                 GetTenderDetails();
             void GetTenderDetails()
             {
+                decimal LotteryWinner = 00;
                 decimal.TryParse(ViewState["_tenderDetailId"].ToString(), out decimal tenderDetailId);
                 TenderDetailModel model = new TenderProvider().GetTenderDetailById(tenderDetailId, Session["SId"].ToString());
-                txtBackOfficePayout.Text = (Convert.ToDecimal(txtBackOfficePayout.Text) + Convert.ToDecimal(model.LotteryWinner.ToString())).ToString("0.00");
+                if (model != null) {
+                    LotteryWinner = Convert.ToDecimal(model.LotteryWinner.ToString());
+                }
+                    txtBackOfficePayout.Text = (Convert.ToDecimal(txtBackOfficePayout.Text) + LotteryWinner).ToString("0.00");
 
             }
 

@@ -109,6 +109,10 @@ namespace IMS.EOD
                 {
                     ScotiaBankImport();
                 }
+                else if (ddlBank.SelectedItem.Text.Contains("NBC")|| ddlBank.SelectedItem.Text.Contains("CANADA"))//National bank of CANADA
+                {
+                    NBCBankImport();
+                }
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('File Upload Successfully.');", true);
             }
             else
@@ -341,6 +345,63 @@ namespace IMS.EOD
                             }
                         }
                         Query.ShowResult.DMLanguage("INSERT INTO BankTrans (TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES('" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.VendorDesc + "'," + dbamount + "," + cramount + ",'" + item.ChequeNo + "','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','0','" + item.AccountNumber + "','" + item.TransactionType + "','NA','NA'," + PrincipalBalanceAmount + ")");
+                    }
+                    BindGridview();
+                }
+            }
+            catch (Exception ex)
+            {
+                ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Invalid File Format.');", true);
+            }
+        }
+        private void NBCBankImport()
+        {
+            try
+            {
+                if (FileUpload1.HasFile)
+                {
+                    List<Transaction> csvData = new List<Transaction>();
+                    using (var reader = new StreamReader(FileUpload1.PostedFile.InputStream))
+                    {
+                        string headerLine1 = reader.ReadLine();
+                        string headerLine = reader.ReadLine();
+                        if (headerLine != null)
+                        {
+                            string[] headers = headerLine.Split(',');
+
+                            while (!reader.EndOfStream)
+                            {
+                                string line = reader.ReadLine();
+                                if (!string.IsNullOrEmpty(line))
+                                {
+                                    string[] values = line.Split(',');
+                                    var transaction = new Transaction
+                                    {
+                                        TransactionDate = values[0],
+                                        VendorDesc = values[1],
+                                        BankReferenceNumber = values[2],
+                                        ExtendedText = values[3],
+                                        AccountNumber = values[4],
+                                        DebitAmount = values[5],
+                                        CreditAmount = values[6],
+                                        PrincipalBalanceAmount = values[7],
+                                    };
+                                    csvData.Add(transaction);
+                                }
+                            }
+                        }
+                    }
+                    foreach (var item in csvData)
+                    {
+                        decimal cramount = 0M, dbamount = 0M, PrincipalBalanceAmount = 0M;
+                        if (!string.IsNullOrEmpty(item.CreditAmount))
+                            cramount = Convert.ToDecimal(item.CreditAmount);
+                        if (!string.IsNullOrEmpty(item.DebitAmount))
+                            dbamount = Convert.ToDecimal(item.DebitAmount);
+                        if (!string.IsNullOrEmpty(item.PrincipalBalanceAmount))
+                            PrincipalBalanceAmount = Convert.ToDecimal(item.PrincipalBalanceAmount);
+                        if (!string.IsNullOrEmpty(item.TransactionDate))
+                            Query.ShowResult.DMLanguage("INSERT INTO BankTrans (TransactionDate,Description,VendorDesc,BDebit,BCredit,BCheque,SiteId,Bank,FromDt,ToDt,CreateDt,AccountRtn,AccountNo,TransactionType,CustomerRefNo,BankRefNo,PrincipalBalanceAmount) VALUES('" + item.TransactionDate + "','" + item.ExtendedText + "','" + item.TransactionType + "'," + dbamount + "," + cramount + ",'','" + ddlSite.SelectedValue + "','" + ddlBank.SelectedValue + "','" + Convert.ToDateTime(txtDate.Text).ToString("dd-MMM-yyyy") + "','" + Convert.ToDateTime(txtToDate.Text).ToString("dd-MMM-yyyy") + "','" + DateTime.Now.ToString("dd-MMM-yyyy") + "','" + item.AccountRtn + "','" + item.AccountNumber + "','NA','" + item.CustomerReferenceNumber + "','" + item.BankReferenceNumber + "'," + PrincipalBalanceAmount + ")");
                     }
                     BindGridview();
                 }

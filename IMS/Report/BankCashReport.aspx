@@ -84,6 +84,30 @@
         .tableAmount {
             text-align: right; /* Set the alignment to right */
         }
+
+        .row-highlight {
+            background-color: #fff3cd !important;
+            outline: 2px solid #ffc107;
+        }
+
+        .unrec-data-row {
+            cursor: pointer;
+        }
+
+            .unrec-data-row:hover {
+                background-color: #e8f4fc !important;
+            }
+
+        .row-selected {
+            background-color: #cce5ff !important;
+        }
+
+        .unrec-section-title {
+            margin-top: 15px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #3c8dbc;
+        }
     </style>
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
@@ -204,6 +228,30 @@
                                         </table>
                                     </div>
                                 </div>
+                                <h4 class="unrec-section-title">Direct Reconcile Records (DirConcile is Null or Direct Reconciled)</h4>
+                                <div class="div1 table-responsive">
+                                    <div id="tbl_DailyUnRec" class="tbl_Dailys">
+                                        <table id="tblDailyUnRecReport" class="tableDaily table table-striped table-hover table-bordered table1 table-bordered1 border-1">
+                                            <thead>
+                                                <tr>
+                                                    <th class="thead1" style="text-align: center;">#</th>
+                                                    <th class="thead1" style="text-align: center;">Date</th>
+                                                    <th class="thead1" style="text-align: center;">Site</th>
+                                                    <th class="thead1" style="text-align: center;">Description</th>
+                                                    <th class="thead1" style="text-align: center;">Inflow</th>
+                                                    <th class="thead1" style="text-align: center;">Outflow</th>
+                                                    <th class="thead1" style="text-align: center;">BankDropId</th>
+                                                    <th class="thead1" style="text-align: center;">InvoiceId</th>
+                                                    <th class="thead1" style="text-align: center;">SattlementNo</th>
+                                                    <th class="thead1" style="text-align: center;">DirConcile</th>
+                                                    <th class="thead1" style="text-align: center;">Locate</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
 
                             </div>
 
@@ -221,11 +269,125 @@
 
         const tblDailyReportBody = $('#tblDailyReport tbody');
         const tblDailyReport = $("#tblDailyReport");
+        const tblDailyUnRecReportBody = $('#tblDailyUnRecReport tbody');
+        const tblDailyUnRecReport = $("#tblDailyUnRecReport");
         var GlbReport = {
             usdReceive: 0,
             usdDeposit: 0,
             Balance: 0
         };
+        function highlightMainReportRow(rowIndex) {
+            $('#tblDailyReport tbody tr').removeClass('row-highlight');
+            var $target = $('#tblDailyReport tbody tr[data-row-index="' + rowIndex + '"]');
+            if (!$target.length) {
+                return;
+            }
+            $target.addClass('row-highlight');
+
+            var $container = $('#tbl_Daily').closest('.div1');
+            var container = $container[0];
+            var targetRow = $target[0];
+            if (!container || !targetRow) {
+                return;
+            }
+
+            var stickyHeaderHeight = $('#tblDailyReport thead').outerHeight() || 0;
+            var rowHeight = $target.outerHeight() || 0;
+            var containerRect = container.getBoundingClientRect();
+            var targetRect = targetRow.getBoundingClientRect();
+            var rowTopInContainer = targetRect.top - containerRect.top + container.scrollTop;
+            var visibleHeight = container.clientHeight;
+            var scrollTop = rowTopInContainer - stickyHeaderHeight - ((visibleHeight - stickyHeaderHeight - rowHeight) / 2);
+            scrollTop = Math.max(0, Math.min(scrollTop, container.scrollHeight - visibleHeight));
+
+            $container.stop(true).animate({ scrollTop: scrollTop }, 300);
+        }
+        function isDirConcileGridRow(item) {
+            if (!item) {
+                return false;
+            }
+            var val = item.DirConcile;
+            if (val === null || val === undefined) {
+                return true;
+            }
+            if (typeof val === 'string') {
+                var trimmed = val.trim();
+                if (trimmed === '' || trimmed.toLowerCase() === 'null') {
+                    return true;
+                }
+                var normalized = trimmed.toLowerCase();
+                if (normalized === 'direct reconciled' || normalized === 'direct reconcile') {
+                    return true;
+                }
+            }
+            return false;
+        }
+        function bindMainDailyReport(data) {
+            tblDailyReportBody.empty();
+            if (!data || data.length === 0) {
+                count = 0;
+                var emptyRow = '<tr>' +
+                    '<td colspan="19" class="text-center"> NO RECORDS FOUND </td>' +
+                    '</tr>';
+                tblDailyReportBody.append(emptyRow);
+                return;
+            }
+            count = data.length;
+            var totalBCredit = 0, totalGstCollect = 0, totalGstPaid = 0, totalBDebit = 0;
+            var totalBalance = 0, totalPrincipalBalanceAmount = 0, totalDiff = 0, TotalOpeningBal = 0, TotalRNetAmount = 0;
+            var totalSettleAmt = 0, totalInflowTotSettlDiff = 0;
+            $.each(data, function (index, item) {
+                totalBCredit += parseFloat(item.BCredit) || 0;
+                totalGstCollect += parseFloat(item.gstCollect) || 0;
+                totalGstPaid += parseFloat(item.gstPaid) || 0;
+                totalBDebit += parseFloat(item.BDebit) || 0;
+                totalBalance += parseFloat(item.Balance) || 0;
+                totalPrincipalBalanceAmount += parseFloat(item.PrincipalBalanceAmount) || 0;
+                totalDiff += parseFloat(item.Diff) || 0;
+                totalSettleAmt += parseFloat(item.TotalAmt) || 0;
+                totalInflowTotSettlDiff += parseFloat(item.SetDiff) || 0;
+                var rowColor = (index < 2) ? 'style="background-color: #ffffcc;"' : '';
+                var row = '<tr data-row-index="' + index + '" ' + rowColor + '>' +
+                    '<td style="text-align: center;">' + (index + 1) + '</td>' +
+                    '<td style="text-align:center">' + item.StrTransactionDate + '</td>' +
+                    '<td style="text-align: center;">' + item.SiteName + '</td>' +
+                    '<td style="text-align: center;">' + item.Description + '</td>' +
+                    '<td class="tableAmount">' + parseFloat(item.BCredit).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + parseFloat(item.gstCollect).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + parseFloat(item.gstPaid).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + item.Balance + '</td>' +
+                    '<td style="text-align: center;">' + item.PrincipalBalanceAmount + '</td>' +
+                    '<td style="text-align: center;">' + item.OpeningBalance + '</td>' +
+                    '<td style="text-align: center;">' + item.RNetAmount + '</td>' +
+                    '<td style="text-align: center;">' + item.Diff + '</td>' +
+                    '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?vid=' + item.BankDropId + '&SId=' + item.SiteId + '" target="_blank">' + item.BankDropId + '</a></td>' +
+                    '<td style="text-align:center"><a href="../EOD/Invoice.aspx?EODDt=' + item.StrTransactionDate + '&VId=' + item.InvoiceId + '&SId=' + item.SiteId + '" target="_blank">' + item.InvoiceId + '</a></td>' +
+                    '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?tid=' + item.SattlementNo + '&sid=' + item.SiteId + '&dt=' + item.StrTransactionDate + '" target="_blank">' + item.SattlementNo + '</a></td>' +
+                    '<td style="text-align: center;">' + item.TotalAmt + '</td>' +
+                    '<td style="text-align: center;">' + item.SetDiff + '</td>' +
+                    '<td style="text-align: center;">' + item.DirConcile + '</td>' +
+                    '</tr>';
+                tblDailyReportBody.append(row);
+            });
+            var totalRow = '<tr style="font-weight:bold; background-color:#f0f0f0;">' +
+                '<td colspan="4" style="text-align:right">TOTAL</td>' +
+                '<td>' + totalBCredit.toFixed(2) + '</td>' +
+                '<td>' + totalGstCollect.toFixed(2) + '</td>' +
+                '<td>' + totalGstPaid.toFixed(2) + '</td>' +
+                '<td>' + totalBDebit.toFixed(2) + '</td>' +
+                '<td>' + totalBalance.toFixed(2) + '</td>' +
+                '<td>' + totalPrincipalBalanceAmount.toFixed(2) + '</td>' +
+                '<td>' + TotalOpeningBal.toFixed(2) + '</td>' +
+                '<td>' + TotalRNetAmount.toFixed(2) + '</td>' +
+                '<td>' + totalDiff.toFixed(2) + '</td>' +
+                '<td colspan="3"></td>' +
+                '<td>' + totalSettleAmt.toFixed(2) + '</td>' +
+                '<td>' + totalInflowTotSettlDiff.toFixed(2) + '</td>' +
+                '<td></td>' +
+                '</tr>';
+            tblDailyReportBody.append(totalRow);
+        }
         $(document).ready(function () {
             reset();
             showHideTables();
@@ -234,6 +396,12 @@
             getCompantList();
             $('#ddlCompany').change(function () {
                 getSiteByCompany();
+            });
+            $(document).on('click', '#tblDailyUnRecReport tbody tr.unrec-data-row', function () {
+                var rowIndex = $(this).attr('data-row-index');
+                $('#tblDailyUnRecReport tbody tr').removeClass('row-selected');
+                $(this).addClass('row-selected');
+                highlightMainReportRow(rowIndex);
             });
             toggle_Report();
             $('#ddlMonth').change(function () {
@@ -335,73 +503,12 @@
                     async: true,
                     success: function (response) {
                         reset();
-                        tblDailyReportBody.empty();
+                        tblDailyUnRecReportBody.empty();
                         if (response != null && response.d != null) {
                             var data = response.d;
                             data = $.parseJSON(data);
-                            if (data.length > 0) {
-                                count = data.length;
-                                var totalBCredit = 0, totalGstCollect = 0, totalGstPaid = 0, totalBDebit = 0;
-                                var totalBalance = 0, totalPrincipalBalanceAmount = 0, totalDiff = 0, TotalOpeningBal = 0, TotalRNetAmount = 0;
-                                $.each(data, function (index, item) {
-                                    totalBCredit += parseFloat(item.BCredit) || 0;
-                                    totalGstCollect += parseFloat(item.gstCollect) || 0;
-                                    totalGstPaid += parseFloat(item.gstPaid) || 0;
-                                    totalBDebit += parseFloat(item.BDebit) || 0;
-                                    totalBalance += parseFloat(item.Balance) || 0;
-                                    totalPrincipalBalanceAmount += parseFloat(item.PrincipalBalanceAmount) || 0;
-                                    totalDiff += parseFloat(item.Diff) || 0;
-                                    var rowColor = (index < 2) ? 'style="background-color: #ffffcc;"' : '';
-                                    var row = '<tr ' + rowColor + '>' +
-                                        '<td style="text-align: center;">' + (index + 1) + '</td>' +
-                                        '<td style="text-align:center">' + item.StrTransactionDate + '</td>' +
-                                        '<td style="text-align: center;">' + item.SiteName + '</td>' +
-                                        '<td style="text-align: center;">' + item.Description + '</td>' +
-                                        '<td class="tableAmount">' + parseFloat(item.BCredit).toFixed(2) + '</td>' +
-                                        '<td style="text-align: center;">' + parseFloat(item.gstCollect).toFixed(2) + '</td>' +
-                                        '<td style="text-align: center;">' + parseFloat(item.gstPaid).toFixed(2) + '</td>' +
-                                        '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
-                                        '<td style="text-align: center;">' + item.Balance + '</td>' +
-                                        '<td style="text-align: center;">' + item.PrincipalBalanceAmount + '</td>' +
-                                        '<td style="text-align: center;">' + item.OpeningBalance + '</td>' +
-                                        '<td style="text-align: center;">' + item.RNetAmount + '</td>' +
-                                        '<td style="text-align: center;">' + item.Diff + '</td>' +
-                                        '<td style="text-align:center"><a id="aid" href="../EOD/BankDrops.aspx?vid=' + item.BankDropId + '&SId=' + item.SiteId + '" target="_blank">' + item.BankDropId + '</a></td>' +
-                                        '<td style="text-align:center"><a href="../EOD/Invoice.aspx?EODDt=' + item.StrTransactionDate + '&VId=' + item.InvoiceId + '&SId=' + item.SiteId + '" target="_blank">' + item.InvoiceId + '</a></td>' +
-                                        '<td style="text-align:center"><a id="aid" href="../EOD/TenderDetailsNew.aspx?tid=' + item.SattlementNo + '&sid=' + item.SiteId + '&dt=' + item.StrTransactionDate + '" target="_blank">' + item.SattlementNo + '</a></td>' +
-                                        '<td style="text-align: center;">' + item.TotalAmt + '</td>' +
-                                        '<td style="text-align: center;">' + item.SetDiff + '</td>' +
-                                        '<td style="text-align: center;">' + item.DirConcile + '</td>' +
-                                        '</tr>';
-                                    tblDailyReportBody.append(row);
-                                });
-                                var totalRow = '<tr style="font-weight:bold; background-color:#f0f0f0;">' +
-                                    '<td colspan="4" style="text-align:right">TOTAL</td>' +
-                                    '<td>' + totalBCredit.toFixed(2) + '</td>' +
-                                    '<td>' + totalGstCollect.toFixed(2) + '</td>' +
-                                    '<td>' + totalGstPaid.toFixed(2) + '</td>' +
-                                    '<td>' + totalBDebit.toFixed(2) + '</td>' +
-                                    '<td>' + totalBalance.toFixed(2) + '</td>' +
-                                    '<td>' + totalPrincipalBalanceAmount.toFixed(2) + '</td>' +
-                                    '<td>' + TotalOpeningBal.toFixed(2) + '</td>' +
-                                    '<td>' + TotalRNetAmount.toFixed(2) + '</td>' +
-                                    '<td>' + totalDiff.toFixed(2) + '</td>' +
-                                    '<td colspan="3"></td>' + // BankDropId / InvoiceId / SattlementNo (non-numeric)
-                                    '<td>' + totalSettleAmt.toFixed(2) + '</td>' + // Sattle Amt
-                                    '<td>' + totalInflowTotSettlDiff.toFixed(2) + '</td>' + // Diff(Inflow-Tot Settl)
-                                    '<td></td>' + // DirConcile
-                                    '</tr>';
-
-                                tblDailyReportBody.append(totalRow);
-                            }
-                            else {
-                                count = 0;
-                                reset();
-                                var row = '<tr>' +
-                                    '<td colspan="19" class="text-center"> NO RECORDS FOUND </td>' +
-                                    '</tr>';
-                                tblDailyReportBody.append(row);
-                            }
+                            bindMainDailyReport(data);
+                            bindUnReconciledTable(data);
                         }
                     },
                     error: function (error) {
@@ -414,6 +521,51 @@
                 alert("Please select from date ,todate");
             }
         }
+        function bindUnReconciledTable(data) {
+            tblDailyUnRecReportBody.empty();
+            if (!data || data.length === 0) {
+                var emptyRow = '<tr>' +
+                    '<td colspan="11" class="text-center"> NO DIRECT RECONCILE RECORDS FOUND </td>' +
+                    '</tr>';
+                tblDailyUnRecReportBody.append(emptyRow);
+                return;
+            }
+            var unRecCount = 0;
+            $.each(data, function (index, item) {
+                if (!isDirConcileGridRow(item)) {
+                    return;
+                }
+                unRecCount++;
+                var row = '<tr class="unrec-data-row" data-row-index="' + index + '">' +
+                    '<td style="text-align: center;">' + unRecCount + '</td>' +
+                    '<td style="text-align:center">' + item.StrTransactionDate + '</td>' +
+                    '<td style="text-align: center;">' + item.SiteName + '</td>' +
+                    '<td style="text-align: center;">' + item.Description + '</td>' +
+                    '<td class="tableAmount">' + parseFloat(item.BCredit).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + parseFloat(item.BDebit).toFixed(2) + '</td>' +
+                    '<td style="text-align: center;">' + item.BankDropId + '</td>' +
+                    '<td style="text-align: center;">' + item.InvoiceId + '</td>' +
+                    '<td style="text-align: center;">' + item.SattlementNo + '</td>' +
+                    '<td style="text-align: center;">' + item.DirConcile + '</td>' +
+                    '<td style="text-align: center;"><a href="javascript:void(0);" class="locate-row-link" data-row-index="' + index + '">Locate in report</a></td>' +
+                    '</tr>';
+                tblDailyUnRecReportBody.append(row);
+            });
+            if (unRecCount === 0) {
+                var row = '<tr>' +
+                    '<td colspan="11" class="text-center"> NO DIRECT RECONCILE RECORDS FOUND </td>' +
+                    '</tr>';
+                tblDailyUnRecReportBody.append(row);
+            }
+        }
+        $(document).on('click', '#tblDailyUnRecReport .locate-row-link', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var rowIndex = $(this).attr('data-row-index');
+            $('#tblDailyUnRecReport tbody tr').removeClass('row-selected');
+            $(this).closest('tr').addClass('row-selected');
+            highlightMainReportRow(rowIndex);
+        });
         function reset() {
             $("#M_lable1").text("");
             $("#M_lable2").text("");
@@ -462,6 +614,7 @@
         function toggle_Report() {
             tblMonthlyReportBody.empty();
             tblDailyReportBody.empty();
+            tblDailyUnRecReportBody.empty();
             reset();
             showHideTables()
             if ($("#fm_Datepicker").val() !== "" && $("#fm_Datepicker").val() !== "") {

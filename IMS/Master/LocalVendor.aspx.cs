@@ -26,6 +26,9 @@ namespace IMS.Master
                     ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
                     Query.FillDDNon(ddlCountry, "SELECT [CountryId],[CountryName] FROM [tbl_Country] ORDER BY [CountryName]", "CountryName", "CountryId");
                     ddlCountry.Items.Insert(0, new ListItem("---Select---", "0"));
+                    Query.FillDDNon(ddlCrCard, "SELECT Particular,CrCardNo FROM [CreditCardMaster]", "Particular", "CrCardNo");
+                    ddlCrCard.Items.Insert(0, new ListItem("---Select---", "0"));
+
                     // gvbind();
                     BindVendorGrid();
                     BindModeOfPayment();
@@ -127,6 +130,7 @@ namespace IMS.Master
             txtVendorName.Text = ""; txtAddress.Text = ""; txtPin.Text = ""; txtContactNo1.Text = ""; txtContactNo2.Text = ""; txtEmail.Text = ""; txtWebsite.Text = "";
             txtUserId.Text = ""; txtSalesRep.Text = ""; txtSaleRepContNo.Text = ""; txtPass.Text = ""; txtAccountNo.Text = "";
             ddlCountry.SelectedIndex = 0; ddlState.Items.Clear(); ddlCity.Items.Clear();
+            ddlCrCard.SelectedIndex = 0;
             ddlState.Items.Insert(0, new ListItem("---Select---", "0"));
             ddlCity.Items.Insert(0, new ListItem("---Select---", "0"));
             btnAdd.Style["display"] = "inline-block";
@@ -161,7 +165,7 @@ namespace IMS.Master
                 model.UserId = txtUserId.Text.Trim();
                 model.UserPwd = txtPass.Text.Trim();
                 model.SiteId = ddlSite.SelectedValue;
-
+                model.CrCardNo = ddlCrCard.SelectedValue;
                 var msgCode = new VendorProvider().SaveUpdateLocalVendor(model);
                 Response.Write("<script>alert('" + ScreenMessage.GetScreenMessage(msgCode) + "')</script>");
                 BindVendorGrid();
@@ -200,7 +204,7 @@ namespace IMS.Master
                 model.UserId = txtUserId.Text.Trim();
                 model.UserPwd = txtPass.Text.Trim();
                 model.SiteId = ddlSite.SelectedValue;
-
+                model.CrCardNo = ddlCrCard.SelectedValue;
                 var msgCode = new VendorProvider().SaveUpdateLocalVendor(model);
                 Response.Write("<script>alert('" + ScreenMessage.GetScreenMessage(msgCode) + "')</script>");
                 BindVendorGrid();

@@ -119,14 +119,15 @@ namespace IMS
             // Use parameterized query via raw SQL string (safe because values are escaped)
             string sql = new StringBuilder()
                 .Append("INSERT INTO [tbl_EODFile] ")
-                .Append("([SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate],[SurveyShift],DocDirect) ")
+                .Append("([SaleDocDate],[SaleType],[SaleLink],[PhysicalName],[Description],[InitBy],[VendorId],[SiteId],[InitDate],[SurveyShift],DocDirect) ")
                 .Append("VALUES ")
-                .Append("(@SaleType, @SaleLink, @PhysicalName, @Description, @InitBy, @VendorId, @SiteId, @InitDate, @SurveyShift, 1)")
+                .Append("(@InitDate,@SaleType, @SaleLink, @PhysicalName, @Description, @InitBy, @VendorId, @SiteId, @InitDate, @SurveyShift, 1)")
                 .ToString();
 
             // Build safe parameter list
             var parameters = new[]
-            {
+            {                
+                new SqlParameter("@SaleDocDate", initDate ?? (object)DBNull.Value),
                 new SqlParameter("@SaleType", saleType ?? (object)DBNull.Value),
                 new SqlParameter("@SaleLink", saleLink ?? (object)DBNull.Value),
                 new SqlParameter("@PhysicalName", physicalName ?? (object)DBNull.Value),
@@ -140,6 +141,7 @@ namespace IMS
 
             // Your Query class doesn't support parameters → we build safe string
             string safeSql = sql
+                .Replace("@SaleDocDate", $"'{EscapeSql(initDate)}'")
                 .Replace("@SaleType", $"'{EscapeSql(saleType)}'")
                 .Replace("@SaleLink", $"'{EscapeSql(saleLink)}'")
                 .Replace("@PhysicalName", $"'{EscapeSql(physicalName)}'")
