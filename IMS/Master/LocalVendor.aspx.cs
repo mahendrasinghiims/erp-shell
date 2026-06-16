@@ -113,7 +113,7 @@ namespace IMS.Master
                 DataReader.Close();
             }
             sql = "";
-            sql = "SELECT [SiteId],[dbo].[udf_Site]([SiteId]) AS [SiteNm],[VendorID],[VendorCode],[VendorName],[VendorAdd],[dbo].[udf_Country]([Country]) AS [CountryNm],[Country],[dbo].[udf_State]([State]) AS [StateNm],[State],[dbo].[udf_City]([City]) AS [CityNm],[City],[Pin],[ContactNo1],[ContactNo2],[EmailId],[Website],[AccountNo],[SalesRep],[SalesRepContNo],[UserId],[UserPwd] FROM [tbl_LocalVendor] WHERE [SiteId]='" + ddlSite.SelectedValue + "' ORDER BY [VendorID]";
+            sql = "SELECT [SiteId],[dbo].[udf_Site]([SiteId]) AS [SiteNm],[VendorID],[VendorCode],[VendorName],[VendorAdd],[dbo].[udf_Country]([Country]) AS [CountryNm],[Country],[dbo].[udf_State]([State]) AS [StateNm],[State],[dbo].[udf_City]([City]) AS [CityNm],[City],[Pin],[ContactNo1],[ContactNo2],[EmailId],[Website],[AccountNo],[SalesRep],[SalesRepContNo],[UserId],[UserPwd],ISNULL(CrCardNo,0)CrCardNo FROM [tbl_LocalVendor] WHERE [SiteId]='" + ddlSite.SelectedValue + "' ORDER BY [VendorID]";
             DataTable dtSite = Query.ShowResult.FetchDataTable(sql);
             if (dtSite != null)
             {
@@ -179,7 +179,12 @@ namespace IMS.Master
 
         protected void btnCopy_Click(object sender, EventArgs e)
         {
-            if (ViewState["Site"].ToString() != ddlSite.SelectedValue)
+            if (ViewState["Site"] == null || ViewState["Site"].ToString() == ddlSite.SelectedValue)
+            {
+                lblMsg.Text = "please select different site name";
+                return;
+            }
+            if (txtVendorName.Text.Trim() != "" && ddlCountry.SelectedIndex > 0)
             {
                 int mopId = 0;
                 VendorModel model = new VendorModel();
@@ -212,7 +217,7 @@ namespace IMS.Master
             }
             else
             {
-                lblMsg.Text = "please select different site name";
+                lblMsg.Text = "Enter Mandatory Fields...!";
             }
         }
         protected void gvVendor_RowCommand(object sender, GridViewCommandEventArgs e)
@@ -240,6 +245,7 @@ namespace IMS.Master
             Label lblSaleRepContNo = (Label)gvVendor.Rows[Convert.ToInt32(e.CommandArgument)].FindControl("lblSaleRepContNo");
             Label lblUId = (Label)gvVendor.Rows[Convert.ToInt32(e.CommandArgument)].FindControl("lblUId");
             Label lblPwd = (Label)gvVendor.Rows[Convert.ToInt32(e.CommandArgument)].FindControl("lblPwd");
+            Label lblCardno = (Label)gvVendor.Rows[Convert.ToInt32(e.CommandArgument)].FindControl("lblCardNo");
             ddlSite.SelectedValue = hfSiteId.Value;
             txtVendorId.Text = hfVendorCode.Value;
             ddlModeOfPayment.SelectedValue = hfMOPId.Value;
@@ -259,6 +265,7 @@ namespace IMS.Master
             txtAddress.Text = lblVendorAdd.Text;
             ddlCountry.SelectedValue = hfCountry.Value;
             ViewState["Site"] = hfSiteId.Value;
+            ddlCrCard.SelectedValue = lblCardno.Text;
             //ddlCountry_SelectedIndexChanged(null, null);
             if (hfState.Value != "")
             {
@@ -316,7 +323,10 @@ namespace IMS.Master
             ddlModeOfPayment.SelectedIndex = 0;
             ddlState.Items.Insert(0, new ListItem("---Select---", "0"));
             ddlCity.Items.Insert(0, new ListItem("---Select---", "0"));
-            txtVendorId.Text = new VendorProvider().GenerateVendorCode();
+            txtVendorId.Text = new VendorProvider().GenerateLocalVendorCode();
+            btnAdd.Style["display"] = "inline-block";
+            btnUpdate.Style["display"] = "none";
+            btnDel.Style["display"] = "none";
         }
     }
 }

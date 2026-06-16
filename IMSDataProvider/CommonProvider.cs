@@ -40,9 +40,14 @@ namespace IMSDataProvider
         /// <returns></returns>
         public List<CommonModel> GetSSVREODFileList(DateTime startDt, DateTime endDate, string siteId)
         {
+            DateTime rangeStart = startDt.Date;
+            DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                List<CommonModel> result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId && (EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate)).ToList()
+                List<CommonModel> result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId
+                    && cc.InitiateDate >= rangeStart
+                    && cc.InitiateDate < rangeEndExclusive).ToList()
                     .Select(cc => new CommonModel
                     {
                         InitDate = cc.InitiateDate ?? default(DateTime),
@@ -70,6 +75,9 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
                     List<SalesDocVoucherModel> salesDocVoucherModelsList = new List<SalesDocVoucherModel>();
@@ -79,7 +87,7 @@ namespace IMSDataProvider
                     var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown((int)itemCategory);
 
                     // Getting If Any Existing Voucher Is Saved
-                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && cc.SiteId == SiteCode && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate && cc.ItemCategoryID == (int)itemCategory).ToList()
+                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive && cc.SiteId == SiteCode && cc.ItemCategoryID == (int)itemCategory).ToList()
                                                                                           .Select(cc => new SalesDocVoucherModel
                                                                                           {
                                                                                               SalesDocId = cc.SalesDocID,
@@ -151,9 +159,12 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate && cc.ItemCategoryID == (int)itemCategory).ToList()
+                    List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive && cc.ItemCategoryID == (int)itemCategory).ToList()
                         .Select(cc => new SalesDocVoucherModel
                         {
                             SalesDocId = cc.SalesDocID,
@@ -174,9 +185,12 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<SalesDocVoucherModel> result = db.DEOSaleDocVouchers.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate && cc.ItemCategoryID == (int)itemCategory).ToList()
+                    List<SalesDocVoucherModel> result = db.DEOSaleDocVouchers.Where(cc => cc.SiteId == siteId && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive && cc.ItemCategoryID == (int)itemCategory).ToList()
                         .Select(cc => new SalesDocVoucherModel
                         {
                             SalesDocId = cc.SaleDocID,
@@ -198,9 +212,12 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<SalesDocVoucherModel> result = db.TenderDetailNews.Where(cc => cc.SiteCode == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate).ToList()
+                    List<SalesDocVoucherModel> result = db.TenderDetailNews.Where(cc => cc.SiteCode == siteId && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive).ToList()
                         .Select(cc => new SalesDocVoucherModel
                         {
                             SalesDocId = cc.TenderNewID,
@@ -230,9 +247,13 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = sessionEntryDate.Date;
+                DateTime rangeEndExclusive = sessionEntryDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<EODFileModel> result = db.tbl_EODFile.Where(cc => EntityFunctions.TruncateTime(cc.InitDate) == sessionEntryDate
+                    List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.InitDate >= rangeStart
+                    && cc.InitDate < rangeEndExclusive
                     && cc.SiteId == siteId && (cc.SurveyShift == "Morning" || cc.SurveyShift == "Evening")).ToList()
                         .Select(cc => new EODFileModel
                         {
@@ -266,9 +287,15 @@ namespace IMSDataProvider
         {
             try
             {
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<ConsolidateModel> result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
+                    List<ConsolidateModel> result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId
+                        && cc.InitiateDate.HasValue
+                        && cc.InitiateDate.Value >= rangeStart
+                        && cc.InitiateDate.Value < rangeEndExclusive).ToList()
                         .Select(cc => new ConsolidateModel
                         {
                             FuelSaleAmount = cc.FuelSaleAmount ?? 0M,
@@ -318,11 +345,15 @@ namespace IMSDataProvider
 
         public List<SalesDocVoucherModel> GetSalesCountOnDashboard(DateTime startDt, DateTime endDate, string siteId, ItemCategoryEnum itemCategory)
         {
-            using (RetailERPEntities db = new RetailERPEntities())
+            try
             {
-                List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId &&
-                cc.ItemCategoryID == (int)itemCategory && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDt
-                && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate).ToList()
+                DateTime rangeStart = startDt.Date;
+                DateTime rangeEndExclusive = endDate.Date.AddDays(1);
+
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId &&
+                    cc.ItemCategoryID == (int)itemCategory && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive).ToList()
                     .Select(cc => new SalesDocVoucherModel
                     {
                         SalesDocId = cc.SalesDocID,
@@ -357,6 +388,13 @@ namespace IMSDataProvider
                         TotalSoldQuantity = cc.Tbl_SalesDocVoucherDetail.Sum(tt => tt.Quantity),
                     }).ToList();
                 return result;
+            }
+
+            }
+            catch (Exception ex)
+            {
+
+                throw;
             }
         }
 

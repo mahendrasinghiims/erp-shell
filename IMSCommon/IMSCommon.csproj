@@ -124,6 +124,7 @@
     <Compile Include="TenderDetailsHuskyModel.cs" />
     <Compile Include="TenderReportModel.cs" />
     <Compile Include="UOMModel.cs" />
+    <Compile Include="VarianceSummaryReportModel.cs" />
     <Compile Include="VendorModel.cs" />
   </ItemGroup>
   <ItemGroup>

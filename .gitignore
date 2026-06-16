@@ -47,7 +47,8 @@ Debug/
 Release/
 Obj/Debug
 Release
-Properties/PublishProfiles
+# User-specific publish settings only (keep *.pubxml in repo if needed)
+**/PublishProfiles/*.user
 applicationhost.config
 packages/
 *.cache
@@ -237,3 +238,44 @@ obj
 
 # Microsoft Fakes
 FakesAssemblies/
+
+# =========================
+# Retail ERP (build + runtime)
+# =========================
+
+# Build output at any project depth
+**/[Bb]in/**
+**/[Oo]bj/**
+
+# Compiled / generated artifacts
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.meta
+*.cache
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user
+*.pubxml.user
+*.FileListAbsolute.txt
+*.AssemblyReference.cache
+*.CoreCompileInputs.cache
+*.csproj.AssemblyReference.cache
+
+# Publish / precompile merge output
+**/AspnetCompileMerge/**
+**/Package/PackageTmp/**
+
+# Runtime uploads and logs (do not version)
+IMS/FileUpload/**
+**/FileUpload/**
+IMS/App_Data/ErrorLog.txt
+App_Data/ErrorLog.txt
+
+# IDE / tooling
+.vs/
+.idea/
+*.DotSettings.user

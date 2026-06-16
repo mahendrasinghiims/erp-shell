@@ -32,5 +32,6 @@ namespace IMSCommon
         public string UserPwd { get; set; }
         public string CompId { get; set; }
         public string SiteId { get; set; }
+        public string CrCardNo { get; set; }
     }
 }

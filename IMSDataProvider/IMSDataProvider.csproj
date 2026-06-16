@@ -50,18 +50,6 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
-    <Reference Include="IMSDataProvider, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\IMSDataProvider.dll</HintPath>
-    </Reference>
-    <Reference Include="IMSEntityModel, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\IMSEntityModel\bin\Debug\IMSEntityModel.dll</HintPath>
-    </Reference>
-    <Reference Include="PayrollDataAccess, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\PayrollDataAccess\bin\Debug\PayrollDataAccess.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
@@ -87,6 +75,7 @@
     <Compile Include="CommonProvider.cs" />
     <Compile Include="ConsolidateProvider.cs" />
     <Compile Include="CSStoreProvider.cs" />
+    <Compile Include="EntityFrameworkExtensions.cs" />
     <Compile Include="FrontOfficePhysicalInventoryProvider.cs" />
     <Compile Include="GSTPayableProvider.cs" />
     <Compile Include="InvoiceProvider.cs" />
@@ -122,6 +111,14 @@
     <ProjectReference Include="..\IMSCommon\IMSCommon.csproj">
       <Project>{4a94b03c-49cd-42fc-89e7-a102ccee7e0a}</Project>
       <Name>IMSCommon</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\IMSEntityModel\IMSEntityModel.csproj">
+      <Project>{f72ec847-b581-49ad-9c8b-b8b01f103518}</Project>
+      <Name>IMSEntityModel</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\PayrollDataAccess\PayrollDataAccess.csproj">
+      <Project>{18b96e64-0f85-468c-94a9-6fbda6407e8b}</Project>
+      <Name>PayrollDataAccess</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

@@ -2,6 +2,9 @@
 using IMSEntityModel;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -226,35 +229,65 @@ namespace IMSDataProvider
         {
             try
             {
-                using (RetailERPEntities db = new RetailERPEntities())
+                using (SqlConnection conn = new SqlConnection(GetSwiftImsConnectionString()))
                 {
-                    tbl_LocalVendor tblVendor = new tbl_LocalVendor();
-                    Tbl_Ledger tblLedger = new Tbl_Ledger();
-                    Tbl_LedgerTransaction tblLedgerTransaction = new Tbl_LedgerTransaction();
-                    bool result = false;
-                    tblVendor = db.tbl_LocalVendor.SingleOrDefault(cc => cc.VendorID == vendorId);
-                    tblLedger = db.Tbl_Ledger.SingleOrDefault(cc => cc.VendorID == vendorId);
+                    conn.Open();
+                    int? ledgerId = null;
 
-                    int ledgerId = db.Tbl_Ledger.Where(cc => cc.VendorID == vendorId).Select(cc => cc.LedgerID).FirstOrDefault();
-                    tblLedgerTransaction = db.Tbl_LedgerTransaction.SingleOrDefault(cc => cc.LedgerID == ledgerId);
-
-                    bool IsUsed = db.Tbl_LedgerTransaction.Any(cc => cc.LedgerID == ledgerId);
-                    if (!IsUsed)
+                    using (SqlCommand cmd = new SqlCommand("SELECT LedgerID FROM Tbl_Ledger WHERE VendorID = @VendorID", conn))
                     {
-                        if (tblVendor != null && tblLedger != null)
+                        cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                        object result = cmd.ExecuteScalar();
+                        if (result != null && result != DBNull.Value)
                         {
-                            db.tbl_LocalVendor.DeleteObject(tblVendor);
-                            db.Tbl_Ledger.DeleteObject(tblLedger);
-                            result = db.SaveChanges() > 0 ? true : false;
+                            ledgerId = Convert.ToInt32(result);
                         }
-                        else if (tblVendor != null && tblLedger == null)
-                        {
-                            db.tbl_LocalVendor.DeleteObject(tblVendor);
-                            result = db.SaveChanges() > 0 ? true : false;
-                        }
-                        return (int)ScreenMessageEnum.RecordDeletedSuccessfully;
                     }
-                    else return (int)ScreenMessageEnum.CannotDeleteRecordRecordIsInUse;
+
+                    if (ledgerId.HasValue)
+                    {
+                        using (SqlCommand cmd = new SqlCommand("SELECT COUNT(1) FROM Tbl_LedgerTransaction WHERE LedgerID = @LedgerID", conn))
+                        {
+                            cmd.Parameters.AddWithValue("@LedgerID", ledgerId.Value);
+                            if (Convert.ToInt32(cmd.ExecuteScalar()) > 0)
+                            {
+                                return (int)ScreenMessageEnum.CannotDeleteRecordRecordIsInUse;
+                            }
+                        }
+                    }
+
+                    using (SqlTransaction tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            if (ledgerId.HasValue)
+                            {
+                                using (SqlCommand cmd = new SqlCommand("DELETE FROM Tbl_Ledger WHERE VendorID = @VendorID", conn, tran))
+                                {
+                                    cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                                    cmd.ExecuteNonQuery();
+                                }
+                            }
+
+                            using (SqlCommand cmd = new SqlCommand("DELETE FROM tbl_LocalVendor WHERE VendorID = @VendorID", conn, tran))
+                            {
+                                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                                if (cmd.ExecuteNonQuery() <= 0)
+                                {
+                                    tran.Rollback();
+                                    return (int)ScreenMessageEnum.SomethingWentWorng;
+                                }
+                            }
+
+                            tran.Commit();
+                            return (int)ScreenMessageEnum.RecordDeletedSuccessfully;
+                        }
+                        catch
+                        {
+                            tran.Rollback();
+                            return (int)ScreenMessageEnum.SomethingWentWorng;
+                        }
+                    }
                 }
             }
             catch (Exception) { return (int)ScreenMessageEnum.SomethingWentWorng; }
@@ -282,79 +315,166 @@ namespace IMSDataProvider
         {
             try
             {
-                using (RetailERPEntities db = new RetailERPEntities())
+                using (SqlConnection conn = new SqlConnection(GetSwiftImsConnectionString()))
+                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(1) FROM tbl_LocalVendor", conn))
                 {
-                    string vendorCode = string.Empty;
-                    decimal generateVendorCode = db.tbl_LocalVendor.Count();
-                    if (generateVendorCode == 0) vendorCode = $"V001";
-                    else vendorCode = "V00" + (++generateVendorCode);
-                    return vendorCode;
+                    conn.Open();
+                    int vendorCount = Convert.ToInt32(cmd.ExecuteScalar());
+                    if (vendorCount == 0)
+                    {
+                        return "V001";
+                    }
+                    return "V00" + (vendorCount + 1);
                 }
             }
             catch (Exception) { return string.Empty; }
         }
+
         public int SaveUpdateLocalVendor(VendorModel vendorModel)
         {
             try
             {
-                using (RetailERPEntities db = new RetailERPEntities())
+                using (SqlConnection conn = new SqlConnection(GetSwiftImsConnectionString()))
                 {
-                    tbl_LocalVendor tblVendor = new tbl_LocalVendor();
-                    Tbl_Ledger ledger = new Tbl_Ledger();
+                    conn.Open();
 
-                    if (vendorModel.VendorId > 0) tblVendor = db.tbl_LocalVendor.Where(cc => cc.VendorID == vendorModel.VendorId).FirstOrDefault();
-                    if (tblVendor != null)
+                    if (vendorModel.VendorId > 0)
                     {
-                        tblVendor.VendorCode = vendorModel.VendorCode;
-                        tblVendor.VendorName = vendorModel.VendorName;
-                        tblVendor.GSTNo = vendorModel.GSTNo;
-                        tblVendor.PANNo = vendorModel.PANNo;
-                        tblVendor.TINNo = vendorModel.TINNo;
-                        tblVendor.VendorAdd = vendorModel.VendorAdd;
-                        tblVendor.MOP = vendorModel.MOP;
-                        tblVendor.MOPID = vendorModel.MOPId;
-                        tblVendor.Country = vendorModel.Country;
-                        tblVendor.State = vendorModel.State;
-                        tblVendor.City = vendorModel.City;
-                        tblVendor.Pin = vendorModel.Pin;
-                        tblVendor.ContactNo1 = vendorModel.ContactNo1;
-                        tblVendor.ContactNo2 = vendorModel.ContactNo2;
-                        tblVendor.EmailId = vendorModel.EmailId;
-                        tblVendor.Website = vendorModel.Website;
-                        tblVendor.AccountNo = vendorModel.AccountNo;
-                        tblVendor.SalesRep = vendorModel.SalesRep;
-                        tblVendor.SalesRepContNo = vendorModel.SalesRepContNo;
-                        tblVendor.UserId = vendorModel.UserId;
-                        tblVendor.UserPwd = vendorModel.UserPwd;
-                        tblVendor.CompId = vendorModel.CompId;
-                        tblVendor.SiteId = vendorModel.SiteId;
-                        if (vendorModel.VendorId == 0)
+                        using (SqlCommand cmd = new SqlCommand(BuildLocalVendorUpdateSql(), conn))
                         {
-                            db.tbl_LocalVendor.AddObject(tblVendor);
-                            db.SaveChanges();
+                            AddLocalVendorParameters(cmd, vendorModel);
+                            cmd.Parameters.AddWithValue("@VendorID", vendorModel.VendorId);
+                            if (cmd.ExecuteNonQuery() <= 0)
+                            {
+                                return (int)ScreenMessageEnum.SomethingWentWorng;
+                            }
                         }
-                        ledger.AccountGroupID = 14;
-                        ledger.LedgerAccount = 100 + tblVendor.VendorID;
-                        string ledgerNamess = vendorModel.VendorName + tblVendor.VendorID;
-                        ledger.LedgerAccountName = ledgerNamess.Trim();
-                        ledger.CreatedBy = ledger.UpdatedBy = 1;
-                        ledger.IsSystemManaged = ledger.IsActive = true;
-                        ledger.UpdatedDate = DateTime.Now;
-                        ledger.VendorID = tblVendor.VendorID;
-                        if (vendorModel.VendorId == 0)
-                        {
-                            ledger.CreatedDate = DateTime.Now;
-                            db.Tbl_Ledger.AddObject(ledger);
-                        }
-                        db.SaveChanges();
+                        return (int)ScreenMessageEnum.RecordUpdatedSuccessfully;
                     }
-                    return vendorModel.VendorId > 0 ? (int)ScreenMessageEnum.RecordUpdatedSuccessfully : (int)ScreenMessageEnum.RecordSavedSuccessfully;
+                    
+
+                    using (SqlTransaction tran = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            int vendorId;
+                            using (SqlCommand cmd = new SqlCommand(BuildLocalVendorInsertSql(), conn, tran))
+                           {
+                                AddLocalVendorParameters(cmd, vendorModel);
+                                vendorId = Convert.ToInt32(cmd.ExecuteScalar());
+                            }
+
+                            string ledgerAccountName = (vendorModel.VendorName + vendorId).Trim();
+                            using (SqlCommand cmd = new SqlCommand(BuildLocalVendorLedgerInsertSql(), conn, tran))
+                            {
+                                cmd.Parameters.AddWithValue("@VendorID", vendorId);
+                                cmd.Parameters.AddWithValue("@LedgerAccount", 100 + vendorId);
+                                cmd.Parameters.AddWithValue("@LedgerAccountName", ledgerAccountName);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            tran.Commit();
+                            return (int)ScreenMessageEnum.RecordSavedSuccessfully;
+                        }
+                        catch
+                        {
+                            tran.Rollback();
+                            return (int)ScreenMessageEnum.SomethingWentWorng;
+                        }
+                    }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                string errorMsg = ex.Message; return 0;
+                return (int)ScreenMessageEnum.SomethingWentWorng;
             }
+        }
+
+        private static string GetSwiftImsConnectionString()
+        {
+            return ConfigurationManager.ConnectionStrings["SwiftIMS"].ConnectionString;
+        }
+
+        private static void AddLocalVendorParameter(SqlCommand cmd, string name, object value)
+        {
+            cmd.Parameters.AddWithValue(name, value ?? (object)DBNull.Value);
+        }
+
+        private static void AddLocalVendorParameters(SqlCommand cmd, VendorModel vendorModel)
+        {
+            AddLocalVendorParameter(cmd, "@VendorCode", vendorModel.VendorCode);
+            AddLocalVendorParameter(cmd, "@VendorName", vendorModel.VendorName);
+            AddLocalVendorParameter(cmd, "@GSTNo", vendorModel.GSTNo);
+            AddLocalVendorParameter(cmd, "@PANNo", vendorModel.PANNo);
+            AddLocalVendorParameter(cmd, "@TINNo", vendorModel.TINNo);
+            AddLocalVendorParameter(cmd, "@VendorAdd", vendorModel.VendorAdd);
+            AddLocalVendorParameter(cmd, "@MOPID", vendorModel.MOPId);
+            AddLocalVendorParameter(cmd, "@MOP", vendorModel.MOP);
+            AddLocalVendorParameter(cmd, "@Country", vendorModel.Country);
+            AddLocalVendorParameter(cmd, "@State", vendorModel.State);
+            AddLocalVendorParameter(cmd, "@City", vendorModel.City);
+            AddLocalVendorParameter(cmd, "@Pin", vendorModel.Pin);
+            AddLocalVendorParameter(cmd, "@ContactNo1", vendorModel.ContactNo1);
+            AddLocalVendorParameter(cmd, "@ContactNo2", vendorModel.ContactNo2);
+            AddLocalVendorParameter(cmd, "@EmailId", vendorModel.EmailId);
+            AddLocalVendorParameter(cmd, "@Website", vendorModel.Website);
+            AddLocalVendorParameter(cmd, "@AccountNo", vendorModel.AccountNo);
+            AddLocalVendorParameter(cmd, "@SalesRep", vendorModel.SalesRep);
+            AddLocalVendorParameter(cmd, "@SalesRepContNo", vendorModel.SalesRepContNo);
+            AddLocalVendorParameter(cmd, "@UserId", vendorModel.UserId);
+            AddLocalVendorParameter(cmd, "@UserPwd", vendorModel.UserPwd);
+            AddLocalVendorParameter(cmd, "@CompId", vendorModel.CompId);
+            AddLocalVendorParameter(cmd, "@SiteId", vendorModel.SiteId);
+            AddLocalVendorParameter(cmd, "@CrCardNo", vendorModel.CrCardNo);
+        }
+
+        private static string BuildLocalVendorInsertSql()
+        {
+            return @"INSERT INTO tbl_LocalVendor
+                (VendorCode, VendorName, GSTNo, PANNo, TINNo, VendorAdd, MOPID, MOP, Country, State, City, Pin,
+                 ContactNo1, ContactNo2, EmailId, Website, AccountNo, SalesRep, SalesRepContNo, UserId, UserPwd, CompId, SiteId, CrCardNo)
+                VALUES
+                (@VendorCode, @VendorName, @GSTNo, @PANNo, @TINNo, @VendorAdd, @MOPID, @MOP, @Country, @State, @City, @Pin,
+                 @ContactNo1, @ContactNo2, @EmailId, @Website, @AccountNo, @SalesRep, @SalesRepContNo, @UserId, @UserPwd, @CompId, @SiteId, @CrCardNo);
+                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+        }
+
+        private static string BuildLocalVendorUpdateSql()
+        {
+            return @"UPDATE tbl_LocalVendor SET
+                VendorCode = @VendorCode,
+                VendorName = @VendorName,
+                GSTNo = @GSTNo,
+                PANNo = @PANNo,
+                TINNo = @TINNo,
+                VendorAdd = @VendorAdd,
+                MOPID = @MOPID,
+                MOP = @MOP,
+                Country = @Country,
+                State = @State,
+                City = @City,
+                Pin = @Pin,
+                ContactNo1 = @ContactNo1,
+                ContactNo2 = @ContactNo2,
+                EmailId = @EmailId,
+                Website = @Website,
+                AccountNo = @AccountNo,
+                SalesRep = @SalesRep,
+                SalesRepContNo = @SalesRepContNo,
+                UserId = @UserId,
+                UserPwd = @UserPwd,
+                CompId = @CompId,
+                SiteId = @SiteId,
+                CrCardNo = @CrCardNo
+                WHERE VendorID = @VendorID";
+        }
+
+        private static string BuildLocalVendorLedgerInsertSql()
+        {
+            return @"INSERT INTO Tbl_Ledger
+                (AccountGroupID, LedgerAccount, LedgerAccountName, CreatedBy, UpdatedBy, IsSystemManaged, IsActive, CreatedDate, UpdatedDate, VendorID, IsDeleted)
+                VALUES
+                (14, @LedgerAccount, @LedgerAccountName, 1, 1, 1, 1, GETDATE(), GETDATE(), @VendorID, 0)";
         }
     }
 }

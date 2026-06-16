@@ -40,7 +40,7 @@ namespace IMS.Mobile
 
                     Query.FillDDNon(ddlCrCard, "SELECT Particular,CM.CrCardNo FROM [CreditCardMaster] CM INNER JOIN tbl_UserCreditCardMappin SRM ON CM.CrCardNo=SRM.CrCardNo WHERE SRM.UserId = '" + Session["UserId"] + "' ", "Particular", "CrCardNo");
                     ddlCrCard.Items.Insert(0, new ListItem("---Select---", "0"));
-                    Query.FillDDNon(ddlVendor, "SELECT [VendorCode],[VendorName] FROM [tbl_LocalVendor] ORDER BY [VendorName]", "VendorName", "VendorCode");
+                    Query.FillDDNon(ddlVendor, "EXEC usp_getlocalvendor '0'", "VendorName", "VendorCode");
                     ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                     if (Session["creditcard"] != null)
                     {
@@ -128,6 +128,8 @@ namespace IMS.Mobile
                 //Query.FillDDNon(ddlSite, "SELECT distinct SRM.SiteId AS SiteCode,dbo.udf_Site(SRM.SiteId)SiteName FROM [CreditCardMaster] CM INNER JOIN tbl_SiteCreditCardMapping SRM ON CM.CrCardNo=SRM.CreditCardNo WHERE cm.CrCardNo = '" + ddlCrCard.SelectedValue + "' AND[CardStatus] = 1", "SiteName", "SiteCode");
                 //Query.FillDDNon(ddlSite, "SELECT distinct SiteId AS SiteCode,dbo.udf_Site(SiteId)SiteName FROM [CreditCardMaster] WHERE CrCardNo = '" + ddlCrCard.SelectedValue + "' AND[CardStatus] = 1", "SiteName", "SiteCode");
                 //ddlSite.Items.Insert(0, new ListItem("---Select---", "0"));
+                Query.FillDDNon(ddlVendor, "EXEC usp_getlocalvendor '"+ddlCrCard.SelectedValue+"'", "VendorName", "VendorCode");
+                ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
                 dtCard = Query.ShowResult.FetchDataTable("SELECT [CrCardNo] FROM [CreditCardMaster] WHERE  [CrCardNo]='" + ddlCrCard.SelectedValue + "'");
                 if (dtCard != null)
                 {
@@ -170,7 +172,7 @@ namespace IMS.Mobile
         protected void gvCrCard_SelectedIndexChanged(object sender, EventArgs e)
         {
             //ddlSite.SelectedValue = (gvCrCard.SelectedRow.FindControl("hfgSite") as HiddenField).Value;
-            Query.FillDDNon(ddlVendor, "SELECT [VendorCode],[VendorName] FROM [tbl_LocalVendor]  ORDER BY [VendorName]", "VendorName", "VendorCode");
+            Query.FillDDNon(ddlVendor, "EXEC usp_getlocalvendor '"+ddlCrCard.SelectedValue+"'", "VendorName", "VendorCode");
             ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
             ddlVendor.SelectedValue = (gvCrCard.SelectedRow.FindControl("hfgVendor") as HiddenField).Value;
             hfSNo.Value = (gvCrCard.SelectedRow.FindControl("hfgSNo") as HiddenField).Value;
