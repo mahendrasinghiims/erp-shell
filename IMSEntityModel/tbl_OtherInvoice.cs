@@ -71,7 +71,7 @@ namespace IMSEntityModel
         public Nullable<int> AuditStatus { get; set; }
         public string EODFileID { get; set; }
         public Nullable<int> ReconcileStatus { get; set; }
-    
+
         public virtual tbl_Vendor tbl_Vendor { get; set; }
     }
 }

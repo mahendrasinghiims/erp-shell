@@ -1,8 +1,8 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -18,7 +18,7 @@ namespace IMSDataProvider
         //{
         //    using (RetailERPEntities db = new RetailERPEntities())
         //    {
-        //        List<CommonModel> result = db.tbl_EODFile.Where(cc => cc.SiteId == siteId&& (EntityFunctions.TruncateTime(cc.InitDate) >= startDt && EntityFunctions.TruncateTime(cc.InitDate) <= endDate) && 
+        //        List<CommonModel> result = db.tbl_EODFile.Where(cc => cc.SiteId == siteId&& (DbFunctions.TruncateTime(cc.InitDate) >= startDt && DbFunctions.TruncateTime(cc.InitDate) <= endDate) && 
         //        cc.Status == true ? true : false).ToList().Select(cc => new CommonModel
         //        {
         //            InitDate = cc.InitDate ?? default(DateTime),
@@ -86,34 +86,17 @@ namespace IMSDataProvider
                     // Getting All Items List
                     var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown((int)itemCategory);
 
-                    // Getting If Any Existing Voucher Is Saved
-                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive && cc.SiteId == SiteCode && cc.ItemCategoryID == (int)itemCategory).ToList()
-                                                                                          .Select(cc => new SalesDocVoucherModel
-                                                                                          {
-                                                                                              SalesDocId = cc.SalesDocID,
-                                                                                              IsTransactionPosted = cc.IsTransactionPosted,
-                                                                                              SaleDocNo = cc.SaleDocNo,
-                                                                                              SaleDocDate = cc.SaleDocDate,
-                                                                                              TotalAmount = cc.TotalAmount,
-                                                                                              CompId = cc.CompId,
-                                                                                              SiteId = cc.SiteId,
-                                                                                              ItemCategoryId = cc.ItemCategoryID,
-                                                                                              CreatedDate = cc.CreatedDate,
-                                                                                              CreatedBy = 1,
-                                                                                              SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail
-                                                                                              .Select(dd => new SalesDocVoucherDetailModel
-                                                                                              {
-                                                                                                  Pk_ItemId = dd.Pk_ItemId,
-                                                                                                  UnitPrice = dd.UnitPrice,
-                                                                                                  Quantity = dd.Quantity,
-                                                                                                  NetAmount = dd.NetAmount,
-                                                                                              }).ToList()
-                                                                                          }).FirstOrDefault();
+                    var voucherEntity = db.Tbl_SalesDocVoucher
+                        .Where(cc => cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive && cc.SiteId == SiteCode && cc.ItemCategoryID == (int)itemCategory)
+                        .OrderByDescending(cc => cc.SalesDocID)
+                        .FirstOrDefault();
 
-                    // Initializing With Default Values If No Voucher Found.!!
-                    if (salesDocVoucherModel == null)
-                        salesDocVoucherModel = new SalesDocVoucherModel();
-
+                    salesDocVoucherModel = new SalesDocVoucherModel();
+                    if (voucherEntity != null)
+                    {
+                        SalesDocVoucherRetrieval.MapHeader(voucherEntity, salesDocVoucherModel);
+                        salesDocVoucherModel.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, voucherEntity.SalesDocID);
+                    }
 
                     // Getting All Items With Existing Voucher Values, If Any.
                     foreach (var item in itemList)
@@ -352,40 +335,34 @@ namespace IMSDataProvider
 
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId &&
-                    cc.ItemCategoryID == (int)itemCategory && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive).ToList()
-                    .Select(cc => new SalesDocVoucherModel
+                    var vouchers = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId &&
+                    cc.ItemCategoryID == (int)itemCategory && cc.SaleDocDate >= rangeStart && cc.SaleDocDate < rangeEndExclusive).ToList();
+
+                    List<SalesDocVoucherModel> result = vouchers.Select(cc =>
                     {
-                        SalesDocId = cc.SalesDocID,
-                        SaleDocNo = cc.SaleDocNo,
-                        ItemCategoryId = cc.ItemCategoryID,
-                        ItemCategoryName = cc.Tbl_ItemCategory.ItemCategoryName,
-                        SiteId = cc.SiteId,
-                        TotalAmount = cc.TotalAmount,
-                        Discount = cc.Discount,
-                        Tax = cc.Tax,
-                        ContainerDeposite = cc.ContainerDeposite,
-                        TotalLotteryPayout = cc.TotalLotteryPayout,
-                        TotalSafeDrop = cc.TotalSafeDrop,
-                        TotalVendorPayout = cc.TotalVendorPayout,
-                        OverShort = cc.OverShort,
-                        SaleDocDate = cc.SaleDocDate,
-                        StrSaleDocDate = cc.SaleDocDate.ToString("dd MMM yyyy"),
-                        InitiateBy = cc.InitiateBy,
-                        StrStatus = cc.Status == 1 ? "Pending At Audit" : "Completed",
-                        SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail.Select(ii => new SalesDocVoucherDetailModel
+                        var model = new SalesDocVoucherModel
                         {
-                            SalesDocDetailId = ii.SalesDocDetailID,
-                            SalesDocId = ii.SalesDocID,
-                            Pk_ItemId = ii.Pk_ItemId,
-                            UnitPrice = ii.UnitPrice,
-                            Quantity = ii.Quantity,
-                            NetAmount = ii.NetAmount,
-                            VendorPayout = ii.VendorPayout,
-                            LotteryPayout = ii.LotteryPayout,
-                            SafeDrop = ii.SafeDrop,
-                        }).ToList(),
-                        TotalSoldQuantity = cc.Tbl_SalesDocVoucherDetail.Sum(tt => tt.Quantity),
+                            SalesDocId = cc.SalesDocID,
+                            SaleDocNo = cc.SaleDocNo,
+                            ItemCategoryId = cc.ItemCategoryID,
+                            ItemCategoryName = cc.Tbl_ItemCategory.ItemCategoryName,
+                            SiteId = cc.SiteId,
+                            TotalAmount = cc.TotalAmount,
+                            Discount = cc.Discount,
+                            Tax = cc.Tax,
+                            ContainerDeposite = cc.ContainerDeposite,
+                            TotalLotteryPayout = cc.TotalLotteryPayout,
+                            TotalSafeDrop = cc.TotalSafeDrop,
+                            TotalVendorPayout = cc.TotalVendorPayout,
+                            OverShort = cc.OverShort,
+                            SaleDocDate = cc.SaleDocDate,
+                            StrSaleDocDate = cc.SaleDocDate.ToString("dd MMM yyyy"),
+                            InitiateBy = cc.InitiateBy,
+                            StrStatus = cc.Status == 1 ? "Pending At Audit" : "Completed",
+                        };
+                        model.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, cc.SalesDocID);
+                        model.TotalSoldQuantity = model.SalesDocVoucherDetailModelList.Sum(tt => tt.Quantity);
+                        return model;
                     }).ToList();
                 return result;
             }
@@ -415,58 +392,16 @@ namespace IMSDataProvider
                     SalesDocVoucherModel salesDocVoucherModel = new SalesDocVoucherModel();
                     Tbl_SalesDocVoucherDetail tbl_SalesDocVoucherDetail = new Tbl_SalesDocVoucherDetail();
 
-                    // Getting If Any Existing Voucher Is Saved
-                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => cc.SalesDocID == salesDocId && cc.SiteId == SiteCode).ToList()
-                                                                                          .Select(cc => new SalesDocVoucherModel
-                                                                                          {
-                                                                                              SalesDocId = cc.SalesDocID,
-                                                                                              IsTransactionPosted = cc.IsTransactionPosted,
-                                                                                              SaleDocNo = cc.SaleDocNo,
-                                                                                              SaleDocDate = cc.SaleDocDate,
-                                                                                              TotalAmount = cc.TotalAmount,
-                                                                                              CompId = cc.CompId,
-                                                                                              SiteId = cc.SiteId,
-                                                                                              ItemCategoryId = cc.ItemCategoryID,
-                                                                                              CreatedDate = cc.CreatedDate,
-                                                                                              CreatedBy = 1,
-                                                                                              Discount = cc.Discount,
-                                                                                              Tax = cc.Tax,
-                                                                                              OverShort = cc.OverShort,
-                                                                                              ContainerDeposite = cc.ContainerDeposite,
-                                                                                              TotalLotteryPayout = cc.TotalLotteryPayout,
-                                                                                              TotalSafeDrop = cc.TotalSafeDrop,
-                                                                                              TotalVendorPayout = cc.TotalVendorPayout,
-                                                                                              LotteryPayout = cc.TotalLotteryPayout,
-                                                                                              SafeDrop = cc.TotalSafeDrop,
-                                                                                              VendorPayout = cc.TotalVendorPayout,
-                                                                                              App1 = cc.App1,
-                                                                                              App1Comment = cc.App1Comment,
-                                                                                              SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail
-                                                                                              .Select(dd => new SalesDocVoucherDetailModel
-                                                                                              {
-                                                                                                  Pk_ItemId = dd.Pk_ItemId,
-                                                                                                  UnitPrice = dd.UnitPrice,
-                                                                                                  Quantity = dd.Quantity,
-                                                                                                  NetAmount = dd.NetAmount,
-                                                                                                  VendorPayout = dd.VendorPayout,
-                                                                                                  LotteryPayout = dd.LotteryPayout,
-                                                                                                  SafeDrop = dd.SafeDrop,
-                                                                                                  ItemName = dd.tbl_Item.Item,
-                                                                                                  Item = dd.tbl_Item.Item,
-                                                                                                  SalePricePerUOM = dd.tbl_Item.SalePricePerUOM ?? 0M,
-                                                                                                  PackSize = dd.tbl_Item.PackSize,
-                                                                                                  VoucherQuantity = dd.Quantity,
-                                                                                                  VoucherNetAmount = dd.NetAmount,
-                                                                                                  VoucherUnitPrice = dd.UnitPrice,
-                                                                                                  VoucherVendorPayout = dd.VendorPayout,
-                                                                                                  VoucherSafeDrop = dd.SafeDrop,
-                                                                                                  VoucherLotteryPayout = dd.LotteryPayout,
-                                                                                                  AdjustQty = Convert.ToDecimal(dd.AdjustQty),
-                                                                                                  ExpiredQty = Convert.ToDecimal(dd.ExpiredQty),
-                                                                                              }).OrderByDescending(dd => dd.DisplayOrder).ToList()
-                                                                                          }).OrderByDescending(cc => cc.DisplayOrder).FirstOrDefault();
+                    var voucherEntity = db.Tbl_SalesDocVoucher
+                        .Where(cc => cc.SalesDocID == salesDocId && cc.SiteId == SiteCode)
+                        .FirstOrDefault();
 
-
+                    salesDocVoucherModel = new SalesDocVoucherModel();
+                    if (voucherEntity != null)
+                    {
+                        SalesDocVoucherRetrieval.MapHeader(voucherEntity, salesDocVoucherModel);
+                        salesDocVoucherModel.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, voucherEntity.SalesDocID, includeItemInfo: true);
+                    }
 
                     return salesDocVoucherModel;
 

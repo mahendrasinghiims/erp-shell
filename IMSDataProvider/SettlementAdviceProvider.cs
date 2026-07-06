@@ -1,8 +1,8 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -121,7 +121,7 @@ namespace IMSDataProvider
         //        using (RetailERPEntities db = new RetailERPEntities())
         //        {
         //            List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId && cc.ItemCategoryID == 5
-        //             && EntityFunctions.TruncateTime(cc.SaleDocDate) >= startDate && EntityFunctions.TruncateTime(cc.SaleDocDate) <= endDate).ToList().
+        //             && DbFunctions.TruncateTime(cc.SaleDocDate) >= startDate && DbFunctions.TruncateTime(cc.SaleDocDate) <= endDate).ToList().
         //            Select(cc => new SalesDocVoucherModel
         //            {
         //                SalesDocId = cc.SalesDocID,
@@ -163,7 +163,7 @@ namespace IMSDataProvider
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
                     decimal id = db.tbl_SettlementAdvice.Where(cc => cc.SiteId == siteId
-                           && EntityFunctions.TruncateTime(cc.SettlementDate) >= startDate && EntityFunctions.TruncateTime(cc.SettlementDate) <= endDate).ToList().
+                           && DbFunctions.TruncateTime(cc.SettlementDate) >= startDate && DbFunctions.TruncateTime(cc.SettlementDate) <= endDate).ToList().
                          Select(cc => cc.SettleAdviceID).FirstOrDefault();
                     return id;
                 }

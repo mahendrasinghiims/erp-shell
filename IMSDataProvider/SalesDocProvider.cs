@@ -4,8 +4,8 @@
 using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 using PayrollDataAccess;
 using System.Data;
@@ -80,54 +80,21 @@ namespace IMSDataProvider
                     else
                         itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown((int)itemCategory);
                     itemInventoryList = db.Tbl_ItemInventory.Where(ii => ii.SiteId == SiteId).ToList();
-                    // Getting If Any Existing Voucher Is Saved
-                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => cc.StrSaleDocDate == voucherDt && cc.ItemCategoryID == (int)itemCategory && cc.SiteId == SiteId).ToList()
-                                                                       .Select(cc => new SalesDocVoucherModel
-                                                                       {
-                                                                           SalesDocId = cc.SalesDocID,
-                                                                           IsTransactionPosted = cc.IsTransactionPosted,
-                                                                           SaleDocNo = cc.SaleDocNo,
-                                                                           SaleDocDate = cc.SaleDocDate,
-                                                                           TotalAmount = cc.TotalAmount,
-                                                                           CompId = cc.CompId,
-                                                                           SiteId = cc.SiteId,
-                                                                           ItemCategoryId = cc.ItemCategoryID,
-                                                                           CreatedDate = cc.CreatedDate,
-                                                                           CreatedBy = 1,
-                                                                           Discount = cc.Discount,
-                                                                           Tax = cc.Tax,
-                                                                           Status = cc.Status ?? 0,
-                                                                           OverShort = cc.OverShort,
-                                                                           ContainerDeposite = cc.ContainerDeposite,
-                                                                           TotalLotteryPayout = cc.TotalLotteryPayout,
-                                                                           TotalSafeDrop = cc.TotalSafeDrop,
-                                                                           TotalVendorPayout = cc.TotalVendorPayout,
-                                                                           App1Comment = cc.App1Comment,
-                                                                           App1 = cc.App1,
-                                                                           IsApproved = Convert.ToBoolean(cc.IsApproved),
-                                                                           SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail
-                                                                           .Select(dd => new SalesDocVoucherDetailModel
-                                                                           {
-                                                                               Pk_ItemId = dd.Pk_ItemId,
-                                                                               UnitPrice = dd.UnitPrice,
-                                                                               Quantity = dd.Quantity,
-                                                                               NetAmount = dd.NetAmount,
-                                                                               VendorPayout = dd.VendorPayout,
-                                                                               LotteryPayout = dd.LotteryPayout,
-                                                                               SafeDrop = dd.SafeDrop,
-                                                                               UsedOutsideQuantity = dd.UsedOutside,
-                                                                               AdjustQty = Convert.ToDecimal(dd.AdjustQty),
-                                                                               ExpiredQty = Convert.ToDecimal(dd.ExpiredQty),
-                                                                           }).OrderByDescending(dd => dd.DisplayOrder).ToList(),
 
-                                                                       }).OrderByDescending(cc => cc.DisplayOrder).FirstOrDefault();
+                    var voucherEntity = db.Tbl_SalesDocVoucher
+                        .Where(cc => cc.StrSaleDocDate == voucherDt && cc.ItemCategoryID == (int)itemCategory && cc.SiteId == SiteId)
+                        .OrderByDescending(cc => cc.SalesDocID)
+                        .FirstOrDefault();
 
+                    salesDocVoucherModel = new SalesDocVoucherModel();
+                    if (voucherEntity != null)
+                    {
+                        SalesDocVoucherRetrieval.MapHeader(voucherEntity, salesDocVoucherModel);
+                        salesDocVoucherModel.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, voucherEntity.SalesDocID);
+                    }
 
-
-                    // Initializing With Default Values If No Voucher Found.!!
-                    if (salesDocVoucherModel == null)
-                        salesDocVoucherModel = new SalesDocVoucherModel();
-
+                    DateTime date = Convert.ToDateTime(voucherDt);
+                    DateTime dateEnd = date.Date.AddDays(1);
 
                     // Getting All Items With Existing Voucher Values, If Any.
                     foreach (var item in itemList)
@@ -174,13 +141,13 @@ namespace IMSDataProvider
                             }
                         }
 
-                        DateTime date = Convert.ToDateTime(voucherDt);
-                        var FuelInvoiceEntry = db.tbl_FuelInvoiceEntry.Where(cc => cc.Pk_ItemId == itemModel.Pk_ItemId && cc.EntryDate == date && cc.SiteID == SiteId).ToList();
-                        var phy = db.tbl_PhysicalInventory.Where(cc => cc.ItemCategoryID == itemModel.ItemCategoryId && cc.StockPointID == 2 && cc.PhysicalInventoryDocDate == date && cc.SiteId == SiteId).ToList();
+                        DateTime itemDate = date;
+                        var FuelInvoiceEntry = db.tbl_FuelInvoiceEntry.Where(cc => cc.Pk_ItemId == itemModel.Pk_ItemId && cc.EntryDate >= itemDate.Date && cc.EntryDate < dateEnd && cc.SiteID == SiteId).ToList();
+                        var phy = db.tbl_PhysicalInventory.Where(cc => cc.ItemCategoryID == itemModel.ItemCategoryId && cc.StockPointID == 2 && cc.PhysicalInventoryDocDate >= itemDate.Date && cc.PhysicalInventoryDocDate < dateEnd && cc.SiteId == SiteId).ToList();
                         if (phy.Count > 0)
                         {
                             decimal PhysicalId = phy[0].PhysicalInventoryID;
-                            var physicaldetails = db.Tbl_PhysicalInventoryDetail.Where(cc => cc.PhysicalInventoryID == PhysicalId && cc.Pk_ItemId == itemModel.Pk_ItemId && cc.PhysicalInventoryDocDate == date).ToList();
+                            var physicaldetails = db.Tbl_PhysicalInventoryDetail.Where(cc => cc.PhysicalInventoryID == PhysicalId && cc.Pk_ItemId == itemModel.Pk_ItemId && cc.PhysicalInventoryDocDate >= itemDate.Date && cc.PhysicalInventoryDocDate < dateEnd).ToList();
 
                             if (physicaldetails.Count > 0)
                                 itemModel.StockInHand = physicaldetails[0].Quantity;
@@ -189,8 +156,8 @@ namespace IMSDataProvider
                         }
                         else
                             itemModel.StockInHand = 0;
-                        itemModel.InwardQuantity = itemInventoryList.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.ReferenceDate == date).ToList().Sum(cc => cc.InwardQuantity);
-                        itemModel.OutwardQuantity = itemInventoryList.Where(cc => cc.IsSetteled = true && cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.ReferenceDate == date).ToList().Sum(cc => cc.OutwardQuantity);
+                        itemModel.InwardQuantity = itemInventoryList.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.ReferenceDate >= itemDate.Date && cc.ReferenceDate < dateEnd).Sum(cc => cc.InwardQuantity);
+                        itemModel.OutwardQuantity = itemInventoryList.Where(cc => cc.IsSetteled == true && cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.ReferenceDate >= itemDate.Date && cc.ReferenceDate < dateEnd).Sum(cc => cc.OutwardQuantity);
                         //itemModel.StockInHand = itemModel.InwardQuantity - itemModel.OutwardQuantity;
 
                         //itemModel.VoucherQuantity = itemModel.OutwardQuantity;
@@ -237,48 +204,19 @@ namespace IMSDataProvider
 
                     // Getting All Items List
                     var itemList = new ProductItemProvider().GetItemListInventoryNotManagedForDropdown((int)itemCategory);
-                    itemInventoryList = db.Tbl_ItemInventory.ToList();
-                    // Getting If Any Existing Voucher Is Saved
-                    salesDocVoucherModel = db.Tbl_SalesDocVoucher.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == voucherDt && cc.SiteId == SiteCode && cc.ItemCategoryID == (int)itemCategory).ToList()
-                                                                                          .Select(cc => new SalesDocVoucherModel
-                                                                                          {
-                                                                                              SalesDocId = cc.SalesDocID,
-                                                                                              IsTransactionPosted = cc.IsTransactionPosted,
-                                                                                              SaleDocNo = cc.SaleDocNo,
-                                                                                              SaleDocDate = cc.SaleDocDate,
-                                                                                              TotalAmount = cc.TotalAmount,
-                                                                                              CompId = cc.CompId,
-                                                                                              SiteId = cc.SiteId,
-                                                                                              ItemCategoryId = cc.ItemCategoryID,
-                                                                                              CreatedDate = cc.CreatedDate,
-                                                                                              CreatedBy = 1,
-                                                                                              Discount = cc.Discount,
-                                                                                              Tax = cc.Tax,
-                                                                                              Status = cc.Status ?? 0,
-                                                                                              OverShort = cc.OverShort,
-                                                                                              ContainerDeposite = cc.ContainerDeposite,
-                                                                                              TotalLotteryPayout = cc.TotalLotteryPayout,
-                                                                                              TotalSafeDrop = cc.TotalSafeDrop,
-                                                                                              TotalVendorPayout = cc.TotalVendorPayout,
-                                                                                              App1Comment = cc.App1Comment,
-                                                                                              App1 = cc.App1,
-                                                                                              SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail
-                                                                                              .Select(dd => new SalesDocVoucherDetailModel
-                                                                                              {
-                                                                                                  Pk_ItemId = dd.Pk_ItemId,
-                                                                                                  UnitPrice = dd.UnitPrice,
-                                                                                                  Quantity = dd.Quantity,
-                                                                                                  NetAmount = dd.NetAmount,
-                                                                                                  VendorPayout = dd.VendorPayout,
-                                                                                                  LotteryPayout = dd.LotteryPayout,
-                                                                                                  SafeDrop = dd.SafeDrop,
-                                                                                              }).ToList()
-                                                                                          }).FirstOrDefault();
+                    itemInventoryList = db.Tbl_ItemInventory.Where(ii => ii.SiteId == SiteCode).ToList();
 
-                    // Initializing With Default Values If No Voucher Found.!!
-                    if (salesDocVoucherModel == null)
-                        salesDocVoucherModel = new SalesDocVoucherModel();
+                    var voucherEntity = db.Tbl_SalesDocVoucher
+                        .Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == voucherDt && cc.SiteId == SiteCode && cc.ItemCategoryID == (int)itemCategory)
+                        .OrderByDescending(cc => cc.SalesDocID)
+                        .FirstOrDefault();
 
+                    salesDocVoucherModel = new SalesDocVoucherModel();
+                    if (voucherEntity != null)
+                    {
+                        SalesDocVoucherRetrieval.MapHeader(voucherEntity, salesDocVoucherModel);
+                        salesDocVoucherModel.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, voucherEntity.SalesDocID);
+                    }
 
                     // Getting All Items With Existing Voucher Values, If Any.
                     foreach (var item in itemList)
@@ -349,7 +287,11 @@ namespace IMSDataProvider
                     }
 
                     if (salesDocVoucherModel.SalesDocId > 0)
+                    {
                         tbl_SalesDocVoucher = db.Tbl_SalesDocVoucher.Where(cc => cc.SalesDocID == salesDocVoucherModel.SalesDocId).FirstOrDefault();
+                        if (tbl_SalesDocVoucher == null)
+                            return (int)ScreenMessageEnum.SomethingWentWorng;
+                    }
 
                     tbl_SalesDocVoucher.IsTransactionPosted = false;
                     tbl_SalesDocVoucher.SaleDocNo = salesDocVoucherModel.SaleDocNo;
@@ -407,49 +349,56 @@ namespace IMSDataProvider
                     }
 
                     db.SaveChanges();
-                    if (salesDocVoucherModel.SalesDocId > 0)
+
+                    decimal salesDocId = tbl_SalesDocVoucher.SalesDocID;
+                    salesDocVoucherModel.SalesDocId = salesDocId;
+
+                    if (salesDocId > 0)
                     {
                         // Deleting Existing Records.
-                        var salesDocDtlList = db.Tbl_SalesDocVoucherDetail.Where(cc => cc.SalesDocID == salesDocVoucherModel.SalesDocId).ToList();
+                        var salesDocDtlList = db.Tbl_SalesDocVoucherDetail.Where(cc => cc.SalesDocID == salesDocId).ToList();
                         foreach (var salesDocDtl in salesDocDtlList)
                         {
                             var inventoryItemLst = db.Tbl_ItemInventory.Where(cc => cc.SalesDocDetailID == salesDocDtl.SalesDocDetailID).ToList();
                             foreach (var item in inventoryItemLst)
                             {
                                 db.Tbl_ItemInventory.DeleteObject(item);
-                                db.SaveChanges();
                             }
                         }
-
-                        // Deleting Existing Records.
+                        db.SaveChanges();
 
                         foreach (var salesDocDtl in salesDocDtlList)
                         {
                             db.Tbl_SalesDocVoucherDetail.DeleteObject(salesDocDtl);
-                            db.SaveChanges();
                         }
+                        db.SaveChanges();
                     }
-                    var onlineLoto = db.Tbl_OnlineLottoSale.Where(cc => cc.SalesDocID == salesDocVoucherModel.SalesDocId).ToList();
+
+                    var onlineLoto = db.Tbl_OnlineLottoSale.Where(cc => cc.SalesDocID == salesDocId).ToList();
                     foreach (var salesDocDtl in onlineLoto)
                     {
                         db.Tbl_OnlineLottoSale.DeleteObject(salesDocDtl);
-                        db.SaveChanges();
                     }
-                    foreach (var salesDocDetailModel in salesDocVoucherModel.SalesDocVoucherDetailModelList)
+                    db.SaveChanges();
+
+                    if (salesDocVoucherModel.SalesDocVoucherDetailModelList != null)
                     {
-                        tbl_SalesDocVoucherDetail = new Tbl_SalesDocVoucherDetail();
-                        tbl_SalesDocVoucherDetail.Tbl_SalesDocVoucher = tbl_SalesDocVoucher;
-                        tbl_SalesDocVoucherDetail.Pk_ItemId = salesDocDetailModel.Pk_ItemId;
-                        tbl_SalesDocVoucherDetail.UnitPrice = salesDocDetailModel.UnitPrice;
-                        tbl_SalesDocVoucherDetail.Quantity = salesDocDetailModel.Quantity;
-                        tbl_SalesDocVoucherDetail.NetAmount = salesDocDetailModel.NetAmount;
-                        tbl_SalesDocVoucherDetail.VendorPayout = salesDocDetailModel.VendorPayout;
-                        tbl_SalesDocVoucherDetail.LotteryPayout = salesDocDetailModel.LotteryPayout;
-                        tbl_SalesDocVoucherDetail.SafeDrop = salesDocDetailModel.SafeDrop;
-                        tbl_SalesDocVoucherDetail.UsedOutside = salesDocDetailModel.UsedOutsideQuantity;
-                        tbl_SalesDocVoucherDetail.AdjustQty = salesDocDetailModel.AdjustQty;
-                        tbl_SalesDocVoucherDetail.ExpiredQty = salesDocDetailModel.ExpiredQty;
-                        db.Tbl_SalesDocVoucherDetail.AddObject(tbl_SalesDocVoucherDetail);
+                        foreach (var salesDocDetailModel in salesDocVoucherModel.SalesDocVoucherDetailModelList)
+                        {
+                            tbl_SalesDocVoucherDetail = new Tbl_SalesDocVoucherDetail();
+                            tbl_SalesDocVoucherDetail.SalesDocID = salesDocId;
+                            tbl_SalesDocVoucherDetail.Pk_ItemId = salesDocDetailModel.Pk_ItemId;
+                            tbl_SalesDocVoucherDetail.UnitPrice = salesDocDetailModel.UnitPrice;
+                            tbl_SalesDocVoucherDetail.Quantity = salesDocDetailModel.Quantity;
+                            tbl_SalesDocVoucherDetail.NetAmount = salesDocDetailModel.NetAmount;
+                            tbl_SalesDocVoucherDetail.VendorPayout = salesDocDetailModel.VendorPayout;
+                            tbl_SalesDocVoucherDetail.LotteryPayout = salesDocDetailModel.LotteryPayout;
+                            tbl_SalesDocVoucherDetail.SafeDrop = salesDocDetailModel.SafeDrop;
+                            tbl_SalesDocVoucherDetail.UsedOutside = salesDocDetailModel.UsedOutsideQuantity;
+                            tbl_SalesDocVoucherDetail.AdjustQty = salesDocDetailModel.AdjustQty;
+                            tbl_SalesDocVoucherDetail.ExpiredQty = salesDocDetailModel.ExpiredQty;
+                            db.Tbl_SalesDocVoucherDetail.AddObject(tbl_SalesDocVoucherDetail);
+                        }
                         db.SaveChanges();
                     }
                     if (categoryTypeEnum == ItemCategoryEnum.Lotto)
@@ -512,7 +461,11 @@ namespace IMSDataProvider
                         }
 
                         var salesDocInfo = db.Tbl_SalesDocVoucher.Where(cc => cc.SalesDocID == salesDocId).FirstOrDefault();
-                        foreach (var item in salesDocInfo.Tbl_SalesDocVoucherDetail)
+                        if (salesDocInfo == null)
+                            return (int)ScreenMessageEnum.SomethingWentWorng;
+
+                        var salesDocDetails = db.Tbl_SalesDocVoucherDetail.Where(cc => cc.SalesDocID == salesDocId).ToList();
+                        foreach (var item in salesDocDetails)
                         {
                             // if i = 0: for Sales Debit; if i = 1: for Cash Credit;
                             //for (int i = 0; i < 2; i++)
@@ -535,7 +488,7 @@ namespace IMSDataProvider
                             tbl_ItemInventory = new Tbl_ItemInventory();
                             tbl_ItemInventory.Pk_ItemId = item.Pk_ItemId;
                             tbl_ItemInventory.SalesDocDetailID = item.SalesDocDetailID;
-                            tbl_ItemInventory.ReferenceDate = item.Tbl_SalesDocVoucher.SaleDocDate;
+                            tbl_ItemInventory.ReferenceDate = salesDocInfo.SaleDocDate;
                             tbl_ItemInventory.OutwardQuantity = item.Quantity;
                             tbl_ItemInventory.StockPointID = (int)StockPointEnum.FrontOffice;
                             tbl_ItemInventory.InwardQuantity = 0;
@@ -571,9 +524,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                DateTime date = dt.Date;
+                DateTime rangeStart = dt.Date;
+                DateTime rangeEndExclusive = dt.Date.AddDays(1);
                 List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.SaleType == saleType && cc.SiteId == SiteId &&
-                EntityFunctions.TruncateTime(cc.InitDate) == EntityFunctions.TruncateTime(date))
+                cc.InitDate >= rangeStart && cc.InitDate < rangeEndExclusive)
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,
@@ -587,9 +541,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                DateTime date = dt.Date;
+                DateTime rangeStart = dt.Date;
+                DateTime rangeEndExclusive = dt.Date.AddDays(1);
                 List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.SurveyShift == SurveyShift && cc.SiteId == SiteId &&
-                EntityFunctions.TruncateTime(cc.InitDate) == EntityFunctions.TruncateTime(date))
+                cc.InitDate >= rangeStart && cc.InitDate < rangeEndExclusive)
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,
@@ -603,9 +558,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                DateTime date = dt.Date;
+                DateTime rangeStart = dt.Date;
+                DateTime rangeEndExclusive = dt.Date.AddDays(1);
                 List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.SaleType == saleType && cc.SiteId == SiteCode &&
-                EntityFunctions.TruncateTime(cc.InitDate) == EntityFunctions.TruncateTime(date))
+                cc.InitDate >= rangeStart && cc.InitDate < rangeEndExclusive)
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,
@@ -619,9 +575,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                DateTime date = dateTime.Date;
+                DateTime rangeStart = dateTime.Date;
+                DateTime rangeEndExclusive = dateTime.Date.AddDays(1);
                 List<EODFileModel> result = db.tbl_EODlink.Where(cc => cc.SaleType == saleType && cc.SaleDocDate != null &&
-                    EntityFunctions.TruncateTime(cc.SaleDocDate.Value) == EntityFunctions.TruncateTime(date))
+                    cc.SaleDocDate.Value >= rangeStart && cc.SaleDocDate.Value < rangeEndExclusive)
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,
@@ -685,9 +642,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                DateTime date = dt.Date;
+                DateTime rangeStart = dt.Date;
+                DateTime rangeEndExclusive = dt.Date.AddDays(1);
                 List<EODFileModel> result = db.tbl_EODFile.Where(cc => cc.SurveyShift == saleType && cc.SiteId == SiteId &&
-                EntityFunctions.TruncateTime(cc.InitDate) == EntityFunctions.TruncateTime(date))
+                cc.InitDate >= rangeStart && cc.InitDate < rangeEndExclusive)
                     .Select(cc => new EODFileModel
                     {
                         SaleLink = cc.SaleLink,

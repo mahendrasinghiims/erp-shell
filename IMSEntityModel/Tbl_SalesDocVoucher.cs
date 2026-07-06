@@ -67,8 +67,8 @@ namespace IMSEntityModel
     
         public virtual Tbl_ItemCategory Tbl_ItemCategory { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Tbl_OnlineLottoSale> Tbl_OnlineLottoSale { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_SalesDocVoucherDetail> Tbl_SalesDocVoucherDetail { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Tbl_OnlineLottoSale> Tbl_OnlineLottoSale { get; set; }
     }
 }

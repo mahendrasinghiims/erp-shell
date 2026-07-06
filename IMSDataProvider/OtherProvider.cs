@@ -201,17 +201,22 @@ namespace IMSDataProvider
                         db.Tabl_CardSaleDocVoucher.AddObject(tbl_SalesDocVoucher);
                     }
                     db.SaveChanges();
-                    foreach (var salesDocDetailModel in salesDocVoucherModel.SalesDocVoucherDetailModelList)
+                    decimal cardSaleDocVoucherId = tbl_SalesDocVoucher.CardSaleDocVoucherID;
+                    salesDocVoucherModel.CardSaleDocVoucherId = cardSaleDocVoucherId;
+
+                    if (salesDocVoucherModel.SalesDocVoucherDetailModelList != null)
                     {
-                        tbl_SalesDocVoucherDetail = new Tbl_CardSaleDocVoucherDetail();
-                        tbl_SalesDocVoucherDetail.Tabl_CardSaleDocVoucher = tbl_SalesDocVoucher;
+                        foreach (var salesDocDetailModel in salesDocVoucherModel.SalesDocVoucherDetailModelList)
+                        {
+                            tbl_SalesDocVoucherDetail = new Tbl_CardSaleDocVoucherDetail();
+                            tbl_SalesDocVoucherDetail.CardSaleDocVoucherID = cardSaleDocVoucherId;
                         tbl_SalesDocVoucherDetail.CardActivationID = salesDocDetailModel.CardActivationId;
                         tbl_SalesDocVoucherDetail.ItemName = salesDocDetailModel.ItemName;
                         tbl_SalesDocVoucherDetail.SoldAmount = salesDocDetailModel.SoldAmount;
                         db.Tbl_CardSaleDocVoucherDetail.AddObject(tbl_SalesDocVoucherDetail);
+                        }
                         db.SaveChanges();
                     }
-                    db.SaveChanges();
                     return (int)ScreenMessageEnum.RecordSavedSuccessfully;
                 }
             }

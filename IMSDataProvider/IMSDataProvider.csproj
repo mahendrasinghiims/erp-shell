@@ -91,6 +91,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ReportsProvider.cs" />
     <Compile Include="SalesDocProvider.cs" />
+    <Compile Include="SalesDocVoucherRetrieval.cs" />
     <Compile Include="ScreenMessageProvider.cs" />
     <Compile Include="SettlementAdviceProvider.cs" />
     <Compile Include="SettlementVoucherProvider.cs" />

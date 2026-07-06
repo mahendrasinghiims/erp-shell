@@ -33,9 +33,9 @@ namespace IMSEntityModel
         public Nullable<decimal> AdjustQty { get; set; }
         public Nullable<decimal> ExpiredQty { get; set; }
     
-        public virtual tbl_Item tbl_Item { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_ItemInventory> Tbl_ItemInventory { get; set; }
         public virtual Tbl_SalesDocVoucher Tbl_SalesDocVoucher { get; set; }
+        public virtual tbl_Item tbl_Item { get; set; }
     }
 }

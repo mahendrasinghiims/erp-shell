@@ -1,8 +1,8 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -212,8 +212,13 @@ namespace IMSDataProvider
                             tblEODCashOut.InitiateDate = cashPayoutModel.InitiateDate;
                             db.tbl_EODCashOut.AddObject(tblEODCashOut);
                         }
+
+                        db.SaveChanges();
+                        decimal cashPayoutId = tblEODCashOut.EODCashpayoutID;
+                        cashPayoutModel.EODCashpayoutId = cashPayoutId;
+
                         // Deleting Existing Records.
-                        var invoiceLst = db.tbl_EODCashPayoutdetail.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var invoiceLst = db.tbl_EODCashPayoutdetail.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var item in invoiceLst)
                         {
                             db.tbl_EODCashPayoutdetail.DeleteObject(item);
@@ -223,7 +228,7 @@ namespace IMSDataProvider
                         foreach (var item in cashPayoutModel.CashPayoutModelList)
                         {
                             tblEODCashPayoutdetail = new tbl_EODCashPayoutdetail();
-                            tblEODCashPayoutdetail.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutdetail.EODCashpayoutID = cashPayoutId;
                             tblEODCashPayoutdetail.InvoiceID = item.InvoiceId;
                             tblEODCashPayoutdetail.Item = item.Item;
                             tblEODCashPayoutdetail.Qty = item.Qty;
@@ -242,7 +247,7 @@ namespace IMSDataProvider
                         }
 
                         // Deleting Existing Records.
-                        var fileLst = db.tbl_EODFile.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var fileLst = db.tbl_EODFile.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var item in fileLst)
                         {
                             db.tbl_EODFile.DeleteObject(item);
@@ -253,7 +258,7 @@ namespace IMSDataProvider
                         foreach (var itemFile in cashPayoutModel.EODFileModelList)
                         {
                             tblEODFile = new tbl_EODFile();
-                            tblEODFile.tbl_EODCashOut = tblEODCashOut;
+                            tblEODFile.EODCashpayoutID = cashPayoutId;
                             if (itemFile.InitDate != DateTime.MinValue)
                                 tblEODFile.InitDate = itemFile.InitDate;
                             tblEODFile.SaleType = itemFile.SaleType;
@@ -269,7 +274,7 @@ namespace IMSDataProvider
                         db.SaveChanges();
 
                         // Deleting Existing Records.
-                        var empCashPayoutLst = db.Tbl_EODCashPayoutEmployee.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var empCashPayoutLst = db.Tbl_EODCashPayoutEmployee.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var emp in empCashPayoutLst)
                         {
                             db.Tbl_EODCashPayoutEmployee.DeleteObject(emp);
@@ -280,7 +285,7 @@ namespace IMSDataProvider
                         foreach (var itemEmployeeCashPayout in cashPayoutModel.CashPayoutEmployeeList)
                         {
                             tblEODCashPayoutEmployee = new Tbl_EODCashPayoutEmployee();
-                            tblEODCashPayoutEmployee.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutEmployee.EODCashpayoutID = cashPayoutId;
                             if (itemEmployeeCashPayout.SessionEntryDate != DateTime.MinValue)
                                 tblEODCashPayoutEmployee.SessionEntryDate = itemEmployeeCashPayout.SessionEntryDate;
                             tblEODCashPayoutEmployee.CreatedBy = itemEmployeeCashPayout.CreatedBy;
@@ -295,7 +300,7 @@ namespace IMSDataProvider
                         }
 
                         // Deleting Existing Records.
-                        var TblEODCashPayoutManagement = db.Tbl_EODCashPayoutManagement.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var TblEODCashPayoutManagement = db.Tbl_EODCashPayoutManagement.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var emp in TblEODCashPayoutManagement)
                         {
                             db.Tbl_EODCashPayoutManagement.DeleteObject(emp);
@@ -305,7 +310,7 @@ namespace IMSDataProvider
                         foreach (var itemManagementEmployeeCashPayout in cashPayoutModel.CashPayoutManagementEmployeeList)
                         {
                             tblEODCashPayoutManagement = new Tbl_EODCashPayoutManagement();
-                            tblEODCashPayoutManagement.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutManagement.EODCashpayoutID = cashPayoutId;
                             if (itemManagementEmployeeCashPayout.SessionEntryDate != DateTime.MinValue)
                                 tblEODCashPayoutManagement.SessionEntryDate = itemManagementEmployeeCashPayout.SessionEntryDate;
                             tblEODCashPayoutManagement.CreatedBy = itemManagementEmployeeCashPayout.CreatedBy;
@@ -317,7 +322,7 @@ namespace IMSDataProvider
                                 db.Tbl_EODCashPayoutManagement.AddObject(tblEODCashPayoutManagement);
                         }
                         // Deleting Existing Records.
-                        var empCashReceivedList = db.Tbl_EODCashReceivedEmployee.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var empCashReceivedList = db.Tbl_EODCashReceivedEmployee.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var emp in empCashReceivedList)
                         {
                             db.Tbl_EODCashReceivedEmployee.DeleteObject(emp);
@@ -327,7 +332,7 @@ namespace IMSDataProvider
                         foreach (var itemEmployeeCashPayout in cashPayoutModel.CashPayoutReceivedList)
                         {
                             TblEODCashReceivedEmployee = new Tbl_EODCashReceivedEmployee();
-                            TblEODCashReceivedEmployee.tbl_EODCashOut = tblEODCashOut;
+                            TblEODCashReceivedEmployee.EODCashpayoutID = cashPayoutId;
                             if (itemEmployeeCashPayout.SessionEntryDate != DateTime.MinValue)
                                 TblEODCashReceivedEmployee.SessionEntryDate = itemEmployeeCashPayout.SessionEntryDate;
                             TblEODCashReceivedEmployee.CreatedBy = itemEmployeeCashPayout.CreatedBy;
@@ -559,7 +564,7 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                List<CashPayoutModel> result = db.tbl_EODCashOut.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
+                List<CashPayoutModel> result = db.tbl_EODCashOut.Where(cc => cc.SiteId == siteId && DbFunctions.TruncateTime(cc.InitiateDate) >= startDt && DbFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
                     .Select(cc => new CashPayoutModel
                     {
                         EODCashpayoutId = cc.EODCashpayoutID,
@@ -896,8 +901,13 @@ namespace IMSDataProvider
                             tblEODCashOut.InitiateDate = cashPayoutModel.InitiateDate;
                             db.tbl_EODCashOut.AddObject(tblEODCashOut);
                         }
+
+                        db.SaveChanges();
+                        decimal cashPayoutId = tblEODCashOut.EODCashpayoutID;
+                        cashPayoutModel.EODCashpayoutId = cashPayoutId;
+
                         // Deleting Existing Records.
-                        var invoiceLst = db.tbl_EODCashPayoutdetail.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var invoiceLst = db.tbl_EODCashPayoutdetail.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var item in invoiceLst)
                         {
                             db.tbl_EODCashPayoutdetail.DeleteObject(item);
@@ -907,7 +917,7 @@ namespace IMSDataProvider
                         foreach (var item in cashPayoutModel.CashPayoutModelList)
                         {
                             tblEODCashPayoutdetail = new tbl_EODCashPayoutdetail();
-                            tblEODCashPayoutdetail.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutdetail.EODCashpayoutID = cashPayoutId;
                             tblEODCashPayoutdetail.InvoiceID = item.InvoiceId;
                             tblEODCashPayoutdetail.Item = item.Item;
                             tblEODCashPayoutdetail.Qty = item.Qty;
@@ -926,7 +936,7 @@ namespace IMSDataProvider
                         }
 
                         // Deleting Existing Records.
-                        var fileLst = db.tbl_EODFile.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var fileLst = db.tbl_EODFile.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var item in fileLst)
                         {
                             db.tbl_EODFile.DeleteObject(item);
@@ -937,7 +947,7 @@ namespace IMSDataProvider
                         foreach (var itemFile in cashPayoutModel.EODFileModelList)
                         {
                             tblEODFile = new tbl_EODFile();
-                            tblEODFile.tbl_EODCashOut = tblEODCashOut;
+                            tblEODFile.EODCashpayoutID = cashPayoutId;
                             if (itemFile.InitDate != DateTime.MinValue)
                                 tblEODFile.InitDate = itemFile.InitDate;
                             tblEODFile.SaleType = itemFile.SaleType;
@@ -953,7 +963,7 @@ namespace IMSDataProvider
                         db.SaveChanges();
 
                         // Deleting Existing Records.
-                        var empCashPayoutLst = db.Tbl_EODCashPayoutEmployee.Where(cc => cc.EODCashpayoutID == tblEODCashOut.EODCashpayoutID).ToList();
+                        var empCashPayoutLst = db.Tbl_EODCashPayoutEmployee.Where(cc => cc.EODCashpayoutID == cashPayoutId).ToList();
                         foreach (var emp in empCashPayoutLst)
                         {
                             db.Tbl_EODCashPayoutEmployee.DeleteObject(emp);
@@ -964,7 +974,7 @@ namespace IMSDataProvider
                         foreach (var itemEmployeeCashPayout in cashPayoutModel.CashPayoutEmployeeList)
                         {
                             tblEODCashPayoutEmployee = new Tbl_EODCashPayoutEmployee();
-                            tblEODCashPayoutEmployee.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutEmployee.EODCashpayoutID = cashPayoutId;
                             if (itemEmployeeCashPayout.SessionEntryDate != DateTime.MinValue)
                                 tblEODCashPayoutEmployee.SessionEntryDate = itemEmployeeCashPayout.SessionEntryDate;
                             tblEODCashPayoutEmployee.CreatedBy = itemEmployeeCashPayout.CreatedBy;
@@ -980,7 +990,7 @@ namespace IMSDataProvider
                         foreach (var itemManagementEmployeeCashPayout in cashPayoutModel.CashPayoutManagementEmployeeList)
                         {
                             tblEODCashPayoutManagement = new Tbl_EODCashPayoutManagement();
-                            tblEODCashPayoutManagement.tbl_EODCashOut = tblEODCashOut;
+                            tblEODCashPayoutManagement.EODCashpayoutID = cashPayoutId;
                             if (itemManagementEmployeeCashPayout.SessionEntryDate != DateTime.MinValue)
                                 tblEODCashPayoutManagement.SessionEntryDate = itemManagementEmployeeCashPayout.SessionEntryDate;
                             tblEODCashPayoutManagement.CreatedBy = itemManagementEmployeeCashPayout.CreatedBy;

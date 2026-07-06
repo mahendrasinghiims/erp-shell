@@ -20,15 +20,15 @@ namespace IMSEntityModel
             this.PriceMasters = new HashSet<PriceMaster>();
             this.StockTransferVoucherDetails = new HashSet<StockTransferVoucherDetail>();
             this.Tabl_CardSaleDocVoucher = new HashSet<Tabl_CardSaleDocVoucher>();
+            this.tbl_InternalStockTransferDetail = new HashSet<tbl_InternalStockTransferDetail>();
             this.Tbl_InvoiceDetail = new HashSet<Tbl_InvoiceDetail>();
-            this.Tbl_SalesDocVoucherDetail = new HashSet<Tbl_SalesDocVoucherDetail>();
             this.Tbl_ItemInventory = new HashSet<Tbl_ItemInventory>();
             this.tbl_ItemOpeningVoucher = new HashSet<tbl_ItemOpeningVoucher>();
             this.Tbl_LottoActivation = new HashSet<Tbl_LottoActivation>();
+            this.Tbl_LottoReturn = new HashSet<Tbl_LottoReturn>();
             this.Tbl_OthersActivation = new HashSet<Tbl_OthersActivation>();
             this.Tbl_PhysicalInventoryDetail = new HashSet<Tbl_PhysicalInventoryDetail>();
-            this.tbl_InternalStockTransferDetail = new HashSet<tbl_InternalStockTransferDetail>();
-            this.Tbl_LottoReturn = new HashSet<Tbl_LottoReturn>();
+            this.Tbl_SalesDocVoucherDetail = new HashSet<Tbl_SalesDocVoucherDetail>();
         }
     
         public decimal Pk_ItemId { get; set; }
@@ -74,9 +74,9 @@ namespace IMSEntityModel
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tabl_CardSaleDocVoucher> Tabl_CardSaleDocVoucher { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Tbl_InvoiceDetail> Tbl_InvoiceDetail { get; set; }
+        public virtual ICollection<tbl_InternalStockTransferDetail> tbl_InternalStockTransferDetail { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Tbl_SalesDocVoucherDetail> Tbl_SalesDocVoucherDetail { get; set; }
+        public virtual ICollection<Tbl_InvoiceDetail> Tbl_InvoiceDetail { get; set; }
         public virtual Tbl_ItemCategory Tbl_ItemCategory { get; set; }
         public virtual tbl_SubCategory tbl_SubCategory { get; set; }
         public virtual tbl_SubSubCategory tbl_SubSubCategory { get; set; }
@@ -88,12 +88,12 @@ namespace IMSEntityModel
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_LottoActivation> Tbl_LottoActivation { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<Tbl_LottoReturn> Tbl_LottoReturn { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_OthersActivation> Tbl_OthersActivation { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_PhysicalInventoryDetail> Tbl_PhysicalInventoryDetail { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<tbl_InternalStockTransferDetail> tbl_InternalStockTransferDetail { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Tbl_LottoReturn> Tbl_LottoReturn { get; set; }
+        public virtual ICollection<Tbl_SalesDocVoucherDetail> Tbl_SalesDocVoucherDetail { get; set; }
     }
 }

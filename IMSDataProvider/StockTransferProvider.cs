@@ -1,9 +1,9 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
 using System.Linq;
-using System.Data.Objects;
 using System.Data;
 using PayrollDataAccess;
 
@@ -128,10 +128,15 @@ namespace IMSDataProvider
                             stockTransferVoucher.CreatedBy = stockTransferModel.CreatedBy;
                             db.StockTransferVouchers.AddObject(stockTransferVoucher);
                         }
+
+                        db.SaveChanges();
+                        decimal stockTransferVoucherId = stockTransferVoucher.StockTransferVoucherID;
+                        stockTransferModel.StockTransferVoucherId = stockTransferVoucherId;
+
                         if (stockTransferModel.StockTransferVoucherId > 0)
                         {
                             // Deleting Existing Records.
-                            var stockTransferDtlList = db.StockTransferVoucherDetails.Where(cc => cc.StockTransferVoucherID == stockTransferModel.StockTransferVoucherId).ToList();
+                            var stockTransferDtlList = db.StockTransferVoucherDetails.Where(cc => cc.StockTransferVoucherID == stockTransferVoucherId).ToList();
                             foreach (var stockTransfer in stockTransferDtlList)
                             {
                                 db.StockTransferVoucherDetails.DeleteObject(stockTransfer);
@@ -141,10 +146,12 @@ namespace IMSDataProvider
                         foreach (var stockTransferDetailModel in stockTransferModel.StockTransferVoucherDetailModelList)
                         {
                             stockTransferVoucherDetail = new StockTransferVoucherDetail();
-                            stockTransferVoucherDetail.StockTransferVoucher = stockTransferVoucher;
+                            stockTransferVoucherDetail.StockTransferVoucherID = stockTransferVoucherId;
                             stockTransferVoucherDetail.Pk_ItemID = stockTransferDetailModel.Pk_ItemId;
                             stockTransferVoucherDetail.ItemQuantity = stockTransferDetailModel.ItemQuantity;
                             db.StockTransferVoucherDetails.AddObject(stockTransferVoucherDetail);
+                            db.SaveChanges();
+                            decimal stockTransferVoucherDetailId = stockTransferVoucherDetail.StockTransferVoucherDetailID;
 
                             for (int i = 0; i < 2; i++)
                             {
@@ -152,7 +159,7 @@ namespace IMSDataProvider
                                 /*****************************************************************/
                                 tbl_ItemInventory = new Tbl_ItemInventory();
                                 tbl_ItemInventory.Pk_ItemId = stockTransferDetailModel.Pk_ItemId;
-                                tbl_ItemInventory.StockTransferVoucherDetail = stockTransferVoucherDetail;
+                                tbl_ItemInventory.StockTransferVoucherDetailID = stockTransferVoucherDetailId;
                                 tbl_ItemInventory.ReferenceDate = stockTransferModel.StockTransferVoucherDate;
                                 tbl_ItemInventory.InwardQuantity = i == 0 ? 0M : stockTransferDetailModel.ItemQuantity;
                                 tbl_ItemInventory.OutwardQuantity = i == 0 ? stockTransferDetailModel.ItemQuantity : 0M;
@@ -211,14 +218,19 @@ namespace IMSDataProvider
                         stockTransferVoucher.CreatedDate = DateTime.Now;
                         stockTransferVoucher.CreatedBy = stockTransferModel.CreatedBy;
                         db.StockTransferVouchers.AddObject(stockTransferVoucher);
+                        db.SaveChanges();
+                        decimal stockTransferVoucherId = stockTransferVoucher.StockTransferVoucherID;
+                        stockTransferModel.StockTransferVoucherId = stockTransferVoucherId;
 
                         foreach (var stockTransferDetailModel in stockTransferModel.StockTransferVoucherDetailModelList)
                         {
                             stockTransferVoucherDetail = new StockTransferVoucherDetail();
-                            stockTransferVoucherDetail.StockTransferVoucher = stockTransferVoucher;
+                            stockTransferVoucherDetail.StockTransferVoucherID = stockTransferVoucherId;
                             stockTransferVoucherDetail.Pk_ItemID = stockTransferDetailModel.Pk_ItemId;
                             stockTransferVoucherDetail.ItemQuantity = stockTransferDetailModel.ItemQuantity;
                             db.StockTransferVoucherDetails.AddObject(stockTransferVoucherDetail);
+                            db.SaveChanges();
+                            decimal stockTransferVoucherDetailId = stockTransferVoucherDetail.StockTransferVoucherDetailID;
                             for (int i = 0; i < 2; i++)
                             {
                                 /**************** Inward or Outward Entry in Item Inventory  ****************/
@@ -227,7 +239,7 @@ namespace IMSDataProvider
                                 {
                                     tbl_ItemInventory = new Tbl_ItemInventory();
                                     tbl_ItemInventory.Pk_ItemId = stockTransferDetailModel.Pk_ItemId;
-                                    tbl_ItemInventory.StockTransferVoucherDetail = stockTransferVoucherDetail;
+                                    tbl_ItemInventory.StockTransferVoucherDetailID = stockTransferVoucherDetailId;
                                     tbl_ItemInventory.ReferenceDate = stockTransferModel.StockTransferVoucherDate;
                                     tbl_ItemInventory.InwardQuantity = i == 0 ? 0M : stockTransferDetailModel.ItemQuantity;
                                     tbl_ItemInventory.OutwardQuantity = i == 0 ? stockTransferDetailModel.ItemQuantity : 0M;
@@ -242,7 +254,7 @@ namespace IMSDataProvider
                                 {
                                     tbl_ItemInventory = new Tbl_ItemInventory();
                                     tbl_ItemInventory.Pk_ItemId = stockTransferDetailModel.Pk_ItemId;
-                                    tbl_ItemInventory.StockTransferVoucherDetail = stockTransferVoucherDetail;
+                                    tbl_ItemInventory.StockTransferVoucherDetailID = stockTransferVoucherDetailId;
                                     tbl_ItemInventory.ReferenceDate = stockTransferModel.StockTransferVoucherDate;
                                     tbl_ItemInventory.InwardQuantity = i == 0 ? 0M : stockTransferDetailModel.ItemQuantity;
                                     tbl_ItemInventory.OutwardQuantity = i == 0 ? stockTransferDetailModel.ItemQuantity : 0M;
@@ -465,7 +477,7 @@ namespace IMSDataProvider
                        //&& ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.Store 
                        && ii.tbl_PhysicalInventory.StockPointID == (itemCategoryId == 6 ? (int)StockPointEnum.FrontOffice : (int)StockPointEnum.Store)
                        && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                       && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
+                       && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime)).ToList();
 
 
                     /************************Return Quantity**************************************/
@@ -473,7 +485,7 @@ namespace IMSDataProvider
                     //&& ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.Store 
                     && ii.tbl_PhysicalInventory.StockPointID == (itemCategoryId == 6 ? (int)StockPointEnum.FrontOffice : (int)StockPointEnum.Store)
                     && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                    && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
 
                     /***********Purchase Info***********/
                     var itemPurchaseInvetoryInfo = db.Tbl_ItemInventory
@@ -483,7 +495,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                         (cc.InvoiceDetailID != null) : (cc.InvoiceDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                     /***********Transfer Info***********/
                     var itemTransferredInfo = db.Tbl_ItemInventory
                         .Where(
@@ -492,7 +504,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                         (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
                     //************Current Day Transfer Qty **********************/
                     var itemTransferredCurrentDate = db.Tbl_ItemInventory
                        .Where(
@@ -502,7 +514,7 @@ namespace IMSDataProvider
                        && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                        || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                        (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                   && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(CurrentdateTime)).ToList();
+                   && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(CurrentdateTime)).ToList();
                     //**********************ExternalTransfer Qty******************************* 
                     var itemExternalTransferredCurrentDate = db.Tbl_ItemInventory
                        .Where(
@@ -512,14 +524,14 @@ namespace IMSDataProvider
                        && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                        || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk) ?
                        (cc.InternalStockTransferDetailID != null || cc.InternalStockTransferDetailID != null) : (cc.InternalStockTransferDetailID != null))
-                   && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(CurrentdateTime)
+                   && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(CurrentdateTime)
                    && (cc.StockTransferVoucherDetailID == null)).ToList();
 
 
                     //***********Sale Info***********/
 
                     var itemSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                        cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                        cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                     decimal BalanceQuantity = 0, PurchasedQuantity = 0M, TransferredQuantity = 0M, ExternalTransfer = 0M;
                     if (item.ItemCategoryId == (int)ItemCategoryEnum.Lotto)
@@ -664,7 +676,7 @@ namespace IMSDataProvider
                     var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown(categoryId);
 
                     // Getting If Any Existing Voucher Is Saved
-                    physicalInventoryModel = db.tbl_PhysicalInventory.Where(cc => EntityFunctions.TruncateTime(cc.PhysicalInventoryDocDate) == voucherDt && cc.ItemCategoryID == categoryId && cc.SiteId == SiteCode && cc.StockPointID == (int)StockPointEnum.FrontOffice).ToList()
+                    physicalInventoryModel = db.tbl_PhysicalInventory.Where(cc => DbFunctions.TruncateTime(cc.PhysicalInventoryDocDate) == voucherDt && cc.ItemCategoryID == categoryId && cc.SiteId == SiteCode && cc.StockPointID == (int)StockPointEnum.FrontOffice).ToList()
                                                                                           .Select(cc => new PhysicalInventoryModel
                                                                                           {
                                                                                               PhysicalInventoryId = cc.PhysicalInventoryID,
@@ -724,19 +736,19 @@ namespace IMSDataProvider
                             //Last Day physical Inventory Detail
                             var itemPhysicalInvetoryInfo = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                             && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.FrontOffice && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                            && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
+                            && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime)).ToList();
 
                             var itemPhysicalInvetoryInfo1 = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                                          && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.FrontOffice && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                                   && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) <= EntityFunctions.TruncateTime(dateTime1)).ToList();
+                                   && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) <= DbFunctions.TruncateTime(dateTime1)).ToList();
 
                             // item.IsEditEnabled = !db.Tbl_PhysicalInventoryDetail.Any(ii => ii.Pk_ItemId == item.Pk_ItemId
                             // && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.FrontOffice
-                            //&& EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(voucherDt));
+                            //&& DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(voucherDt));
                             item.IsEditEnabled = true;
                             //Last Day Inventory Detail
                             var itemInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                            EntityFunctions.TruncateTime(cc.ReferenceDate) <= EntityFunctions.TruncateTime(dateTime)).ToList();
+                            DbFunctions.TruncateTime(cc.ReferenceDate) <= DbFunctions.TruncateTime(dateTime)).ToList();
                             var itemPurchaseInvetoryInfo = db.Tbl_ItemInventory
                                 .Where(
                                 cc => cc.Pk_ItemId == item.Pk_ItemId
@@ -745,7 +757,7 @@ namespace IMSDataProvider
                                 && ((categoryId == (int)ItemCategoryEnum.Tobacco
                                 || categoryId == (int)ItemCategoryEnum.Lotto) ?
                                 (cc.InvoiceDetailID != null) : (cc.InvoiceDetailID != null))
-                            && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                             // Transferred Quantity back to front Of EOD
                             var itemTransferredInfo = db.Tbl_ItemInventory
                                 .Where(
@@ -755,10 +767,10 @@ namespace IMSDataProvider
                                 && ((categoryId == (int)ItemCategoryEnum.Tobacco
                                 || categoryId == (int)ItemCategoryEnum.Lotto) ?
                                 (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                            && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                             // Sold Quantity Of EOD
                             //var itemSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice &&
-                            //cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            //cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                             string sql = "";
                             sql = "EXEC [dbo].[usp_GetItemSoldQty] '" + voucherDt.ToString("yyyy-MM-dd") + "','" + itemModel.Pk_ItemId + "','" + SiteCode + "'";
@@ -857,13 +869,13 @@ namespace IMSDataProvider
                     DateTime dateTime = voucherDt.AddDays(-1);
                     var itemPhysicalInvetoryInfo = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                        && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.Store && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                       && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
+                       && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime)).ToList();
 
 
                     /************************Return Quantity**************************************/
                     var itemPhysicalInvetoryReturn = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                     && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.Store && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                    && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
 
                     /***********Purchase Info***********/
                     var itemPurchaseInvetoryInfo = db.Tbl_ItemInventory
@@ -873,7 +885,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk) ?
                         (cc.InvoiceDetailID != null) : (cc.InvoiceDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                     /***********Transfer Info***********/
                     var itemTransferredInfo = db.Tbl_ItemInventory
                         .Where(
@@ -882,7 +894,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk) ?
                         (cc.InternalStockTransferDetailID != null || cc.InternalStockTransferDetailID != null) : (cc.InternalStockTransferDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
                     //************Current Day Transfer Qty **********************/
                     var itemTransferredCurrentDate = db.Tbl_ItemInventory
                        .Where(
@@ -892,7 +904,7 @@ namespace IMSDataProvider
                        && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                        || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk) ?
                        (cc.InternalStockTransferDetailID != null || cc.InternalStockTransferDetailID != null) : (cc.InternalStockTransferDetailID != null))
-                   && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(CurrentdateTime)
+                   && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(CurrentdateTime)
                    && (cc.StockTransferVoucherDetailID == null)).ToList();
 
                     //***********Transfer Qty From Back to Front***********/
@@ -903,13 +915,13 @@ namespace IMSDataProvider
                       && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                       || itemCategoryId == (int)ItemCategoryEnum.Lotto) ?
                       (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                  && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                  && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
 
 
                     //***********Sale Info***********/
 
                     var itemSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                        cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                        cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                     decimal BalanceQuantity = 0, PurchasedQuantity = 0M, TransferredQuantity = 0M, TransferBackTofront = 0M;
 
@@ -995,31 +1007,37 @@ namespace IMSDataProvider
                             stockTransferVoucher.CreatedBy = stockTransferModel.CreatedBy;
                             db.tbl_InternalStockTransfer.AddObject(stockTransferVoucher);
                         }
+
+                        db.SaveChanges();
+                        decimal internalStockTransferId = stockTransferVoucher.InternalStockTransferID;
+                        stockTransferModel.InternalStockTransferID = internalStockTransferId;
+
                         if (stockTransferModel.InternalStockTransferID > 0)
                         {
                             // Deleting Existing Records.
-                            var stockTransferDtlList = db.StockTransferVoucherDetails.Where(cc => cc.StockTransferVoucherID == stockTransferModel.InternalStockTransferID).ToList();
+                            var stockTransferDtlList = db.tbl_InternalStockTransferDetail.Where(cc => cc.InternalStockTransferID == internalStockTransferId).ToList();
                             foreach (var stockTransfer in stockTransferDtlList)
                             {
-                                db.StockTransferVoucherDetails.DeleteObject(stockTransfer);
+                                db.tbl_InternalStockTransferDetail.DeleteObject(stockTransfer);
                                 db.SaveChanges();
                             }
                         }
                         foreach (var stockTransferDetailModel in stockTransferModel.InternalStockTransferDetailModelList)
                         {
                             stockTransferVoucherDetail = new tbl_InternalStockTransferDetail();
-                            stockTransferVoucherDetail.tbl_InternalStockTransfer = stockTransferVoucher;
+                            stockTransferVoucherDetail.InternalStockTransferID = internalStockTransferId;
                             stockTransferVoucherDetail.Pk_ItemID = stockTransferDetailModel.Pk_ItemId;
                             stockTransferVoucherDetail.ItemQuantity = stockTransferDetailModel.ItemQuantity;
                             db.tbl_InternalStockTransferDetail.AddObject(stockTransferVoucherDetail);
                             db.SaveChanges();
+                            decimal internalStockTransferDetailId = stockTransferVoucherDetail.InternalStockTransferDetailID;
                             for (int i = 0; i < 2; i++)
                             {
                                 /**************** Inward or Outward Entry in Item Inventory  ****************/
                                 /*****************************************************************/
                                 tbl_ItemInventory = new Tbl_ItemInventory();
                                 tbl_ItemInventory.Pk_ItemId = stockTransferDetailModel.Pk_ItemId;
-                                tbl_ItemInventory.tbl_InternalStockTransferDetail = stockTransferVoucherDetail;
+                                tbl_ItemInventory.InternalStockTransferDetailID = internalStockTransferDetailId;
                                 tbl_ItemInventory.ReferenceDate = stockTransferModel.StockTransferVoucherDate;
                                 tbl_ItemInventory.InwardQuantity = i == 0 ? 0M : stockTransferDetailModel.ItemQuantity;
                                 tbl_ItemInventory.OutwardQuantity = i == 0 ? stockTransferDetailModel.ItemQuantity : 0M;
@@ -1106,13 +1124,13 @@ namespace IMSDataProvider
                     DateTime dateTime = voucherDt.AddDays(-1);
                     var itemPhysicalInvetoryInfo = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                        && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.FrontOffice && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                       && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
+                       && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime)).ToList();
 
 
                     /************************Return Quantity**************************************/
                     var itemPhysicalInvetoryReturn = db.Tbl_PhysicalInventoryDetail.Where(ii => ii.Pk_ItemId == item.Pk_ItemId
                     && ii.tbl_PhysicalInventory.StockPointID == (int)StockPointEnum.FrontOffice && ii.tbl_PhysicalInventory.SiteId == SiteCode
-                    && EntityFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(ii.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
 
                     /***********Purchase Info***********/
                     var itemPurchaseInvetoryInfo = db.Tbl_ItemInventory
@@ -1122,7 +1140,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                         (cc.InvoiceDetailID != null) : (cc.InvoiceDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                     /***********Transfer Info***********/
                     var itemTransferredInfo = db.Tbl_ItemInventory
                         .Where(
@@ -1131,7 +1149,7 @@ namespace IMSDataProvider
                         && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                         || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                         (cc.InternalStockTransferDetailID != null || cc.InternalStockTransferDetailID != null) : (cc.InternalStockTransferDetailID != null))
-                    && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                    && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
                     //************Current Day Transfer Qty **********************/
                     var itemTransferredCurrentDate = db.Tbl_ItemInventory
                        .Where(
@@ -1141,7 +1159,7 @@ namespace IMSDataProvider
                        && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                        || itemCategoryId == (int)ItemCategoryEnum.Lotto || itemCategoryId == (int)ItemCategoryEnum.Milk || itemCategoryId == (int)ItemCategoryEnum.Other) ?
                        (cc.InternalStockTransferDetailID != null || cc.InternalStockTransferDetailID != null) : (cc.InternalStockTransferDetailID != null))
-                   && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(CurrentdateTime)
+                   && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(CurrentdateTime)
                    && (cc.StockTransferVoucherDetailID == null)).ToList();
                     //***********Transfer Qty From Back to Front***********/
                     var itemTransferredInfoBack_Front = db.Tbl_ItemInventory
@@ -1151,12 +1169,12 @@ namespace IMSDataProvider
                       && ((itemCategoryId == (int)ItemCategoryEnum.Tobacco
                       || itemCategoryId == (int)ItemCategoryEnum.Lotto) ?
                       (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                  && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(voucherDt)).ToList();
+                  && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(voucherDt)).ToList();
 
                     //***********Sale Info***********/
 
                     var itemSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                        cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                        cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                     decimal BalanceQuantity = 0, PurchasedQuantity = 0M, TransferredQuantity = 0M, TransferBackTofront = 0M;
 

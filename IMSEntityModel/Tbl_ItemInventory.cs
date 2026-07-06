@@ -34,9 +34,9 @@ namespace IMSEntityModel
         public Nullable<decimal> InternalStockTransferDetailID { get; set; }
     
         public virtual StockTransferVoucherDetail StockTransferVoucherDetail { get; set; }
+        public virtual tbl_InternalStockTransferDetail tbl_InternalStockTransferDetail { get; set; }
         public virtual Tbl_InvoiceDetail Tbl_InvoiceDetail { get; set; }
         public virtual tbl_Item tbl_Item { get; set; }
         public virtual Tbl_SalesDocVoucherDetail Tbl_SalesDocVoucherDetail { get; set; }
-        public virtual tbl_InternalStockTransferDetail tbl_InternalStockTransferDetail { get; set; }
     }
 }

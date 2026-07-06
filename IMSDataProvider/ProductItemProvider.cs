@@ -149,13 +149,18 @@ namespace IMSDataProvider
                         product.ParentItem = productitem.ParentItem;
                         product.IsDeleted = productitem.IsDeleted;
                         if (productitem.Pk_ItemId == 0)
-                        { product.CreatedDate = DateTime.Now; db.tbl_Item.AddObject(product); }
+                        {
+                            product.CreatedDate = DateTime.Now;
+                            db.tbl_Item.AddObject(product);
+                            db.SaveChanges();
+                            productitem.Pk_ItemId = product.Pk_ItemId;
+                        }
                         var priceMasterinfo = db.PriceMasters.Where(cc => cc.Pk_ItemId == productitem.Pk_ItemId).OrderByDescending(cc => cc.PriceMasterID).FirstOrDefault();
                         if (priceMasterinfo == null)
                             priceMasterinfo = new PriceMaster();
                         if (priceMasterinfo.Pk_ItemId != productitem.Pk_ItemId)
                         {
-                            priceMaster.tbl_Item = product;
+                            priceMaster.Pk_ItemId = product.Pk_ItemId;
                             priceMaster.SalePrice = productitem.SalePrice;
                             priceMaster.SalePricePerUOM = productitem.SalePricePerUOM;
                             priceMaster.PurchasePricePerPack = productitem.PurchasePricePerPack;

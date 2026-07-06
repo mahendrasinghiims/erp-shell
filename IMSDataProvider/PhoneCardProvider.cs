@@ -266,10 +266,15 @@ namespace IMSDataProvider
                         phoneCardSalesDocVoucher.CreatedBy = model.CreatedBy;
                         db.Tbl_PhoneCardSaleVoucher.AddObject(phoneCardSalesDocVoucher);
                     }
+
+                    db.SaveChanges();
+                    long phoneCardSaleVoucherId = phoneCardSalesDocVoucher.PhoneCardSaleVoucherID;
+                    model.PhoneCardSaleVoucherId = phoneCardSaleVoucherId;
+
                     if (model.PhoneCardSaleVoucherId > 0)
                     {
                         // Deleting Existing Records.
-                        var physicalInvDocDtlList = db.Tbl_PhoneCardSaleVoucherDetail.Where(cc => cc.PhoneCardSaleVoucherID == model.PhoneCardSaleVoucherId).ToList();
+                        var physicalInvDocDtlList = db.Tbl_PhoneCardSaleVoucherDetail.Where(cc => cc.PhoneCardSaleVoucherID == phoneCardSaleVoucherId).ToList();
                         foreach (var phyDocDtl in physicalInvDocDtlList)
                         {
                             db.Tbl_PhoneCardSaleVoucherDetail.DeleteObject(phyDocDtl);
@@ -279,7 +284,7 @@ namespace IMSDataProvider
                     foreach (var phyDocDetailModel in model.SalesDocVoucherDetailModelList)
                     {
                         tblPhoneCardSaleVoucherDetail = new Tbl_PhoneCardSaleVoucherDetail();
-                        tblPhoneCardSaleVoucherDetail.Tbl_PhoneCardSaleVoucher = phoneCardSalesDocVoucher;
+                        tblPhoneCardSaleVoucherDetail.PhoneCardSaleVoucherID = phoneCardSaleVoucherId;
                         tblPhoneCardSaleVoucherDetail.PK_PhoneCardID = phyDocDetailModel.PK_PhoneCardId;
                         tblPhoneCardSaleVoucherDetail.Quantity = phyDocDetailModel.Quantity;
                         tblPhoneCardSaleVoucherDetail.Total = phyDocDetailModel.Total;

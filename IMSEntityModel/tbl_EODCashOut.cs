@@ -20,8 +20,8 @@ namespace IMSEntityModel
             this.tbl_EODCashPayoutdetail = new HashSet<tbl_EODCashPayoutdetail>();
             this.Tbl_EODCashPayoutEmployee = new HashSet<Tbl_EODCashPayoutEmployee>();
             this.Tbl_EODCashPayoutManagement = new HashSet<Tbl_EODCashPayoutManagement>();
-            this.tbl_EODFile = new HashSet<tbl_EODFile>();
             this.Tbl_EODCashReceivedEmployee = new HashSet<Tbl_EODCashReceivedEmployee>();
+            this.tbl_EODFile = new HashSet<tbl_EODFile>();
         }
     
         public decimal EODCashpayoutID { get; set; }
@@ -88,8 +88,8 @@ namespace IMSEntityModel
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_EODCashPayoutManagement> Tbl_EODCashPayoutManagement { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<tbl_EODFile> tbl_EODFile { get; set; }
-        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Tbl_EODCashReceivedEmployee> Tbl_EODCashReceivedEmployee { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tbl_EODFile> tbl_EODFile { get; set; }
     }
 }

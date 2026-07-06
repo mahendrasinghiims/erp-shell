@@ -65,7 +65,313 @@
     <Reference Include="WindowsBase" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="*.cs" Exclude="IMSEntityModel.Designer.cs" />
+    <Compile Include="BankTran.cs" />
+    <Compile Include="BankTranSave.cs" />
+    <Compile Include="BankTransNew.cs" />
+    <Compile Include="BankTrans_missing.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="BankVoucher.cs" />
+    <Compile Include="Company.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="COMPONENT.cs" />
+    <Compile Include="CreditCard.cs" />
+    <Compile Include="CreditCardExp.cs" />
+    <Compile Include="CreditCardExpFile.cs" />
+    <Compile Include="CreditCardExpFile.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="CreditCardLink.cs" />
+    <Compile Include="CreditCardMaster.cs" />
+    <Compile Include="CreditCardSave.cs" />
+    <Compile Include="CrVoucher.cs" />
+    <Compile Include="DEOSaleDocVoucher.cs" />
+    <Compile Include="FiscalYearMaster.cs" />
+    <Compile Include="FormulaMaster.cs" />
+    <Compile Include="IMSEntityModel.cs" />
+    <Compile Include="IMSEntityModel1.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="MasterControl.cs" />
+    <Compile Include="Message.cs" />
+    <Compile Include="MessageType.cs" />
+    <Compile Include="ModeOfPayment.cs" />
+    <Compile Include="M_CompanyMinuteBook.cs" />
+    <Compile Include="M_CompanyShareholdingList.cs" />
+    <Compile Include="M_FormName.cs" />
+    <Compile Include="M_LoanModeOfPayment.cs" />
+    <Compile Include="PayBandName.cs" />
+    <Compile Include="PaySetup.cs" />
+    <Compile Include="Person.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="PriceMaster.cs" />
+    <Compile Include="Reference.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ROLE_PRIVILEGE.cs" />
+    <Compile Include="SaleDocDetail.cs" />
+    <Compile Include="SearchAllTables_Result.cs" />
+    <Compile Include="spGetPhoneSalesList_Result.cs" />
+    <Compile Include="spGetUOMList1_Result.cs" />
+    <Compile Include="spGetUOMList1_Result1.cs" />
+    <Compile Include="spGetUOMList_Result.cs" />
+    <Compile Include="spGetUOMList_Result1.cs" />
+    <Compile Include="spGetUOMName1_Result.cs" />
+    <Compile Include="spGetUOMName2_Result.cs" />
+    <Compile Include="spGetUOMName_Result.cs" />
+    <Compile Include="Spouse.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="sp_GetAllIncommInvoice_Result.cs" />
+    <Compile Include="sp_GetEmployee_Result.cs" />
+    <Compile Include="sp_GetPhoneCardVoucherDetail_Result.cs" />
+    <Compile Include="sp_GetPhoneCardVoucherDetail_Result1.cs" />
+    <Compile Include="StockPoint.cs" />
+    <Compile Include="StockTransferVoucher.cs" />
+    <Compile Include="StockTransferVoucherDetail.cs" />
+    <Compile Include="Tabl_CardSaleDocVoucher.cs" />
+    <Compile Include="tblFuelEOD.cs" />
+    <Compile Include="Tbl_AccountGroup.cs" />
+    <Compile Include="Tbl_AccountGroupBackUp.cs" />
+    <Compile Include="Tbl_AccountGroupType.cs" />
+    <Compile Include="tbl_AccountOpeningDetail.cs" />
+    <Compile Include="tbl_AccountOpeningDetail.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Tbl_ApprovalFlow.cs" />
+    <Compile Include="Tbl_ApprovalFlow.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_Attendance.cs" />
+    <Compile Include="tbl_AuditEmployee.cs" />
+    <Compile Include="Tbl_AuditFlow.cs" />
+    <Compile Include="tbl_BackToFront.cs" />
+    <Compile Include="tbl_Bank.cs" />
+    <Compile Include="tbl_BankMaster.cs" />
+    <Compile Include="tbl_Brand.cs" />
+    <Compile Include="Tbl_CardSaleDocVoucherDetail.cs" />
+    <Compile Include="tbl_CarWash.cs" />
+    <Compile Include="tbl_Category.cs" />
+    <Compile Include="tbl_City.cs" />
+    <Compile Include="tbl_ClintAccountDetail.cs" />
+    <Compile Include="tbl_CompanyExtraProvincialDetails.cs" />
+    <Compile Include="tbl_Condition.cs" />
+    <Compile Include="tbl_ConsolidateFile.cs" />
+    <Compile Include="tbl_Consultant.cs" />
+    <Compile Include="tbl_contactinfo.cs" />
+    <Compile Include="tbl_contactinfo.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Tbl_Conversation.cs" />
+    <Compile Include="tbl_Country.cs" />
+    <Compile Include="tbl_CrCardPay.cs" />
+    <Compile Include="tbl_CreditCardBank.cs" />
+    <Compile Include="tbl_CreditCardBank.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_CreditCardStatement.cs" />
+    <Compile Include="tbl_CreditCardStatement.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_CStore.cs" />
+    <Compile Include="tbl_CStoreNew.cs" />
+    <Compile Include="Tbl_DEOEntryDate.cs" />
+    <Compile Include="tbl_Department.cs" />
+    <Compile Include="tbl_Designation.cs" />
+    <Compile Include="tbl_DoordashSale.cs" />
+    <Compile Include="tbl_DutyRoster.cs" />
+    <Compile Include="tbl_EarningDeduction.cs" />
+    <Compile Include="tbl_EarningDeductionPerEmp.cs" />
+    <Compile Include="tbl_ElectronicSettlement.cs" />
+    <Compile Include="tbl_Employee.cs" />
+    <Compile Include="tbl_EmployeeApproval.cs" />
+    <Compile Include="tbl_EmpRate.cs" />
+    <Compile Include="tbl_EmpRoster.cs" />
+    <Compile Include="tbl_EmpRosterDetail.cs" />
+    <Compile Include="tbl_EntryDate.cs" />
+    <Compile Include="tbl_EOD.cs" />
+    <Compile Include="tbl_EODBankDrop.cs" />
+    <Compile Include="tbl_EODBankDropDetailA.cs" />
+    <Compile Include="tbl_EODBankDropDetailB.cs" />
+    <Compile Include="tbl_EODBankDropDetailC.cs" />
+    <Compile Include="tbl_EODCashOut.cs" />
+    <Compile Include="tbl_EODCashPayoutdetail.cs" />
+    <Compile Include="Tbl_EODCashPayoutEmployee.cs" />
+    <Compile Include="Tbl_EODCashPayoutManagement.cs" />
+    <Compile Include="Tbl_EODCashReceivedEmployee.cs" />
+    <Compile Include="tbl_EODDeposite.cs" />
+    <Compile Include="tbl_EODdetail.cs" />
+    <Compile Include="tbl_EODFile.cs" />
+    <Compile Include="tbl_EODFuel.cs" />
+    <Compile Include="tbl_EODFueldetail.cs" />
+    <Compile Include="tbl_EODlink.cs" />
+    <Compile Include="tbl_EODLotto.cs" />
+    <Compile Include="tbl_EODLottodetail.cs" />
+    <Compile Include="tbl_EODMilk.cs" />
+    <Compile Include="tbl_EODMilkdetail.cs" />
+    <Compile Include="tbl_EODOther.cs" />
+    <Compile Include="tbl_EODOtherDetail.cs" />
+    <Compile Include="tbl_EODTender.cs" />
+    <Compile Include="tbl_EODTenderDetail.cs" />
+    <Compile Include="tbl_EODTobacco.cs" />
+    <Compile Include="tbl_EODTobaccoDetail.cs" />
+    <Compile Include="tbl_EODType.cs" />
+    <Compile Include="tbl_EODType.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Tbl_FrontOfficePhysicalInventory.cs" />
+    <Compile Include="Tbl_FrontOfficePhysicalInventoryDetail.cs" />
+    <Compile Include="tbl_FuelInvoiceEntry.cs" />
+    <Compile Include="tbl_GSTPayable.cs" />
+    <Compile Include="tbl_IncommInvoice.cs" />
+    <Compile Include="tbl_InternalStockTransfer.cs" />
+    <Compile Include="tbl_InternalStockTransferDetail.cs" />
+    <Compile Include="tbl_Inventory.cs" />
+    <Compile Include="tbl_InventoryDetail.cs" />
+    <Compile Include="tbl_Invoice.cs" />
+    <Compile Include="Tbl_InvoiceDetail.cs" />
+    <Compile Include="Tbl_InvoiceDetailTwo.cs" />
+    <Compile Include="Tbl_InvoiceShortageSettlement.cs" />
+    <Compile Include="tbl_Item.cs" />
+    <Compile Include="Tbl_ItemCategory.cs" />
+    <Compile Include="Tbl_ItemInventory.cs" />
+    <Compile Include="tbl_ItemOpeningVoucher.cs" />
+    <Compile Include="Tbl_ItemStockRegister.cs" />
+    <Compile Include="Tbl_Ledger.cs" />
+    <Compile Include="tbl_LedgerMaping.cs" />
+    <Compile Include="tbl_LedgerMaster.cs" />
+    <Compile Include="Tbl_LedgerTransaction.cs" />
+    <Compile Include="tbl_LoanAccount.cs" />
+    <Compile Include="tbl_LoanAccountDetail.cs" />
+    <Compile Include="tbl_LoanDisbursment.cs" />
+    <Compile Include="tbl_LocalVendor.cs" />
+    <Compile Include="Tbl_LottoActivation.cs" />
+    <Compile Include="tbl_LottoInvoiceReport.cs" />
+    <Compile Include="Tbl_LottoReturn.cs" />
+    <Compile Include="tbl_MaterialReceipt.cs" />
+    <Compile Include="tbl_MaterialReceiptDetail.cs" />
+    <Compile Include="tbl_Message.cs" />
+    <Compile Include="tbl_Month.cs" />
+    <Compile Include="Tbl_OnlineLottoSale.cs" />
+    <Compile Include="tbl_OtherInvoice.cs" />
+    <Compile Include="Tbl_OthersActivation.cs" />
+    <Compile Include="tbl_PaperStatus.cs" />
+    <Compile Include="tbl_PaymentType.cs" />
+    <Compile Include="tbl_PayrollCompany.cs" />
+    <Compile Include="tbl_PayrollCompanyDetails.cs" />
+    <Compile Include="tbl_PhoneCard.cs" />
+    <Compile Include="Tbl_PhoneCardSaleVoucher.cs" />
+    <Compile Include="Tbl_PhoneCardSaleVoucherDetail.cs" />
+    <Compile Include="tbl_PhoneSalesReconcile.cs" />
+    <Compile Include="tbl_PhysicalInventory.cs" />
+    <Compile Include="Tbl_PhysicalInventoryDetail.cs" />
+    <Compile Include="tbl_ReceivePaymentType.cs" />
+    <Compile Include="Tbl_ReturnInventory.cs" />
+    <Compile Include="tbl_Role.cs" />
+    <Compile Include="Tbl_SalesDocVoucher.cs" />
+    <Compile Include="Tbl_SalesDocVoucherDetail.cs" />
+    <Compile Include="tbl_SettlementAdvice.cs" />
+    <Compile Include="tbl_SettlementAdviceDetail.cs" />
+    <Compile Include="tbl_SettlementLedgerMaping.cs" />
+    <Compile Include="Tbl_SettlementVoucher.cs" />
+    <Compile Include="Tbl_SettlementVoucherDetail.cs" />
+    <Compile Include="tbl_Shift.cs" />
+    <Compile Include="tbl_ShiftMaster.cs" />
+    <Compile Include="tbl_Site.cs" />
+    <Compile Include="tbl_SiteCompany.cs" />
+    <Compile Include="tbl_SiteCompany.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_SiteCreditCardMapping.cs" />
+    <Compile Include="tbl_SiteCreditCardMapping.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_SiteDoc.cs" />
+    <Compile Include="tbl_SkipSale.cs" />
+    <Compile Include="tbl_SmokeMargin.cs" />
+    <Compile Include="tbl_StatAmountPay.cs" />
+    <Compile Include="tbl_State.cs" />
+    <Compile Include="tbl_StatPay.cs" />
+    <Compile Include="Tbl_SubAccountGroupType.cs" />
+    <Compile Include="tbl_SubCategory.cs" />
+    <Compile Include="Tbl_SubSubAccountGroupType.cs" />
+    <Compile Include="tbl_SubSubCategory.cs" />
+    <Compile Include="Tbl_TaxMaster.cs" />
+    <Compile Include="tbl_UberSale.cs" />
+    <Compile Include="tbl_UnwantedFunction.cs" />
+    <Compile Include="tbl_UOM.cs" />
+    <Compile Include="tbl_UOMMaster.cs" />
+    <Compile Include="tbl_usdReceive.cs" />
+    <Compile Include="tbl_User.cs" />
+    <Compile Include="tbl_UserCreditCardMappin.cs" />
+    <Compile Include="tbl_UserCreditCardMappin.cs">
+      <DependentUpon>IMSEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="tbl_Vendor.cs" />
+    <Compile Include="tbl_VendorPayment.cs" />
+    <Compile Include="Tbl_VoucherType.cs" />
+    <Compile Include="tbl_WetStock.cs" />
+    <Compile Include="TenderDetail.cs" />
+    <Compile Include="TenderDetailNew.cs" />
+    <Compile Include="TenderDetailsHusky.cs" />
+    <Compile Include="TenderDetailsPark.cs" />
+    <Compile Include="usp_GetAllPayrollCompanyDetails_Result.cs" />
+    <Compile Include="usp_GetAllPayrollCompany_Result.cs" />
+    <Compile Include="usp_GetAttendanceStatus_Result.cs" />
+    <Compile Include="usp_GetAuditDEOSalesList_Result.cs" />
+    <Compile Include="usp_GetAuditStatusForDEO_Result.cs" />
+    <Compile Include="usp_GetAuditStatus_Result.cs" />
+    <Compile Include="usp_GetCity_Result.cs" />
+    <Compile Include="usp_GetCompanyBookList_Result.cs" />
+    <Compile Include="usp_GetCurrentInvoiceStatus_Result.cs" />
+    <Compile Include="usp_GetCurrentStatusBankDrops_Result.cs" />
+    <Compile Include="usp_GetCurrentStatus_Result.cs" />
+    <Compile Include="usp_GetDEOMonthlyInvoiceList_Result.cs" />
+    <Compile Include="usp_GetEntryStatus_Result.cs" />
+    <Compile Include="usp_GetFormList_Result.cs" />
+    <Compile Include="usp_GetFuelInvoiceDetails_Result.cs" />
+    <Compile Include="Usp_GetFuelList_Result.cs" />
+    <Compile Include="usp_GetInvoiceFileListByEOD_Result.cs" />
+    <Compile Include="usp_GetInvoiceFile_Result.cs" />
+    <Compile Include="usp_GetInvoiceList_Result.cs" />
+    <Compile Include="usp_GetItemPhysicalStock_Result.cs" />
+    <Compile Include="usp_GetItemSoldQty_Result.cs" />
+    <Compile Include="usp_GetLedgerList_Result.cs" />
+    <Compile Include="usp_GetLedgerMapingList_Result.cs" />
+    <Compile Include="usp_GetMilkInvoiceFile_Result.cs" />
+    <Compile Include="usp_GetOtherInventoryReturn_Result.cs" />
+    <Compile Include="usp_GetPayrollCompanyDetailsById_Result.cs" />
+    <Compile Include="usp_GetPayrollCompany_Result.cs" />
+    <Compile Include="usp_GetPhysicalInventoryReturn_Result.cs" />
+    <Compile Include="Usp_GetReturnInventoryList_Result.cs" />
+    <Compile Include="Usp_GetReturnInventoryReport_Result.cs" />
+    <Compile Include="Usp_GetReturnInvoiceFileReturnInvoice_Result.cs" />
+    <Compile Include="Usp_GetReturnInvoiceFile_Result.cs" />
+    <Compile Include="usp_GetShortageInvoiceDetailsTwo_Result.cs" />
+    <Compile Include="usp_GetShortageInvoiceDetails_Result.cs" />
+    <Compile Include="usp_GetShortageInvoiceSettlementDetail_Result.cs" />
+    <Compile Include="usp_GetShortageInvoiceSettlementList_Result.cs" />
+    <Compile Include="usp_GetShortageListDetails_Result.cs" />
+    <Compile Include="usp_GetShortageList_Result.cs" />
+    <Compile Include="usp_GetSiteDetails_Result.cs" />
+    <Compile Include="usp_GetSiteListForHome_Result.cs" />
+    <Compile Include="usp_GetSiteMasterDetails_Result.cs" />
+    <Compile Include="usp_GetSiteMasterList_Result.cs" />
+    <Compile Include="usp_GetWetStockList_Result.cs" />
+    <Compile Include="IMSEntityModel.Context1.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>IMSEntityModel.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="IMSEntityModel.Designer.cs">
+      <DependentUpon>IMSEntityModel.edmx</DependentUpon>
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -85,6 +391,18 @@
   </ItemGroup>
   <ItemGroup>
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="IMSEntityModel.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>IMSEntityModel.Context1.cs</LastGenOutput>
+      <DependentUpon>IMSEntityModel.edmx</DependentUpon>
+    </Content>
+    <Content Include="IMSEntityModel.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>IMSEntityModel1.cs</LastGenOutput>
+      <DependentUpon>IMSEntityModel.edmx</DependentUpon>
+    </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

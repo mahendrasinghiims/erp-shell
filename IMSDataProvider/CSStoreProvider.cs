@@ -1,9 +1,9 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using PayrollDataAccess;
 using System;
+using System.Data.Entity;
 using System.Data;
-using System.Data.Objects;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -140,7 +140,7 @@ namespace IMSDataProvider
 
             //using (RetailERPEntities db = new RetailERPEntities())
             //{
-            //    decimal id = db.tbl_CStore.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == saleDocDate && cc.SiteId == Sitecode)
+            //    decimal id = db.tbl_CStore.Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == saleDocDate && cc.SiteId == Sitecode)
             //        .Select(cc => cc.CSStoreID).FirstOrDefault();
             //    return id;
             //}
@@ -310,7 +310,7 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                decimal id = db.Tbl_SalesDocVoucher.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == saleDocDate
+                decimal id = db.Tbl_SalesDocVoucher.Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == saleDocDate
                 && cc.ItemCategoryID == 5)
                     .Select(cc => cc.SalesDocID).FirstOrDefault();
                 return id;

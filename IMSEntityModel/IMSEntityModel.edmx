@@ -4496,39 +4496,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.tblFuelEOD' does not have a primar
           <Property Name="TotalFuelSalePDI" Type="numeric" Precision="18" Scale="3" />
           <Property Name="TotalFuelVolumePDI" Type="numeric" Precision="18" Scale="3" />
         </EntityType>
-        <!--Errors Found During Generation:
-warning 6002: The table/view 'RetailERPDb.dbo.DeptSale' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
-        <EntityType Name="DeptSale">
-          <Key>
-            <PropertyRef Name="ItemCategoryName" />
-            <PropertyRef Name="ItemCategoryID" />
-          </Key>
-          <Property Name="ItemCategoryName" Type="varchar" MaxLength="50" Nullable="false" />
-          <Property Name="ItemCategoryID" Type="int" Nullable="false" />
-          <Property Name="TotalAmt" Type="numeric" Precision="38" Scale="2" />
-          <Property Name="SiteId" Type="nvarchar" MaxLength="50" />
-          <Property Name="SaleDocDate" Type="datetime" />
-        </EntityType>
-        <!--Errors Found During Generation:
-warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
-        <EntityType Name="vConsoFuel">
-          <Key>
-            <PropertyRef Name="SaleDocId" />
-            <PropertyRef Name="SaleDocDate" />
-          </Key>
-          <Property Name="SaleDocId" Type="varchar" MaxLength="50" Nullable="false" />
-          <Property Name="SaleDocDate" Type="datetime" Nullable="false" />
-          <Property Name="Bronze" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="Diesel" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="Silver B" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="V-Power" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="V-Power (Gas)" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="V-Power (Diesel)" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="Diesel/Bronze/Silver (litre)" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="Vpower Diesel + V power Gas (Litre)" Type="numeric" Precision="38" Scale="3" />
-          <Property Name="Fuel Commission excluding Gst" Type="numeric" Precision="38" Scale="6" />
-          <Property Name="Gst received on Fuel Commission" Type="numeric" Precision="38" Scale="6" />
-        </EntityType>
         <Association Name="FK__Company__PersonI__050FA50E">
           <End Role="Person" Type="Self.Person" Multiplicity="0..1" />
           <End Role="Company" Type="Self.Company" Multiplicity="*" />
@@ -5150,18 +5117,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
             </Principal>
             <Dependent Role="Tbl_OnlineLottoSale">
               <PropertyRef Name="SalesDocID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_tbl_OtherInvoice_tbl_Vendor">
-          <End Role="tbl_Vendor" Type="Self.tbl_Vendor" Multiplicity="1" />
-          <End Role="tbl_OtherInvoice" Type="Self.tbl_OtherInvoice" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="tbl_Vendor">
-              <PropertyRef Name="VendorID" />
-            </Principal>
-            <Dependent Role="tbl_OtherInvoice">
-              <PropertyRef Name="VendorID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -7348,31 +7303,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
     [tblFuelEOD].[ValueSold] AS [ValueSold]
     FROM [dbo].[tblFuelEOD] AS [tblFuelEOD]</DefiningQuery>
           </EntitySet>
-          <EntitySet Name="DeptSale" EntityType="Self.DeptSale" store:Type="Views" store:Schema="dbo">
-            <DefiningQuery>SELECT 
-    [DeptSale].[ItemCategoryName] AS [ItemCategoryName], 
-    [DeptSale].[ItemCategoryID] AS [ItemCategoryID], 
-    [DeptSale].[TotalAmt] AS [TotalAmt], 
-    [DeptSale].[SiteId] AS [SiteId], 
-    [DeptSale].[SaleDocDate] AS [SaleDocDate]
-    FROM [dbo].[DeptSale] AS [DeptSale]</DefiningQuery>
-          </EntitySet>
-          <EntitySet Name="vConsoFuel" EntityType="Self.vConsoFuel" store:Type="Views" store:Schema="dbo">
-            <DefiningQuery>SELECT 
-    [vConsoFuel].[SaleDocId] AS [SaleDocId], 
-    [vConsoFuel].[SaleDocDate] AS [SaleDocDate], 
-    [vConsoFuel].[Bronze] AS [Bronze], 
-    [vConsoFuel].[Diesel] AS [Diesel], 
-    [vConsoFuel].[Silver B] AS [Silver B], 
-    [vConsoFuel].[V-Power] AS [V-Power], 
-    [vConsoFuel].[V-Power (Gas)] AS [V-Power (Gas)], 
-    [vConsoFuel].[V-Power (Diesel)] AS [V-Power (Diesel)], 
-    [vConsoFuel].[Diesel/Bronze/Silver (litre)] AS [Diesel/Bronze/Silver (litre)], 
-    [vConsoFuel].[Vpower Diesel + V power Gas (Litre)] AS [Vpower Diesel + V power Gas (Litre)], 
-    [vConsoFuel].[Fuel Commission excluding Gst] AS [Fuel Commission excluding Gst], 
-    [vConsoFuel].[Gst received on Fuel Commission] AS [Gst received on Fuel Commission]
-    FROM [dbo].[vConsoFuel] AS [vConsoFuel]</DefiningQuery>
-          </EntitySet>
           <AssociationSet Name="FK__Company__PersonI__050FA50E" Association="Self.FK__Company__PersonI__050FA50E">
             <End Role="Person" EntitySet="Person" />
             <End Role="Company" EntitySet="Company" />
@@ -7580,10 +7510,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <AssociationSet Name="FK_Tbl_OnlineLottoSale_Tbl_SalesDocVoucher" Association="Self.FK_Tbl_OnlineLottoSale_Tbl_SalesDocVoucher">
             <End Role="Tbl_SalesDocVoucher" EntitySet="Tbl_SalesDocVoucher" />
             <End Role="Tbl_OnlineLottoSale" EntitySet="Tbl_OnlineLottoSale" />
-          </AssociationSet>
-          <AssociationSet Name="FK_tbl_OtherInvoice_tbl_Vendor" Association="Self.FK_tbl_OtherInvoice_tbl_Vendor">
-            <End Role="tbl_Vendor" EntitySet="tbl_Vendor" />
-            <End Role="tbl_OtherInvoice" EntitySet="tbl_OtherInvoice" />
           </AssociationSet>
           <AssociationSet Name="FK_Tbl_OthersActivation_tbl_Item" Association="Self.FK_Tbl_OthersActivation_tbl_Item">
             <End Role="tbl_Item" EntitySet="tbl_Item" />
@@ -7823,7 +7749,7 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <Parameter Name="SiteId" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="usp_GetSiteMasterList" ReturnType="Collection(RetailERPModel.usp_GetSiteMasterList_Result)" >
-            <Parameter Name="VendorId" Mode="In" Type="String" />
+          <Parameter Name="VendorId" Mode="In" Type="String" />
           </FunctionImport>
           <FunctionImport Name="usp_GetWetStockList" ReturnType="Collection(RetailERPModel.usp_GetWetStockList_Result)">
             <Parameter Name="Month" Mode="In" Type="Int32" />
@@ -8386,8 +8312,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <EntitySet Name="tbl_UserCreditCardMappin" EntityType="RetailERPModel.tbl_UserCreditCardMappin" />
           <EntitySet Name="tbl_VendorPayment" EntityType="RetailERPModel.tbl_VendorPayment" />
           <EntitySet Name="tblFuelEODs" EntityType="RetailERPModel.tblFuelEOD" />
-          <EntitySet Name="DeptSales" EntityType="RetailERPModel.DeptSale" />
-          <EntitySet Name="vConsoFuels" EntityType="RetailERPModel.vConsoFuel" />
           <AssociationSet Name="FK__Company__PersonI__050FA50E" Association="RetailERPModel.FK__Company__PersonI__050FA50E">
             <End Role="Person" EntitySet="People" />
             <End Role="Company" EntitySet="Companies" />
@@ -8619,10 +8543,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <AssociationSet Name="FK_Tbl_OnlineLottoSale_Tbl_SalesDocVoucher" Association="RetailERPModel.FK_Tbl_OnlineLottoSale_Tbl_SalesDocVoucher">
             <End Role="Tbl_SalesDocVoucher" EntitySet="Tbl_SalesDocVoucher" />
             <End Role="Tbl_OnlineLottoSale" EntitySet="Tbl_OnlineLottoSale" />
-          </AssociationSet>
-          <AssociationSet Name="FK_tbl_OtherInvoice_tbl_Vendor" Association="RetailERPModel.FK_tbl_OtherInvoice_tbl_Vendor">
-            <End Role="tbl_Vendor" EntitySet="tbl_Vendor" />
-            <End Role="tbl_OtherInvoice" EntitySet="tbl_OtherInvoice" />
           </AssociationSet>
           <AssociationSet Name="FK_Tbl_PhoneCardSaleVoucherDetail_Tbl_PhoneCardSaleVoucher" Association="RetailERPModel.FK_Tbl_PhoneCardSaleVoucherDetail_Tbl_PhoneCardSaleVoucher">
             <End Role="Tbl_PhoneCardSaleVoucher" EntitySet="Tbl_PhoneCardSaleVoucher" />
@@ -11025,7 +10945,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <Property Name="AuditStatus" Type="Int32" />
           <Property Name="EODFileID" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
           <Property Name="ReconcileStatus" Type="Int32" />
-          <NavigationProperty Name="tbl_Vendor" Relationship="RetailERPModel.FK_tbl_OtherInvoice_tbl_Vendor" FromRole="tbl_OtherInvoice" ToRole="tbl_Vendor" />
         </EntityType>
         <EntityType Name="Tbl_OthersActivation">
           <Key>
@@ -11767,7 +11686,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <Property Name="CompId" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <Property Name="SiteId" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
           <NavigationProperty Name="tbl_Invoice" Relationship="RetailERPModel.FK_tbl_Invoice_tbl_Vendor" FromRole="tbl_Vendor" ToRole="tbl_Invoice" />
-          <NavigationProperty Name="tbl_OtherInvoice" Relationship="RetailERPModel.FK_tbl_OtherInvoice_tbl_Vendor" FromRole="tbl_Vendor" ToRole="tbl_OtherInvoice" />
         </EntityType>
         <EntityType Name="Tbl_VoucherType">
           <Key>
@@ -13682,35 +13600,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
           <Property Name="Volume" Type="Decimal" Nullable="false" Precision="10" Scale="3" />
           <Property Name="ValueSold" Type="Decimal" Precision="21" Scale="6" annotation:StoreGeneratedPattern="Computed" />
         </EntityType>
-        <EntityType Name="DeptSale">
-          <Key>
-            <PropertyRef Name="ItemCategoryName" />
-            <PropertyRef Name="ItemCategoryID" />
-          </Key>
-          <Property Name="ItemCategoryName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="ItemCategoryID" Type="Int32" Nullable="false" />
-          <Property Name="TotalAmt" Type="Decimal" Precision="38" Scale="2" />
-          <Property Name="SiteId" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="SaleDocDate" Type="DateTime" Precision="3" />
-        </EntityType>
-        <EntityType Name="vConsoFuel">
-          <Key>
-            <PropertyRef Name="SaleDocId" />
-            <PropertyRef Name="SaleDocDate" />
-          </Key>
-          <Property Name="SaleDocId" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="false" />
-          <Property Name="SaleDocDate" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="Bronze" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="Diesel" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="Silver_B" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="V_Power" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="V_Power__Gas_" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="V_Power__Diesel_" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="Diesel_Bronze_Silver__litre_" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="Vpower_Diesel___V_power_Gas__Litre_" Type="Decimal" Precision="38" Scale="3" />
-          <Property Name="Fuel_Commission_excluding_Gst" Type="Decimal" Precision="38" Scale="6" />
-          <Property Name="Gst_received_on_Fuel_Commission" Type="Decimal" Precision="38" Scale="6" />
-        </EntityType>
         <Association Name="FK__Company__PersonI__050FA50E">
           <End Type="RetailERPModel.Person" Role="Person" Multiplicity="0..1" />
           <End Type="RetailERPModel.Company" Role="Company" Multiplicity="*" />
@@ -14404,18 +14293,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
             </Principal>
             <Dependent Role="Tbl_OnlineLottoSale">
               <PropertyRef Name="SalesDocID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_tbl_OtherInvoice_tbl_Vendor">
-          <End Type="RetailERPModel.tbl_Vendor" Role="tbl_Vendor" Multiplicity="1" />
-          <End Type="RetailERPModel.tbl_OtherInvoice" Role="tbl_OtherInvoice" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="tbl_Vendor">
-              <PropertyRef Name="VendorID" />
-            </Principal>
-            <Dependent Role="tbl_OtherInvoice">
-              <PropertyRef Name="VendorID" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -19531,35 +19408,6 @@ warning 6002: The table/view 'RetailERPDb.dbo.vConsoFuel' does not have a primar
                 <ScalarProperty Name="SiteId" ColumnName="SiteId" />
                 <ScalarProperty Name="VendorId" ColumnName="VendorId" />
                 <ScalarProperty Name="SNo" ColumnName="SNo" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="DeptSales">
-            <EntityTypeMapping TypeName="RetailERPModel.DeptSale">
-              <MappingFragment StoreEntitySet="DeptSale">
-                <ScalarProperty Name="SaleDocDate" ColumnName="SaleDocDate" />
-                <ScalarProperty Name="SiteId" ColumnName="SiteId" />
-                <ScalarProperty Name="TotalAmt" ColumnName="TotalAmt" />
-                <ScalarProperty Name="ItemCategoryID" ColumnName="ItemCategoryID" />
-                <ScalarProperty Name="ItemCategoryName" ColumnName="ItemCategoryName" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="vConsoFuels">
-            <EntityTypeMapping TypeName="RetailERPModel.vConsoFuel">
-              <MappingFragment StoreEntitySet="vConsoFuel">
-                <ScalarProperty Name="Gst_received_on_Fuel_Commission" ColumnName="Gst received on Fuel Commission" />
-                <ScalarProperty Name="Fuel_Commission_excluding_Gst" ColumnName="Fuel Commission excluding Gst" />
-                <ScalarProperty Name="Vpower_Diesel___V_power_Gas__Litre_" ColumnName="Vpower Diesel + V power Gas (Litre)" />
-                <ScalarProperty Name="Diesel_Bronze_Silver__litre_" ColumnName="Diesel/Bronze/Silver (litre)" />
-                <ScalarProperty Name="V_Power__Diesel_" ColumnName="V-Power (Diesel)" />
-                <ScalarProperty Name="V_Power__Gas_" ColumnName="V-Power (Gas)" />
-                <ScalarProperty Name="V_Power" ColumnName="V-Power" />
-                <ScalarProperty Name="Silver_B" ColumnName="Silver B" />
-                <ScalarProperty Name="Diesel" ColumnName="Diesel" />
-                <ScalarProperty Name="Bronze" ColumnName="Bronze" />
-                <ScalarProperty Name="SaleDocDate" ColumnName="SaleDocDate" />
-                <ScalarProperty Name="SaleDocId" ColumnName="SaleDocId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

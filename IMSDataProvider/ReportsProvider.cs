@@ -1,11 +1,11 @@
-﻿
+
 #region [ Namespaces ]
 
 using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 using PayrollDataAccess;
 using System.Data;
@@ -36,7 +36,7 @@ namespace IMSDataProvider
                     CashBookReportModel reportRow = new CashBookReportModel();
 
                     var previousTransactions = db.Tbl_LedgerTransaction.Where(cc => cc.LedgerID == ledgerId && cc.SiteCode== SiteCode
-                                                               && EntityFunctions.TruncateTime(cc.ReferenceDate) < startDate)
+                                                               && DbFunctions.TruncateTime(cc.ReferenceDate) < startDate)
                                                                             .Select(cc => new
                                                                             {
                                                                                 LedgerId = cc.LedgerID,
@@ -68,8 +68,8 @@ namespace IMSDataProvider
 
                     // Getting Transactions Between The Dates
                     var ledgerTransactions = db.Tbl_LedgerTransaction.Where(cc => cc.LedgerID == ledgerId
-                                                                                                   && EntityFunctions.TruncateTime(cc.ReferenceDate) >= startDate
-                                                                                                   && EntityFunctions.TruncateTime(cc.ReferenceDate) <= endDate).ToList();
+                                                                                                   && DbFunctions.TruncateTime(cc.ReferenceDate) >= startDate
+                                                                                                   && DbFunctions.TruncateTime(cc.ReferenceDate) <= endDate).ToList();
                     decimal balanceAmount = openingBalanceAmount;
                     foreach (var ledgerTransaction in ledgerTransactions)
                     {
@@ -147,7 +147,7 @@ namespace IMSDataProvider
                     CashBookReportModel reportRow = new CashBookReportModel();
 
                     var previousTransactions = db.Tbl_LedgerTransaction.Where(cc => cc.LedgerID == ledgerId && SiteCode==cc.SiteCode
-                                                               && EntityFunctions.TruncateTime(cc.ReferenceDate) < startDate)
+                                                               && DbFunctions.TruncateTime(cc.ReferenceDate) < startDate)
                                                                             .Select(cc => new
                                                                             {
                                                                                 LedgerId = cc.LedgerID,
@@ -184,10 +184,10 @@ namespace IMSDataProvider
                     }
                     // Getting Transactions Between The Dates
                     var ledgerTransactions = db.Tbl_LedgerTransaction.Where(cc => cc.LedgerID == ledgerId && SiteCode==cc.SiteCode
-                                                                                                   && EntityFunctions.TruncateTime(cc.ReferenceDate) >= startDate
-                                                                                                   && EntityFunctions.TruncateTime(cc.ReferenceDate) <= endDate).ToList();
-                    var ledgerTransactionsCr = db.Tbl_LedgerTransaction.Where(cc => EntityFunctions.TruncateTime(cc.ReferenceDate) >= startDate && SiteCode == cc.SiteCode
-                                                                                                   && EntityFunctions.TruncateTime(cc.ReferenceDate) <= endDate && cc.VoucherTypeID == 2).ToList();
+                                                                                                   && DbFunctions.TruncateTime(cc.ReferenceDate) >= startDate
+                                                                                                   && DbFunctions.TruncateTime(cc.ReferenceDate) <= endDate).ToList();
+                    var ledgerTransactionsCr = db.Tbl_LedgerTransaction.Where(cc => DbFunctions.TruncateTime(cc.ReferenceDate) >= startDate && SiteCode == cc.SiteCode
+                                                                                                   && DbFunctions.TruncateTime(cc.ReferenceDate) <= endDate && cc.VoucherTypeID == 2).ToList();
 
                     decimal balanceAmount = openingBalanceAmount;
                     int row = 0;
@@ -271,7 +271,7 @@ namespace IMSDataProvider
                     List<CashBookReportModel> lstResultCashBookReportModel = new List<CashBookReportModel>();
                     CashBookReportModel reportRow = new CashBookReportModel();
                     var previousTransactions = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == pk_ItemId && cc.SiteId==SiteCode
-                                                               && EntityFunctions.TruncateTime(cc.CreatedDate) < startDate)
+                                                               && DbFunctions.TruncateTime(cc.CreatedDate) < startDate)
                                                                             .Select(cc => new
                                                                             {
                                                                                 PkItemId = cc.Pk_ItemId,
@@ -310,8 +310,8 @@ namespace IMSDataProvider
 
                     // Getting Transactions Between The Dates
                     var inventoryTransactions = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == pk_ItemId && cc.SiteId==SiteCode
-                                                                                                   && EntityFunctions.TruncateTime(cc.CreatedDate) >= startDate
-                                                                                                   && EntityFunctions.TruncateTime(cc.CreatedDate) <= endDate).ToList();
+                                                                                                   && DbFunctions.TruncateTime(cc.CreatedDate) >= startDate
+                                                                                                   && DbFunctions.TruncateTime(cc.CreatedDate) <= endDate).ToList();
                     decimal balanceQuantity = openingInventoryBalance;
                     foreach (var inventoryTransaction in inventoryTransactions)
                     {
@@ -383,8 +383,8 @@ namespace IMSDataProvider
                                                        join deoConsolidate in db.tbl_CStore on consolidate.SaleDocDate equals deoConsolidate.SaleDocDate
                                                        join cashpayout in db.tbl_EODCashOut on consolidate.SaleDocDate equals cashpayout.TransactionDocDate
                                                        where consolidate.SiteId == siteId &&
-                                                       EntityFunctions.TruncateTime(consolidate.SaleDocDate) >= EntityFunctions.TruncateTime(startDate)
-                                                       && EntityFunctions.TruncateTime(consolidate.SaleDocDate) <= EntityFunctions.TruncateTime(endDate)  
+                                                       DbFunctions.TruncateTime(consolidate.SaleDocDate) >= DbFunctions.TruncateTime(startDate)
+                                                       && DbFunctions.TruncateTime(consolidate.SaleDocDate) <= DbFunctions.TruncateTime(endDate)  
                                                        select new SummaryReportModel
                                                        {
                                                            Date = consolidate.SaleDate,

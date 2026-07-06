@@ -1,11 +1,11 @@
-﻿
+
 #region [ Namespaces ]
 
 using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 
 #endregion
@@ -206,7 +206,11 @@ namespace IMSDataProvider
                         }
                         db.SaveChanges();
 
-                        /**************** Debit Entires - To Item And GST/HST Paid­ Suppliers ****************/
+                        var savedInvoiceDetails = db.Tbl_InvoiceDetail
+                            .Where(cc => cc.InvoiceID == tblInvoice.InvoiceID)
+                            .ToList();
+
+                        /**************** Debit Entires - To Item And GST/HST Paid? Suppliers ****************/
                         /**************************************************************************************/
                         // Deleting Existing Records.
                         //var itemList = db.Tbl_LedgerTransaction.Where(cc => cc.InvoiceID == tblInvoice.InvoiceID).ToList();
@@ -216,7 +220,7 @@ namespace IMSDataProvider
                         //    db.SaveChanges();
                         //}
                         //int vendorLedgerId = GetVendorLedgerIdByVendorId(tblInvoice.VendorID);
-                        foreach (var invoiceDtl in tblInvoice.Tbl_InvoiceDetail)//.Where(cc => !cc.IsShortage)) comment by ms 5-sep21 bacuse if invoice having Shortage this entry not populate in tbl_ItemInventory
+                        foreach (var invoiceDtl in savedInvoiceDetails)//.Where(cc => !cc.IsShortage)) comment by ms 5-sep21 bacuse if invoice having Shortage this entry not populate in tbl_ItemInventory
                         {
                             //if i = 0: for Purchase Debit; if i = 1: for GST Detbit for ledger no avail;
                             //for (int i = 0; i < 2; i++)
@@ -226,7 +230,7 @@ namespace IMSDataProvider
                             //    tbl_LedgerTransaction.CrAmount = 0M;
                             //    tbl_LedgerTransaction.DrAmount = i == 0 ? invoiceDtl.Amount ?? 0M : invoiceDtl.GST ?? 0M;
                             //    tbl_LedgerTransaction.LedgerID = i == 0 ?
-                            //        invoiceDtl.tbl_Item.Tbl_ItemCategory.InventoryLedgerID ?? 0 : 11; // GST/HST Paid  ­ Suppliers
+                            //        invoiceDtl.tbl_Item.Tbl_ItemCategory.InventoryLedgerID ?? 0 : 11; // GST/HST Paid  ? Suppliers
                             //    tbl_LedgerTransaction.InvoiceID = tblInvoice.InvoiceID;
                             //    tbl_LedgerTransaction.ReferenceNo = tblInvoice.InvoiceNo;
                             //    tbl_LedgerTransaction.ReferenceDate = tblInvoice.InvoiceDate;
@@ -238,27 +242,26 @@ namespace IMSDataProvider
 
                             /**************** Inward Entry in Item Inventory  ****************/
                             /*****************************************************************/
-                            var ParentItem = db.tbl_Item.Where(cc => cc.Pk_ItemId == invoiceDtl.Pk_ItemId).ToList();
-                            int Parent = 0;
-                            if (ParentItem.Count > 0)
-                            {
-                                Parent = Convert.ToInt32(ParentItem[0].ParentItem);
-                            }
+                            var itemInfo = db.tbl_Item.Where(cc => cc.Pk_ItemId == invoiceDtl.Pk_ItemId)
+                                .Select(cc => new { cc.ParentItem, cc.ItemCategoryID })
+                                .FirstOrDefault();
+                            int parentItemId = itemInfo != null ? Convert.ToInt32(itemInfo.ParentItem) : 0;
+
                             tbl_ItemInventory = new Tbl_ItemInventory();
-                            if (Parent > 0)
-                            { tbl_ItemInventory.Pk_ItemId = Parent; }
-                            else
-                            {
-                                tbl_ItemInventory.Pk_ItemId = invoiceDtl.Pk_ItemId;
-                            }
+                            tbl_ItemInventory.Pk_ItemId = parentItemId > 0 ? parentItemId : invoiceDtl.Pk_ItemId;
                             tbl_ItemInventory.InvoiceDetailID = invoiceDtl.InvoiceDetailID;
-                            tbl_ItemInventory.InwardQuantity = (invoiceDtl.Qty * invoiceDtl.tbl_UOMMaster.UOMCompoundValue) ?? 0M;// Tbl_ItemInventory Store InwardQuantity in pics
+
+                            decimal qty = invoiceDtl.Qty ?? 0M;
+                            decimal compoundValue = GetUomCompoundValueFromMaster(db, invoiceDtl.UOMID);
+
+                            tbl_ItemInventory.InwardQuantity = qty * compoundValue;
                             tbl_ItemInventory.OutwardQuantity = 0;
-                            tbl_ItemInventory.ReferenceDate = invoiceDtl.tbl_Invoice.ReceiptDate;
+                            tbl_ItemInventory.ReferenceDate = tblInvoice.ReceiptDate;
                             tbl_ItemInventory.SiteId = invoiceModel.SiteId;
                             tbl_ItemInventory.IsStockTransfer = false;
-                            if (invoiceDtl.tbl_Item.ItemCategoryID == (int)ItemCategoryEnum.Tobacco || invoiceDtl.tbl_Item.ItemCategoryID == (int)ItemCategoryEnum.ECigarette
-                                || invoiceDtl.tbl_Item.ItemCategoryID == (int)ItemCategoryEnum.Lotto)
+                            if (itemInfo != null && (itemInfo.ItemCategoryID == (int)ItemCategoryEnum.Tobacco
+                                || itemInfo.ItemCategoryID == (int)ItemCategoryEnum.ECigarette
+                                || itemInfo.ItemCategoryID == (int)ItemCategoryEnum.Lotto))
                                 tbl_ItemInventory.StockPointID = (int)StockPointEnum.Store;
                             else
                                 tbl_ItemInventory.StockPointID = (int)StockPointEnum.FrontOffice;
@@ -964,7 +967,10 @@ namespace IMSDataProvider
                             AmountPaidByDrawer = cc.AmountPaidByDrawer ?? 0M,
                             AmountPaidBySafe = cc.AmountPaidBySafe ?? 0M,
                             EODFileID = cc.EODFileID,
-                            InvoiceModelList = cc.Tbl_InvoiceDetail.ToList().Select(ii => new InvoiceDetailModel
+                            InvoiceModelList = cc.Tbl_InvoiceDetail.ToList().Select(ii =>
+                            {
+                                decimal compoundValue = GetUomCompoundValueFromMaster(db, ii.UOMID);
+                                return new InvoiceDetailModel
                             {
                                 InvoiceId = ii.InvoiceID,
                                 InvoiceDetailId = ii.InvoiceDetailID,
@@ -972,12 +978,14 @@ namespace IMSDataProvider
                                 Pk_ItemId = ii.Pk_ItemId,
                                 UOMId = ii.UOMID ?? 0,
                                 UOMValue = ii.UOMValue,
-                                UOMCompoundValue = ii.UOMCompoundValue ?? 0M,
+                                UOMCompoundValue = compoundValue,
                                 ItemName = ii.tbl_Item.Item,
                                 ItemCategoryName = ii.tbl_Item.Tbl_ItemCategory.ItemCategoryName,
                                 UOM = ii.tbl_Item.UOM,
-                                UOMName = ii.tbl_UOMMaster.UOMName,
-                                Quantity = ii.UOMCompoundValue.HasValue ? (ii.Qty.Value / ii.UOMCompoundValue.Value) : (ii.Qty ?? 0M),
+                                UOMName = ii.UOMID.HasValue
+                                    ? db.tbl_UOMMaster.Where(u => u.UOMID == ii.UOMID.Value).Select(u => u.UOMName).FirstOrDefault()
+                                    : null,
+                                Quantity = compoundValue > 0M ? (ii.Qty ?? 0M) / compoundValue : (ii.Qty ?? 0M),
                                 OrderedQunatity = ii.OrderedQuantity ?? 0M,
                                 //OrderedQunatity = ii.UOMCompoundValue.HasValue ? (ii.OrderedQuantity.Value / ii.UOMCompoundValue.Value) : (ii.OrderedQuantity ?? 0M),
                                 Rate = ii.Rate ?? 0M,
@@ -993,6 +1001,7 @@ namespace IMSDataProvider
                                 ClaimedGST = ii.ClaimedGST ?? 0M,
                                 ClaimedTotalAmount = ii.ClaimedTotalAmount ?? 0M,
                                 DifferenceQty = ii.OrderedQuantity - ii.RecievedQty ?? 0M,
+                            };
                             }).ToList(),
                         }).FirstOrDefault();
                     return result;
@@ -1092,19 +1101,23 @@ namespace IMSDataProvider
                     Tbl_ItemInventory tbl_ItemInventory = new Tbl_ItemInventory();
                     Tbl_LedgerTransaction tbl_LedgerTransaction = new Tbl_LedgerTransaction();
 
-                    tblInvoice = db.tbl_Invoice.Include("Tbl_InvoiceDetail").Where(inv => inv.InvoiceID == invoiceId).FirstOrDefault();
+                    tblInvoice = db.tbl_Invoice.Where(cc => cc.InvoiceID == invoiceId).FirstOrDefault();
+                    if (tblInvoice == null)
+                        return (int)ScreenMessageEnum.SomethingWentWorng;
+
                     int vendorLedgerId = GetVendorLedgerIdByVendorId(tblInvoice.VendorID);
-                    if (tblInvoice != null && tblInvoice.Tbl_InvoiceDetail != null)
+                    var invoiceDetails = db.Tbl_InvoiceDetail.Where(cc => cc.InvoiceID == invoiceId && !cc.IsShortage).ToList();
+                    if (invoiceDetails.Count > 0)
                     {
-                        if (invoiceId > 0) tblInvoice = db.tbl_Invoice.Where(cc => cc.InvoiceID == invoiceId).FirstOrDefault();
-                        if (tblInvoice != null)
-                        {
-                            tblInvoice.Status = 2;
-                        }
-                        /**************** Debit Entires - To Item And GST/HST Paid­ Suppliers ****************/
+                        tblInvoice.Status = 2;
+                        /**************** Debit Entires - To Item And GST/HST Paid? Suppliers ****************/
                         /**************************************************************************************/
-                        foreach (var invoiceDtl in tblInvoice.Tbl_InvoiceDetail.Where(cc => !cc.IsShortage))
+                        foreach (var invoiceDtl in invoiceDetails)
                         {
+                            var itemInfo = db.tbl_Item.Where(cc => cc.Pk_ItemId == invoiceDtl.Pk_ItemId)
+                                .Select(cc => new { cc.SiteId, InventoryLedgerID = cc.Tbl_ItemCategory.InventoryLedgerID })
+                                .FirstOrDefault();
+
                             // if i = 0: for Purchase Debit; if i = 1: for GST Detbit;
                             for (int i = 0; i < 2; i++)
                             {
@@ -1113,7 +1126,7 @@ namespace IMSDataProvider
                                 tbl_LedgerTransaction.CrAmount = 0M;
                                 tbl_LedgerTransaction.DrAmount = i == 0 ? invoiceDtl.Amount ?? 0M : invoiceDtl.GST ?? 0M;
                                 tbl_LedgerTransaction.LedgerID = i == 0 ?
-                                    invoiceDtl.tbl_Item.Tbl_ItemCategory.InventoryLedgerID ?? 0 : 11; // GST/HST Paid  ­ Suppliers
+                                    itemInfo?.InventoryLedgerID ?? 0 : 11; // GST/HST Paid  ? Suppliers
                                 tbl_LedgerTransaction.InvoiceID = tblInvoice.InvoiceID;
                                 tbl_LedgerTransaction.ReferenceNo = tblInvoice.InvoiceNo;
                                 tbl_LedgerTransaction.ReferenceDate = tblInvoice.InvoiceDate;
@@ -1133,8 +1146,8 @@ namespace IMSDataProvider
                             tbl_ItemInventory.InvoiceDetailID = invoiceDtl.InvoiceDetailID;
                             tbl_ItemInventory.InwardQuantity = invoiceDtl.Qty ?? 0M;
                             tbl_ItemInventory.OutwardQuantity = 0;
-                            tbl_ItemInventory.ReferenceDate = invoiceDtl.tbl_Invoice.InvoiceDate;
-                            tbl_ItemInventory.SiteId = invoiceDtl.tbl_Item.SiteId;
+                            tbl_ItemInventory.ReferenceDate = tblInvoice.InvoiceDate;
+                            tbl_ItemInventory.SiteId = itemInfo?.SiteId;
                             tbl_ItemInventory.IsStockTransfer = false;
                             tbl_ItemInventory.StockPointID = (int)StockPointEnum.Store;
                             tbl_ItemInventory.CreatedBy = 1;
@@ -1215,7 +1228,7 @@ namespace IMSDataProvider
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    //List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
+                    //List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.SiteId == siteId && DbFunctions.TruncateTime(cc.InitiateDate) >= startDt && DbFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
                     List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.SiteId == siteId && cc.IsApproved == true).ToList()
                        .Select(cc => new InvoiceModel
                        {
@@ -1315,7 +1328,7 @@ namespace IMSDataProvider
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
                     List<InvoiceModel> result = db.tbl_Invoice.Where(cc => cc.Status == status
-                    && EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
+                    && DbFunctions.TruncateTime(cc.InitiateDate) >= startDt && DbFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
                         .Select(cc => new InvoiceModel
                         {
                             InvoiceId = cc.InvoiceID,
@@ -1463,5 +1476,18 @@ namespace IMSDataProvider
             }
         }
         #endregion
+
+        private decimal GetUomCompoundValueFromMaster(RetailERPEntities db, int? uomId)
+        {
+            if (!uomId.HasValue || uomId.Value <= 0)
+                return 1M;
+
+            decimal compoundValue = db.tbl_UOMMaster
+                .Where(cc => cc.UOMID == uomId.Value)
+                .Select(cc => cc.UOMCompoundValue ?? 0M)
+                .FirstOrDefault();
+
+            return compoundValue > 0M ? compoundValue : 1M;
+        }
     }
 }

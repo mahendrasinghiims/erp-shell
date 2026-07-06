@@ -1,6 +1,6 @@
-﻿using System;
+using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -147,8 +147,12 @@ namespace IMSDataProvider
                         db.tbl_EODBankDrop.AddObject(tblEODBankDrop);
                     }
 
+                    db.SaveChanges();
+                    decimal bankDropId = tblEODBankDrop.BankDropID;
+                    bankDropModel.BankDropId = bankDropId;
+
                     // Deleting Existing Records.
-                    var chequeDetailList = db.tbl_EODBankDropDetailA.Where(cc => cc.BankDropID == tblEODBankDrop.BankDropID).ToList();
+                    var chequeDetailList = db.tbl_EODBankDropDetailA.Where(cc => cc.BankDropID == bankDropId).ToList();
                     foreach (var item in chequeDetailList)
                     {
                         db.tbl_EODBankDropDetailA.DeleteObject(item);
@@ -158,7 +162,7 @@ namespace IMSDataProvider
                     foreach (var item in bankDropModel.ChequeDetailList)
                     {
                         tblChequeDetail = new tbl_EODBankDropDetailA();
-                        tblChequeDetail.tbl_EODBankDrop = tblEODBankDrop;
+                        tblChequeDetail.BankDropID = bankDropId;
                         tblChequeDetail.InvoiceNo = item.InvoiceNo;
                         tblChequeDetail.SaleDocId = bankDropModel.SaleDocId;
                         tblChequeDetail.SaleDocDate = bankDropModel.SaleDocDate;
@@ -174,7 +178,7 @@ namespace IMSDataProvider
                     }
 
                     // Deleting Existing Records.
-                    var cashDetailList = db.tbl_EODBankDropDetailB.Where(cc => cc.BankDropID == tblEODBankDrop.BankDropID).ToList();
+                    var cashDetailList = db.tbl_EODBankDropDetailB.Where(cc => cc.BankDropID == bankDropId).ToList();
                     foreach (var itemCash in cashDetailList)
                     {
                         db.tbl_EODBankDropDetailB.DeleteObject(itemCash);
@@ -184,7 +188,7 @@ namespace IMSDataProvider
                     foreach (var itemCash in bankDropModel.CashDetailList)
                     {
                         tblCashDetail = new tbl_EODBankDropDetailB();
-                        tblCashDetail.tbl_EODBankDrop = tblEODBankDrop;
+                        tblCashDetail.BankDropID = bankDropId;
                         tblCashDetail.SaleDocId = bankDropModel.SaleDocId;
                         tblCashDetail.SaleDocDate = bankDropModel.SaleDocDate;
                         if (itemCash.CashCAD > 0M)
@@ -326,7 +330,7 @@ namespace IMSDataProvider
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    List<BankDropModel> result = db.tbl_EODBankDrop.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.InitiateDate) >= startDt && EntityFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
+                    List<BankDropModel> result = db.tbl_EODBankDrop.Where(cc => cc.SiteId == siteId && DbFunctions.TruncateTime(cc.InitiateDate) >= startDt && DbFunctions.TruncateTime(cc.InitiateDate) <= endDate).ToList()
                         .Select(cc => new BankDropModel
                         {
                             BankDropId = cc.BankDropID,

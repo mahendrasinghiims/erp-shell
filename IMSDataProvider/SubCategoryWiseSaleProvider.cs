@@ -1,8 +1,8 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 using System.Globalization;
 namespace IMSDataProvider
@@ -64,7 +64,7 @@ namespace IMSDataProvider
                     var itemSubCategoryList = new ProductItemProvider().GetItemsSubCategory(categoryId).Distinct();
 
                     // Getting If Any Existing Voucher Is Saved
-                    physicalInventoryModel = db.DEOSaleDocVouchers.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == voucherDt && cc.SiteId == SiteCode
+                    physicalInventoryModel = db.DEOSaleDocVouchers.Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == voucherDt && cc.SiteId == SiteCode
                                                                             && cc.ItemCategoryID == categoryId && cc.StockPointID == (int)StockPointEnum.FrontOffice).ToList()
                                                                                           .Select(cc => new SubCategoryWiseSaleModel
                                                                                           {
@@ -125,7 +125,7 @@ namespace IMSDataProvider
                             }
                             //Last Day Inventory Detail
                             //var itemInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.Store &&
-                            //EntityFunctions.TruncateTime(cc.ReferenceDate) <= EntityFunctions.TruncateTime(dateTime)).ToList();
+                            //DbFunctions.TruncateTime(cc.ReferenceDate) <= DbFunctions.TruncateTime(dateTime)).ToList();
                             var itemPurchaseInvetoryInfo = db.Tbl_ItemInventory
                                 .Where(
                                 cc => cc.Pk_ItemId == item.Pk_ItemId
@@ -134,7 +134,7 @@ namespace IMSDataProvider
                                 && cc.SiteId == SiteCode
                                 || categoryId == (int)ItemCategoryEnum.Lotto) ?
                                 (cc.InvoiceDetailID != null) : (cc.InvoiceDetailID != null))
-                            && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                             var itemTransferredInfo = db.Tbl_ItemInventory
                                 .Where(
@@ -144,19 +144,19 @@ namespace IMSDataProvider
                                 && ((categoryId == (int)ItemCategoryEnum.Tobacco
                                 || categoryId == (int)ItemCategoryEnum.Lotto) ?
                                 (cc.StockTransferVoucherDetailID != null || cc.StockTransferVoucherDetailID != null) : (cc.StockTransferVoucherDetailID != null))
-                            && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
 
                             // Sold Quantity Of EOD
                             var itemSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                            cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
+                            cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == voucherDt).ToList();
                             itemModel.PurchasedQuantity = itemPurchaseInvetoryInfo.Sum(pp => pp.InwardQuantity);// Purchased
                             itemModel.TransferredQuantity = itemTransferredInfo.Sum(ss => ss.OutwardQuantity);//Transferred Quantity
                             itemModel.SoldQuantity = itemSoldInvetoryInfo.Sum(ss => ss.OutwardQuantity);//Sold
                             var itemFirstLastSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                              cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(dateTime)).ToList();
+                              cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(dateTime)).ToList();
                             itemModel.SoldQuantityfordiff1 = itemFirstLastSoldInvetoryInfo.Sum(ss => ss.OutwardQuantity);//Sold
                             var itemSecondLastSoldInvetoryInfo = db.Tbl_ItemInventory.Where(cc => cc.Pk_ItemId == item.Pk_ItemId && cc.StockPointID == (int)StockPointEnum.FrontOffice && cc.SiteId == SiteCode &&
-                           cc.SalesDocDetailID != null && EntityFunctions.TruncateTime(cc.ReferenceDate) == EntityFunctions.TruncateTime(dateTime1)).ToList();
+                           cc.SalesDocDetailID != null && DbFunctions.TruncateTime(cc.ReferenceDate) == DbFunctions.TruncateTime(dateTime1)).ToList();
                             itemModel.SoldQuantityfordiff2 = itemSecondLastSoldInvetoryInfo.Sum(ss => ss.OutwardQuantity);//Sold
                             if (categoryId == (int)ItemCategoryEnum.Tobacco)
                                 itemModel.BalanceQuantity = (itemModel.ItemQuantityForDayBefore + itemModel.PurchasedQuantity) - itemModel.TransferredQuantity;
@@ -175,7 +175,7 @@ namespace IMSDataProvider
                                                         join e in db.Tbl_FrontOfficePhysicalInventoryDetail
                                          on c.FrontOfficePhysicalInventoryID equals e.FrontOfficePhysicalInventoryID
                                                         where (c.SiteId == SiteCode && e.ItemSubCategoryID == itemSubCategory.SubCategoryId
-                                                        && EntityFunctions.TruncateTime(e.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime))
+                                                        && DbFunctions.TruncateTime(e.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime))
                                                         select new
                                                         {
                                                             FrontOfficePhysicalInventoryDetailID = e.FrontOfficePhysicalInventoryDetailID,
@@ -189,7 +189,7 @@ namespace IMSDataProvider
                         var itemPhysicalInvetoryInfo1 = (from c in db.Tbl_FrontOfficePhysicalInventory
                                                          join e in db.Tbl_FrontOfficePhysicalInventoryDetail
                                        on c.FrontOfficePhysicalInventoryID equals e.FrontOfficePhysicalInventoryID
-                                                         where (c.SiteId == SiteCode && e.ItemSubCategoryID == itemSubCategory.SubCategoryId && EntityFunctions.TruncateTime(e.PhysicalInventoryDocDate) == EntityFunctions.TruncateTime(dateTime))
+                                                         where (c.SiteId == SiteCode && e.ItemSubCategoryID == itemSubCategory.SubCategoryId && DbFunctions.TruncateTime(e.PhysicalInventoryDocDate) == DbFunctions.TruncateTime(dateTime))
                                                          select new
                                                          {
                                                              FrontOfficePhysicalInventoryDetailID = e.FrontOfficePhysicalInventoryDetailID,
@@ -303,10 +303,15 @@ namespace IMSDataProvider
                         tbl_physicalInventory.CreatedBy = 2;
                         db.DEOSaleDocVouchers.AddObject(tbl_physicalInventory);
                     }
+
+                    db.SaveChanges();
+                    decimal saleDocId = tbl_physicalInventory.SaleDocID;
+                    physicalInventoryModel.SaleDocId = saleDocId;
+
                     if (physicalInventoryModel.SaleDocId > 0)
                     {
                         // Deleting Existing Records.
-                        var physicalInvDocDtlList = db.SaleDocDetails.Where(cc => cc.SaleDocID == physicalInventoryModel.SaleDocId).ToList();
+                        var physicalInvDocDtlList = db.SaleDocDetails.Where(cc => cc.SaleDocID == saleDocId).ToList();
                         foreach (var phyDocDtl in physicalInvDocDtlList)
                         {
                             db.SaleDocDetails.DeleteObject(phyDocDtl);
@@ -316,7 +321,7 @@ namespace IMSDataProvider
                     foreach (var phyDocDetailModel in physicalInventoryModel.SaleVoucherDetailModelList)
                     {
                         tbl_PhysicalInventoryDetail = new SaleDocDetail();
-                        tbl_PhysicalInventoryDetail.DEOSaleDocVoucher = tbl_physicalInventory;
+                        tbl_PhysicalInventoryDetail.SaleDocID = saleDocId;
                         tbl_PhysicalInventoryDetail.ItemSubCategoryID = phyDocDetailModel.ItemSubCategoryId;
                         tbl_PhysicalInventoryDetail.Quantity = phyDocDetailModel.Quantity;
                         tbl_PhysicalInventoryDetail.SoldAmount = phyDocDetailModel.NetAmount;

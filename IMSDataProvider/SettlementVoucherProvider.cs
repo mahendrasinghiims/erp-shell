@@ -1,7 +1,7 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
-using System.Data.Objects;
+using System.Data.Entity;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -76,21 +76,17 @@ namespace IMSDataProvider
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    SalesDocVoucherModel result = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId && cc.ItemCategoryID == (int)ItemCategoryEnum.Fuel
-                     && EntityFunctions.TruncateTime(cc.SaleDocDate) == voucherDate).ToList().
-                    Select(cc => new SalesDocVoucherModel
+                    var voucherEntity = db.Tbl_SalesDocVoucher.Where(cc => cc.SiteId == siteId && cc.ItemCategoryID == (int)ItemCategoryEnum.Fuel
+                     && DbFunctions.TruncateTime(cc.SaleDocDate) == voucherDate).FirstOrDefault();
+
+                    if (voucherEntity == null)
+                        return new SalesDocVoucherModel();
+
+                    var result = new SalesDocVoucherModel
                     {
-                        SalesDocId = cc.SalesDocID,
-                        SalesDocVoucherTenderDetailModelList = cc.Tbl_SalesDocVoucherDetail.Select(dd => new SalesDocVoucherDetailModel
-                        {
-                            Pk_ItemId = dd.Pk_ItemId,
-                            ItemName = dd.tbl_Item.Item,
-                            UnitPrice = dd.UnitPrice,
-                            Quantity = dd.Quantity,
-                            NetAmount = dd.NetAmount,
-                            CommissionRate = dd.tbl_Item.Commission,
-                        }).ToList()
-                    }).FirstOrDefault();
+                        SalesDocId = voucherEntity.SalesDocID,
+                    };
+                    result.SalesDocVoucherTenderDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, voucherEntity.SalesDocID, includeItemInfo: true);
                     return result;
                 }
             }
@@ -117,7 +113,7 @@ namespace IMSDataProvider
             {
                 using (RetailERPEntities db = new RetailERPEntities())
                 {
-                    decimal result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId && EntityFunctions.TruncateTime(cc.SaleDocDate) == voucherDate).ToList()
+                    decimal result = db.tbl_ConsolidateFile.Where(cc => cc.SiteId == siteId && DbFunctions.TruncateTime(cc.SaleDocDate) == voucherDate).ToList()
                     .Select(cc => cc.FuelSaleAmount ?? 0M).FirstOrDefault();
                     return result;
                 }
@@ -168,7 +164,11 @@ namespace IMSDataProvider
                             db.Tbl_SettlementVoucher.AddObject(tblSettlementAdvice);
                         }
 
-                        var settlementList = db.Tbl_SettlementVoucherDetail.Where(cc => cc.SettlementVoucherID == settlementAdviceModel.SettlementVoucherId).ToList();
+                        db.SaveChanges();
+                        decimal settlementVoucherId = tblSettlementAdvice.SettlementVoucherID;
+                        settlementAdviceModel.SettlementVoucherId = settlementVoucherId;
+
+                        var settlementList = db.Tbl_SettlementVoucherDetail.Where(cc => cc.SettlementVoucherID == settlementVoucherId).ToList();
                         foreach (var delItem in settlementList)
                         {
                             db.Tbl_SettlementVoucherDetail.DeleteObject(delItem);
@@ -184,7 +184,7 @@ namespace IMSDataProvider
                         foreach (var item in settlementAdviceModel.SettlementVoucherDetailModelList)
                         {
                             tblSettlementDetail = new Tbl_SettlementVoucherDetail();
-                            tblSettlementDetail.SettlementVoucherID = settlementAdviceModel.SettlementVoucherId;
+                            tblSettlementDetail.SettlementVoucherID = settlementVoucherId;
                             tblSettlementAdvice.VoucherDate = settlementAdviceModel.VoucherDate;
                             tblSettlementDetail.DailyStoreRentIncludingGST = item.DailyStoreRentIncludingGST;
                             tblSettlementDetail.StrDate = item.StrDate;

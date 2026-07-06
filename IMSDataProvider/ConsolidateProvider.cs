@@ -1,8 +1,8 @@
-﻿using IMSCommon;
+using IMSCommon;
 using IMSEntityModel;
 using System;
+using System.Data.Entity;
 using System.Collections.Generic;
-using System.Data.Objects;
 using System.Linq;
 
 namespace IMSDataProvider
@@ -337,8 +337,10 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                List<SalesDocVoucherModel> result = db.Tbl_SalesDocVoucher.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == EntityFunctions.TruncateTime(saleDocDate) && cc.SiteId == SiteCode).ToList()
-                    .Select(cc => new SalesDocVoucherModel
+                var vouchers = db.Tbl_SalesDocVoucher.Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == DbFunctions.TruncateTime(saleDocDate) && cc.SiteId == SiteCode).ToList();
+                List<SalesDocVoucherModel> result = vouchers.Select(cc =>
+                {
+                    var model = new SalesDocVoucherModel
                     {
                         SalesDocId = cc.SalesDocID,
                         ItemCategoryId = cc.ItemCategoryID,
@@ -351,18 +353,10 @@ namespace IMSDataProvider
                         TotalSafeDrop = cc.TotalSafeDrop,
                         TotalVendorPayout = cc.TotalVendorPayout,
                         OverShort = cc.OverShort,
-                        SalesDocVoucherDetailModelList = cc.Tbl_SalesDocVoucherDetail.Select(ii => new SalesDocVoucherDetailModel
-                        {
-                            Pk_ItemId = ii.Pk_ItemId,
-                            ItemName = ii.tbl_Item.Item,
-                            UnitPrice = ii.UnitPrice,
-                            Quantity = ii.Quantity,
-                            NetAmount = ii.NetAmount,
-                            VendorPayout = ii.VendorPayout,
-                            LotteryPayout = ii.LotteryPayout,
-                            SafeDrop = ii.SafeDrop,
-                        }).ToList(),
-                    }).ToList();
+                    };
+                    model.SalesDocVoucherDetailModelList = SalesDocVoucherRetrieval.GetDetails(db, cc.SalesDocID, includeItemInfo: true);
+                    return model;
+                }).ToList();
                 return result;
             }
         }
@@ -404,7 +398,7 @@ namespace IMSDataProvider
         {
             using (RetailERPEntities db = new RetailERPEntities())
             {
-                TenderDetailModel result = db.TenderDetails.Where(cc => EntityFunctions.TruncateTime(cc.SaleDocDate) == EntityFunctions.TruncateTime(saleDocDate) && cc.SiteCode == SiteCode).ToList()
+                TenderDetailModel result = db.TenderDetails.Where(cc => DbFunctions.TruncateTime(cc.SaleDocDate) == DbFunctions.TruncateTime(saleDocDate) && cc.SiteCode == SiteCode).ToList()
                     .Select(cc => new TenderDetailModel
                     {
                         TenderId = cc.TenderID,
