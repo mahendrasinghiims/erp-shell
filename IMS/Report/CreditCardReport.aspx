@@ -307,7 +307,7 @@
                     return true;
                 }
                 var normalized = trimmed.toLowerCase();
-                if (normalized === 'direct reconciled' || normalized === 'direct reconcile') {
+                if (normalized === 'direct' || normalized === 'direct') {
                     return true;
                 }
             }
@@ -443,16 +443,14 @@
             return `${day}-${monthAbbreviation}-${year}`;
         }
         function bindTable() {
-            let isChecked = $("#chkToggle").is(':checked');
             reset();
-            var siteId = "";
+            var CrCardNm = $('#ddlaccount option:selected').val() || "0";
             var fromDate = $("#fm_Datepicker").val();
             var toDate = $("#to_Datepicker").val();
             var id = $("#ddlaccount").val();
             var OpeningBalance = $("#txtOpeningBal").val();
             var dataToSend = {
-                isDaily: isChecked,
-                siteCode: siteId,
+                CrCardNm: CrCardNm,
                 fromDate: fromDate,
                 toDate: toDate,
                 id: id,
@@ -742,7 +740,7 @@
 
                 $.each(data, function (index, item) {
                     dropdown.append($('<option>', {
-                        value: item.ID != null ? item.ID : item.CrCardNm,
+                        value: item.CrCardNo != null ? item.CrCardNo : item.CrCardNo,
                         text: item.Particular
                     }));
                 });

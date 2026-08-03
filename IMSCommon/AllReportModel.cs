@@ -783,6 +783,7 @@ namespace IMSCommon
         public DateTime AccountOpeningDate { get; set; }
         public decimal AccountOpeningBalance { get; set; }
         public string CrCardNm { get; set; }
+        public string CrCardNo { get; set; }
         public string Particular { get; set; }
     }
     public class PnlReport

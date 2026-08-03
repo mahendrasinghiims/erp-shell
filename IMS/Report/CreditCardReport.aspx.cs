@@ -20,7 +20,7 @@ namespace IMS.Report
             report = new AllReportProvider();
         }
         [WebMethod]
-        public static string GetCreditCardReport(string isDaily, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, string id = "0", string OpeningBalance = "0")
+        public static string GetCreditCardReport(string CrCardNm, DateTime? fromDate = null, DateTime? toDate = null, string id = "0", string OpeningBalance = "0")
         {
             int ID = 0;
             if (string.IsNullOrEmpty(id))
@@ -29,7 +29,7 @@ namespace IMS.Report
             }
             else { ID = Convert.ToInt32(id); }
             ReportTypeEnum reportType = ReportTypeEnum.CreditCardReport;
-            List<CreditCardReportModel> result = report.GetCredirCardReport(reportType, siteCode, fromDate, toDate, ID, OpeningBalance);
+            List<CreditCardReportModel> result = report.GetCredirCardReport(reportType, CrCardNm, fromDate, toDate, ID, OpeningBalance);
             JavaScriptSerializer serializer = new JavaScriptSerializer();
             string jsonData = serializer.Serialize(result);
             HttpContext.Current.Response.ContentType = "application/json";

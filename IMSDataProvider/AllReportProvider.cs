@@ -68,18 +68,18 @@ namespace IMSDataProvider
             var _proc = @"sp_BankCashReport @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@id,@OpeningBalance";
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
-        private List<T> ExecuteCreditCardReportProcedure<T>(ReportTypeEnum reportType, string siteCode = "", string empId = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0") where T : class
+        private List<T> ExecuteCreditCardReportProcedure<T>(ReportTypeEnum reportType, string CrCardNm = "", string empId = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0") where T : class
         {
             var sqlparams = new SqlParameter[]{
                           new SqlParameter {ParameterName="@spTypeId",Value=(int)reportType},
-                          new SqlParameter {ParameterName="@SiteCode",Value=siteCode},
+                          new SqlParameter {ParameterName="@CrCardNm",Value=CrCardNm},
                           new SqlParameter {ParameterName="@EmployeeId",Value=empId},
                           new SqlParameter {ParameterName="@FromDate",Value=fromDate},
                           new SqlParameter {ParameterName="@ToDate",Value=toDate},
                           new SqlParameter {ParameterName="@id",Value=id },
                           new SqlParameter {ParameterName="@OpeningBalance",Value=OpeningBalance}
                     };
-            var _proc = @"sp_CreditCardReport @spTypeId,@SiteCode,@EmployeeId,@FromDate,@ToDate,@id,@OpeningBalance";
+            var _proc = @"sp_CreditCardReport @spTypeId,@CrCardNm,@EmployeeId,@FromDate,@ToDate,@id,@OpeningBalance";
             return ExecuteSQLQueryToList<T>(_proc, sqlparams);
         }
 
@@ -1145,12 +1145,12 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<BankRecReportModel>(); }
         }
-        public List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0")
+        public List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string CrCardNm = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0")
         {
             try
             {
                 var result = new List<CreditCardReportModel>();
-                result = ExecuteCreditCardReportProcedure<CreditCardReportModel>(ReportTypeEnum.CreditCardReport, siteCode, "", fromDate, toDate, id, OpeningBalance);
+                result = ExecuteCreditCardReportProcedure<CreditCardReportModel>(ReportTypeEnum.CreditCardReport, CrCardNm, "", fromDate, toDate, id, OpeningBalance);
                 return result;
             }
             catch (Exception ex)

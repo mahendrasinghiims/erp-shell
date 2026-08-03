@@ -985,7 +985,10 @@ namespace IMSDataProvider
                                 UOMName = ii.UOMID.HasValue
                                     ? db.tbl_UOMMaster.Where(u => u.UOMID == ii.UOMID.Value).Select(u => u.UOMName).FirstOrDefault()
                                     : null,
-                                Quantity = compoundValue > 0M ? (ii.Qty ?? 0M) / compoundValue : (ii.Qty ?? 0M),
+                                //Quantity = compoundValue > 0M ? (ii.Qty ?? 0M) / compoundValue : (ii.Qty ?? 0M),
+                                //Quantity = Math.Round(compoundValue > 0M ? (ii.Qty ?? 0M) / compoundValue : (ii.Qty ?? 0M),2),
+                                //Quantity = ii.UOMCompoundValue.HasValue ? (ii.Qty.Value / ii.UOMCompoundValue.Value) : (ii.Qty ?? 0M),
+                                Quantity= ii.Qty ?? 0M,
                                 OrderedQunatity = ii.OrderedQuantity ?? 0M,
                                 //OrderedQunatity = ii.UOMCompoundValue.HasValue ? (ii.OrderedQuantity.Value / ii.UOMCompoundValue.Value) : (ii.OrderedQuantity ?? 0M),
                                 Rate = ii.Rate ?? 0M,

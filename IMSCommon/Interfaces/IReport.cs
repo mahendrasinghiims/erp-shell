@@ -55,7 +55,7 @@ namespace IMSCommon.Interfaces
         List<PnlReport> GetSitePnLReport(string siteCode, int year = 0,int Month=0);
         List<BankReceiveReportModel> GetBankReceiveReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null);
         List<BankRecReportModel> GetBankCashReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0,string OpeningBalance="0");
-        List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0");
+        List<CreditCardReportModel> GetCredirCardReport(ReportTypeEnum reportType, string CrCardNm = "", DateTime? fromDate = null, DateTime? toDate = null, int id = 0, string OpeningBalance = "0");
         #region [Get Company Report]
         /// <summary>
         /// Get Company Report
