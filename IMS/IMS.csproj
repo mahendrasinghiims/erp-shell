@@ -1093,6 +1093,7 @@
     <Content Include="EOD\FuelInvoiceEntry.aspx" />
     <Content Include="EOD\FuelStatus.aspx" />
     <Content Include="EOD\FuelSurvey.aspx" />
+    <Content Include="EOD\GSTCollectedPaid.aspx" />
     <Content Include="EOD\GSTPayable.aspx" />
     <Content Include="EOD\Incomm.aspx" />
     <Content Include="EOD\InternalStockTransfer.aspx" />
@@ -2086,6 +2087,8 @@
     <Content Include="Report\EODReport.aspx" />
     <Content Include="Report\FuelConsolidation.aspx" />
     <Content Include="Report\FuelSaleReport.aspx" />
+    <Content Include="Report\GSTCollectedPaidEntryReport.aspx" />
+    <Content Include="Report\GSTCollectedPaidReport.aspx" />
     <Content Include="Report\GSTPayableReport.aspx" />
     <Content Include="Report\GSTReport.aspx" />
     <Content Include="Report\InventoryReport.aspx" />
@@ -2100,6 +2103,7 @@
     <Content Include="Report\PayrollReport.aspx" />
     <Content Include="Report\PendingCreditCardRecReport.aspx" />
     <Content Include="Report\PhoneGiftCardReport.aspx" />
+    <Content Include="Report\PSTCollectedPaidReport.aspx" />
     <Content Include="Report\PSTReport.aspx" />
     <Content Include="Report\RentReport.aspx" />
     <Content Include="Report\SalesComparisonDepartmentWise.aspx" />
@@ -2115,11 +2119,13 @@
     <Content Include="Report\TenderReportNew.aspx" />
     <Content Include="Report\TimesheetReport.aspx" />
     <Content Include="Report\USDReceiveReport.aspx" />
+    <Content Include="Report\VarianceSummaryAllSitesReport.aspx" />
     <Content Include="Report\VarianceSummaryReport.aspx" />
     <Content Include="Report\VendorPaymentRpt.aspx" />
     <Content Include="SalaryDetails.aspx" />
     <Content Include="Scripts\CarWas.js" />
     <Content Include="Scripts\commonReport.js" />
+    <Content Include="Scripts\gstCollectedPaidEntry.js" />
     <Content Include="Scripts\gstPayable.js" />
     <Content Include="Scripts\jquery-ui.min-v1.11.4.js" />
     <Content Include="Scripts\jquery.min2.1.1.js" />
@@ -2747,6 +2753,13 @@
     </Compile>
     <Compile Include="EOD\FuelSurvey.aspx.designer.cs">
       <DependentUpon>FuelSurvey.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="EOD\GSTCollectedPaid.aspx.cs">
+      <DependentUpon>GSTCollectedPaid.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="EOD\GSTCollectedPaid.aspx.designer.cs">
+      <DependentUpon>GSTCollectedPaid.aspx</DependentUpon>
     </Compile>
     <Compile Include="EOD\GSTPayable.aspx.cs">
       <DependentUpon>GSTPayable.aspx</DependentUpon>
@@ -3913,6 +3926,20 @@
     <Compile Include="Report\FuelSaleReport.aspx.designer.cs">
       <DependentUpon>FuelSaleReport.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Report\GSTCollectedPaidEntryReport.aspx.cs">
+      <DependentUpon>GSTCollectedPaidEntryReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\GSTCollectedPaidEntryReport.aspx.designer.cs">
+      <DependentUpon>GSTCollectedPaidEntryReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\GSTCollectedPaidReport.aspx.cs">
+      <DependentUpon>GSTCollectedPaidReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\GSTCollectedPaidReport.aspx.designer.cs">
+      <DependentUpon>GSTCollectedPaidReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Report\GSTPayableReport.aspx.cs">
       <DependentUpon>GSTPayableReport.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -4010,6 +4037,13 @@
     </Compile>
     <Compile Include="Report\PhoneGiftCardReport.aspx.designer.cs">
       <DependentUpon>PhoneGiftCardReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\PSTCollectedPaidReport.aspx.cs">
+      <DependentUpon>PSTCollectedPaidReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Report\PSTCollectedPaidReport.aspx.designer.cs">
+      <DependentUpon>PSTCollectedPaidReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\PSTReport.aspx.cs">
       <DependentUpon>PSTReport.aspx</DependentUpon>
@@ -4115,6 +4149,13 @@
     </Compile>
     <Compile Include="Report\USDReceiveReport.aspx.designer.cs">
       <DependentUpon>USDReceiveReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\VarianceSummaryAllSitesReport.aspx.cs">
+      <SubType>ASPXCodeBehind</SubType>
+      <DependentUpon>VarianceSummaryAllSitesReport.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Report\VarianceSummaryAllSitesReport.aspx.designer.cs">
+      <DependentUpon>VarianceSummaryAllSitesReport.aspx</DependentUpon>
     </Compile>
     <Compile Include="Report\VarianceSummaryReport.aspx.cs">
       <DependentUpon>VarianceSummaryReport.aspx</DependentUpon>

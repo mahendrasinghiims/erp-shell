@@ -1703,5 +1703,415 @@ namespace IMSDataProvider
             catch (Exception ex)
             { string errorMsg = ex.Message; return new List<SiteCompanyModel>(); }
         }
+
+        #region [Get GST Collected and Paid Report]
+        public List<GSTCollectedPaidReportModel> GetGSTCollectedPaidReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<string> siteCodes = ParseGstReportSiteCodes(db, siteCode);
+                    var siteResults = new List<GSTCollectedPaidReportModel>();
+
+                    foreach (string code in siteCodes)
+                    {
+                        string siteName = db.tbl_Site.Where(s => s.SiteCode == code).Select(s => s.SiteName).FirstOrDefault() ?? code;
+
+                        if (reportType == ReportTypeEnum.GSTCollectedPaidMonthlyReport && fromDate.HasValue && toDate.HasValue)
+                        {
+                            var cursor = new DateTime(fromDate.Value.Year, fromDate.Value.Month, 1);
+                            var end = new DateTime(toDate.Value.Year, toDate.Value.Month, 1);
+
+                            while (cursor <= end)
+                            {
+                                var monthStart = cursor;
+                                var monthEnd = new DateTime(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
+                                if (monthStart < fromDate.Value) monthStart = fromDate.Value;
+                                if (monthEnd > toDate.Value) monthEnd = toDate.Value;
+
+                                siteResults.Add(BuildGstCollectedPaidSummary(db, code, siteName, monthStart, monthEnd, true));
+                                cursor = cursor.AddMonths(1);
+                            }
+                        }
+                        else
+                        {
+                            DateTime start = fromDate ?? DateTime.Today;
+                            DateTime endDate = toDate ?? DateTime.Today;
+                            siteResults.Add(BuildGstCollectedPaidSummary(db, code, siteName, start, endDate, false));
+                        }
+                    }
+
+                    if (siteCodes.Count <= 1)
+                        return siteResults;
+
+                    var consolidatedResults = new List<GSTCollectedPaidReportModel>();
+                    bool isMonthly = reportType == ReportTypeEnum.GSTCollectedPaidMonthlyReport;
+
+                    if (isMonthly)
+                    {
+                        foreach (var periodGroup in siteResults
+                            .GroupBy(r => new { r.YearNumber, r.MonthNumber, r.MonthName, r.StrFromDate, r.StrToDate, r.StrDate })
+                            .OrderBy(g => g.Key.YearNumber).ThenBy(g => g.Key.MonthNumber))
+                        {
+                            consolidatedResults.Add(BuildConsolidatedGstSummary(periodGroup.ToList(), true));
+                        }
+                    }
+                    else
+                    {
+                        consolidatedResults.Add(BuildConsolidatedGstSummary(siteResults, false));
+                    }
+
+                    return consolidatedResults.Concat(siteResults).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = ex.Message;
+                return new List<GSTCollectedPaidReportModel>();
+            }
+        }
+
+        private static List<string> ParseGstReportSiteCodes(RetailERPEntities db, string siteCode)
+        {
+            if (!string.IsNullOrWhiteSpace(siteCode))
+            {
+                return siteCode.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => s.Trim())
+                    .Where(s => !string.IsNullOrEmpty(s))
+                    .Distinct()
+                    .ToList();
+            }
+
+            return db.tbl_Site
+                .OrderBy(s => s.SiteName)
+                .Select(s => s.SiteCode)
+                .Where(c => c != null && c != "")
+                .ToList();
+        }
+
+        private static GSTCollectedPaidReportModel BuildConsolidatedGstSummary(List<GSTCollectedPaidReportModel> siteItems, bool isMonthly)
+        {
+            var first = siteItems.First();
+            decimal salesGstCollected = siteItems.Sum(x => x.SalesGstCollected);
+            decimal pdiGstCollectedReceived = siteItems.Sum(x => x.PdiGstCollectedReceived);
+            decimal otherGstReceived = siteItems.Sum(x => x.OtherGstReceived);
+            decimal invoiceGstPaid = siteItems.Sum(x => x.InvoiceGstPaid);
+            decimal pdiGstPaid = siteItems.Sum(x => x.PdiGstPaid);
+            decimal otherGstPaid = siteItems.Sum(x => x.OtherGstPaid);
+            decimal totalSales = siteItems.Sum(x => x.TotalSales);
+            decimal totalInvoiceAmount = siteItems.Sum(x => x.TotalInvoiceAmount);
+            decimal totalGstReceived = salesGstCollected + pdiGstCollectedReceived + otherGstReceived;
+            decimal totalGstPaid = invoiceGstPaid + pdiGstPaid + otherGstPaid;
+
+            return new GSTCollectedPaidReportModel
+            {
+                IsConsolidated = true,
+                SiteCode = "",
+                SiteName = "Consolidated",
+                StrFromDate = first.StrFromDate,
+                StrToDate = first.StrToDate,
+                StrDate = first.StrDate,
+                YearNumber = first.YearNumber,
+                MonthNumber = first.MonthNumber,
+                MonthName = isMonthly ? first.MonthName : string.Empty,
+                SalesGstCollected = salesGstCollected,
+                PdiGstCollectedReceived = pdiGstCollectedReceived,
+                OtherGstReceived = otherGstReceived,
+                TotalGstReceived = totalGstReceived,
+                InvoiceGstPaid = invoiceGstPaid,
+                PdiGstPaid = pdiGstPaid,
+                OtherGstPaid = otherGstPaid,
+                TotalGstPaid = totalGstPaid,
+                TotalGstPayable = totalGstReceived - totalGstPaid,
+                TotalSales = totalSales,
+                TotalInvoiceAmount = totalInvoiceAmount
+            };
+        }
+
+        private GSTCollectedPaidReportModel BuildGstCollectedPaidSummary(
+            RetailERPEntities db,
+            string siteCode,
+            string siteName,
+            DateTime fromDate,
+            DateTime toDate,
+            bool isMonthly)
+        {
+            DateTime rangeStart = fromDate.Date;
+            DateTime rangeEnd = toDate.Date;
+
+            decimal salesGstCollected = db.tbl_CStore
+                .Where(c => (c.SiteId == siteCode)
+                    && c.SaleDocDate >= rangeStart && c.SaleDocDate <= rangeEnd)
+                .ToList()
+                .Sum(c => c.Tax ?? 0M);
+
+            var pdiRows = db.TenderDetailNews
+                .Where(p => (p.SiteCode == siteCode)
+                    && p.SaleDocDate >= rangeStart && p.SaleDocDate <= rangeEnd)
+                .ToList();
+
+            var tenderRows = db.TenderDetailNews
+               .Where(p => (p.SiteCode == siteCode)
+                   && p.SaleDocDate >= rangeStart && p.SaleDocDate <= rangeEnd)
+               .ToList();
+
+            //decimal pdiGstCollectedReceived = pdiRows.Sum(p =>
+            //    (p.GstReceivedOnFuelCommission ?? 0M)
+            //    + (p.SkipCstoreSaleandGstRefund ?? 0M)
+            //    + (p.DoordashCstoreSaleandGstRefund ?? 0M)
+            //    + (p.UberCstoreSaleandGstRefund ?? 0M));
+
+            decimal pdiGstCollectedReceived = pdiRows.Sum(p =>
+                 (p.Taxes ?? 0M));
+
+            // TenderDetailNew has no CStoreSale; TotalPosSale is the POS sale total for the day.
+            decimal TotalSale = tenderRows.Sum(p =>
+                 (p.TotalPosSale ?? 0M));
+
+            decimal pdiGstPaid = pdiRows.Sum(p => p.Taxes ?? 0M);
+            decimal otherGstReceived = 0;
+            //decimal otherGstReceived = db.tbl_CarWash
+            //    .Where(c => (c.SiteCode == siteCode)
+            //        && c.Date.HasValue
+            //        && c.Date.Value >= rangeStart && c.Date.Value <= rangeEnd)
+            //    .ToList()
+            //    .Sum(c => (c.GSTCollected ?? 0M) + (c.GSTOnAutomative ?? 0M) + (c.GSTOnOneMinCarWash ?? 0M));
+
+            decimal invoiceGstPaid = 0M;
+            decimal invoiceAmount = 0M;
+            try
+            {
+                // Match Invoice Report (Invoice.aspx): only invoices that have a matching
+                // Purchase/Invoice EOD file and valid vendor/payment mode.
+                const string invoiceReportFilterSql = @"
+                  FROM dbo.tbl_Invoice t1
+                  INNER JOIN dbo.tbl_Vendor t2 ON t2.VendorID = t1.VendorID
+                  INNER JOIN dbo.ModeOfPayment t3 ON t3.ModeOfPaymentID = t2.MOPID
+                  INNER JOIN dbo.tbl_EODFile e
+                      ON e.PhysicalName = t1.InvoiceFileName
+                     AND e.siteid = t1.siteid
+                     AND CONVERT(DATE, e.InitDate) = CONVERT(DATE, t1.InvoiceDate)
+                  WHERE e.SaleType = 'Purchase/Invoice'
+                    AND t1.SiteId = {0}
+                    AND CONVERT(DATE, t1.InvoiceDate) >= {1}
+                    AND CONVERT(DATE, t1.InvoiceDate) <= {2}";
+
+                invoiceGstPaid = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(t1.InvoiceGSTAmount, 0))" + invoiceReportFilterSql,
+                    siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
+
+                invoiceAmount = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(t1.InvoiceAmount, 0))" + invoiceReportFilterSql,
+                    siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
+            }
+            catch
+            {
+                // Fallback: sum invoices by site/date only (same as previous behaviour)
+                invoiceGstPaid = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(InvoiceGSTAmount, 0))
+                      FROM dbo.tbl_Invoice
+                      WHERE SiteId = {0}
+                        AND CONVERT(DATE, InvoiceDate) >= {1}
+                        AND CONVERT(DATE, InvoiceDate) <= {2}",
+                    siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
+
+                invoiceAmount = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(InvoiceAmount, 0))
+                      FROM dbo.tbl_Invoice
+                      WHERE SiteId = {0}
+                        AND CONVERT(DATE, InvoiceDate) >= {1}
+                        AND CONVERT(DATE, InvoiceDate) <= {2}",
+                    siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
+            }
+
+            decimal totalGstReceived = salesGstCollected + pdiGstCollectedReceived + otherGstReceived;
+            decimal totalGstPaid = invoiceGstPaid + pdiGstPaid;
+
+            return new GSTCollectedPaidReportModel
+            {
+                SiteCode = siteCode,
+                SiteName = siteName,
+                StrFromDate = fromDate.ToString("dd-MMM-yyyy"),
+                StrToDate = toDate.ToString("dd-MMM-yyyy"),
+                StrDate = fromDate.ToString("dd-MMM-yyyy") + " to " + toDate.ToString("dd-MMM-yyyy"),
+                YearNumber = fromDate.Year,
+                MonthNumber = fromDate.Month,
+                MonthName = isMonthly
+                    ? System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(fromDate.Month)
+                    : string.Empty,
+                SalesGstCollected = salesGstCollected,
+                PdiGstCollectedReceived = pdiGstCollectedReceived,
+                OtherGstReceived = otherGstReceived,
+                TotalGstReceived = totalGstReceived,
+                InvoiceGstPaid = invoiceGstPaid,
+                PdiGstPaid = pdiGstPaid,
+                OtherGstPaid = 0,
+                TotalGstPaid = totalGstPaid,
+                TotalGstPayable = totalGstReceived - totalGstPaid,
+                TotalSales = TotalSale,
+                TotalInvoiceAmount = invoiceAmount
+            };
+        }
+        #endregion
+
+        #region [Get PST Collected and Paid Report]
+        public List<PSTCollectedPaidReportModel> GetPSTCollectedPaidReport(ReportTypeEnum reportType, string siteCode = "", DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            try
+            {
+                using (RetailERPEntities db = new RetailERPEntities())
+                {
+                    List<string> siteCodes = ParseGstReportSiteCodes(db, siteCode);
+                    var siteResults = new List<PSTCollectedPaidReportModel>();
+
+                    foreach (string code in siteCodes)
+                    {
+                        string siteName = db.tbl_Site.Where(s => s.SiteCode == code).Select(s => s.SiteName).FirstOrDefault() ?? code;
+
+                        if (reportType == ReportTypeEnum.PSTCollectedPaidMonthlyReport && fromDate.HasValue && toDate.HasValue)
+                        {
+                            var cursor = new DateTime(fromDate.Value.Year, fromDate.Value.Month, 1);
+                            var end = new DateTime(toDate.Value.Year, toDate.Value.Month, 1);
+
+                            while (cursor <= end)
+                            {
+                                var monthStart = cursor;
+                                var monthEnd = new DateTime(cursor.Year, cursor.Month, DateTime.DaysInMonth(cursor.Year, cursor.Month));
+                                if (monthStart < fromDate.Value) monthStart = fromDate.Value;
+                                if (monthEnd > toDate.Value) monthEnd = toDate.Value;
+
+                                siteResults.Add(BuildPstCollectedPaidSummary(db, code, siteName, monthStart, monthEnd, true));
+                                cursor = cursor.AddMonths(1);
+                            }
+                        }
+                        else
+                        {
+                            DateTime start = fromDate ?? DateTime.Today;
+                            DateTime endDate = toDate ?? DateTime.Today;
+                            siteResults.Add(BuildPstCollectedPaidSummary(db, code, siteName, start, endDate, false));
+                        }
+                    }
+
+                    if (siteCodes.Count <= 1)
+                        return siteResults;
+
+                    var consolidatedResults = new List<PSTCollectedPaidReportModel>();
+                    bool isMonthly = reportType == ReportTypeEnum.PSTCollectedPaidMonthlyReport;
+
+                    if (isMonthly)
+                    {
+                        foreach (var periodGroup in siteResults
+                            .GroupBy(r => new { r.YearNumber, r.MonthNumber, r.MonthName, r.StrFromDate, r.StrToDate, r.StrDate })
+                            .OrderBy(g => g.Key.YearNumber).ThenBy(g => g.Key.MonthNumber))
+                        {
+                            consolidatedResults.Add(BuildConsolidatedPstSummary(periodGroup.ToList(), true));
+                        }
+                    }
+                    else
+                    {
+                        consolidatedResults.Add(BuildConsolidatedPstSummary(siteResults, false));
+                    }
+
+                    return consolidatedResults.Concat(siteResults).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                string errorMsg = ex.Message;
+                return new List<PSTCollectedPaidReportModel>();
+            }
+        }
+
+        private static PSTCollectedPaidReportModel BuildConsolidatedPstSummary(List<PSTCollectedPaidReportModel> siteItems, bool isMonthly)
+        {
+            var first = siteItems.First();
+            decimal salesPstCollected = siteItems.Sum(x => x.SalesPstCollected);
+            decimal pdiPstCollectedReceived = siteItems.Sum(x => x.PdiPstCollectedReceived);
+            decimal otherPstReceived = siteItems.Sum(x => x.OtherPstReceived);
+            decimal invoicePstPaid = siteItems.Sum(x => x.InvoicePstPaid);
+            decimal pdiPstPaid = siteItems.Sum(x => x.PdiPstPaid);
+            decimal otherPstPaid = siteItems.Sum(x => x.OtherPstPaid);
+            decimal totalPstReceived = salesPstCollected + pdiPstCollectedReceived + otherPstReceived;
+            decimal totalPstPaid = invoicePstPaid + pdiPstPaid + otherPstPaid;
+
+            return new PSTCollectedPaidReportModel
+            {
+                IsConsolidated = true,
+                SiteCode = "",
+                SiteName = "Consolidated",
+                StrFromDate = first.StrFromDate,
+                StrToDate = first.StrToDate,
+                StrDate = first.StrDate,
+                YearNumber = first.YearNumber,
+                MonthNumber = first.MonthNumber,
+                MonthName = isMonthly ? first.MonthName : string.Empty,
+                SalesPstCollected = salesPstCollected,
+                PdiPstCollectedReceived = pdiPstCollectedReceived,
+                OtherPstReceived = otherPstReceived,
+                TotalPstReceived = totalPstReceived,
+                InvoicePstPaid = invoicePstPaid,
+                PdiPstPaid = pdiPstPaid,
+                OtherPstPaid = otherPstPaid,
+                TotalPstPaid = totalPstPaid,
+                TotalPstPayable = totalPstReceived - totalPstPaid
+            };
+        }
+
+        private PSTCollectedPaidReportModel BuildPstCollectedPaidSummary(
+            RetailERPEntities db,
+            string siteCode,
+            string siteName,
+            DateTime fromDate,
+            DateTime toDate,
+            bool isMonthly)
+        {
+            DateTime rangeStart = fromDate.Date;
+            DateTime rangeEnd = toDate.Date;
+
+            decimal salesPstCollected = 0;
+
+            // PDI / Tender PST collected (legacy TenderDetail when available for site)
+            decimal pdiPstCollectedReceived = db.TenderDetailNews
+                .Where(p => p.SiteCode == siteCode
+                    && p.SaleDocDate >= rangeStart && p.SaleDocDate <= rangeEnd)
+                .ToList()
+                .Sum(p => p.Taxes ?? 0M);
+
+            decimal invoicePstPaid = db.Database.SqlQuery<decimal?>(
+                @"SELECT SUM(ISNULL(InvoicePSTAmount, 0))
+                  FROM dbo.tbl_Invoice
+                  WHERE SiteId = {0}
+                    AND CONVERT(DATE, InvoiceDate) >= {1}
+                    AND CONVERT(DATE, InvoiceDate) <= {2}",
+                siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
+
+            decimal totalPstReceived = salesPstCollected + pdiPstCollectedReceived;
+            decimal totalPstPaid = invoicePstPaid;
+
+            return new PSTCollectedPaidReportModel
+            {
+                SiteCode = siteCode,
+                SiteName = siteName,
+                StrFromDate = fromDate.ToString("dd-MMM-yyyy"),
+                StrToDate = toDate.ToString("dd-MMM-yyyy"),
+                StrDate = fromDate.ToString("dd-MMM-yyyy") + " to " + toDate.ToString("dd-MMM-yyyy"),
+                YearNumber = fromDate.Year,
+                MonthNumber = fromDate.Month,
+                MonthName = isMonthly
+                    ? System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(fromDate.Month)
+                    : string.Empty,
+                SalesPstCollected = salesPstCollected,
+                PdiPstCollectedReceived = pdiPstCollectedReceived,
+                OtherPstReceived = 0,
+                TotalPstReceived = totalPstReceived,
+                InvoicePstPaid = invoicePstPaid,
+                PdiPstPaid = 0,
+                OtherPstPaid = 0,
+                TotalPstPaid = totalPstPaid,
+                TotalPstPayable = totalPstReceived - totalPstPaid
+            };
+        }
+        #endregion
     }
 }

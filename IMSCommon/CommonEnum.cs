@@ -68,6 +68,10 @@ namespace IMSCommon
         CreditCardReport = 116,
         PSTDailyReport = 30,
         PSTMonthlyReport = 31,
+        GSTCollectedPaidDailyReport = 117,
+        GSTCollectedPaidMonthlyReport = 118,
+        PSTCollectedPaidDailyReport = 119,
+        PSTCollectedPaidMonthlyReport = 120,
     }
     public enum SkipUberDoordashReportTypeEnum
     {

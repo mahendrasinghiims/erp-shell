@@ -18,56 +18,39 @@ namespace IMS.Report
     public partial class VarianceSummaryReport : System.Web.UI.Page
     {
         private static IReport report { get { return new AllReportProvider(); } }
-        private enum LinkContext
-        {
-            VarianceBackOffice,
-            VarianceFrontOffice,
-            InventoryBackOffice,
-            InventoryFrontOffice,
-            Milk,
-            WWF
-        }
 
-        protected void Page_Load(object sender, EventArgs e)
+        /// <summary>
+        /// Kept for callers that share a provider instance. Report property always returns AllReportProvider.
+        /// </summary>
+        public static void EnsureReportProvider(IReport provider)
         {
         }
 
-        [WebMethod]
-        public static string GetVarianceSummaryReport1(string siteCode, string fromDate, string toDate)
+        /// <summary>
+        /// Builds variance summary rows for one site/date range (shared by single-site and all-sites pages).
+        /// </summary>
+        public static List<VarianceSummaryReportModel> BuildVarianceSummaryRowsForSite(
+            string siteCode, string siteName, DateTime startDt, DateTime endDt)
         {
             var rows = new List<VarianceSummaryReportModel>();
-
-            if (!TryParseUiDate(fromDate, out DateTime startDt) || !TryParseUiDate(toDate, out DateTime endDt))
-                return Serialize(rows);
-
-            startDt = startDt.Date;
-            endDt = endDt.Date;
-            if (endDt < startDt) return Serialize(rows);
+            if (string.IsNullOrWhiteSpace(siteCode) || endDt < startDt)
+                return rows;
 
             try
             {
-                // Reuse existing report provider logic (same as existing report pages).
                 var invBack = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 1) ?? new List<InventoryReportModel>();
                 var invFront = report.GetInventoryReport(ReportTypeEnum.InventoryDailyReport, siteCode, startDt, endDt, "0", 2) ?? new List<InventoryReportModel>();
                 var allInv = invBack.Concat(invFront).ToList();
 
-                //var settle = report.GetElectronicSettlementReport(ReportTypeEnum.ElectronicSettlementDailyReport, siteCode, startDt, endDt) ?? new List<ElectronicSalesReportModel>();
                 var settle = report.GetTenderReport(ReportTypeEnum.TenderDailyReport, siteCode, startDt, endDt) ?? new List<TenderReportModel>();
                 var invBackByDate = GroupInventoryByDate(invBack);
                 var invFrontByDate = GroupInventoryByDate(invFront);
                 var allInvByDate = GroupInventoryByDate(allInv);
                 var settleByDate = GroupTenderByDate(settle);
 
-                // Variance Back office: pull from the same sources as:
-                // - PhysInventory/PhyInventoryTobaccoBackOfficeReport.aspx?CategoryId=4&SubCategortId=23
-                // - PhysInventory/LottoBackReport.aspx
                 var tobaccoBackByDate = GetTobaccoBackOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 23);
                 var lottoBackByDate = GetLottoBackOfficeVarianceByDate(siteCode, startDt, endDt);
 
-                // Variance Front office: pull from the same sources as:
-                // - PhysInventory/PhyInventoryTobaccoFrontOfficeReport.aspx?CategoryId=4&SubCategortId=23/26/27
-                // - PhysInventory/E-CigrateReport.aspx?CategoryId=7
-                // - PhysInventory/LottoFrontReport.aspx
                 var tobaccoFrontByDate = MergeByDate(
                     GetTobaccoFrontOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 23, label: "Tobacco (Cigarette)"),
                     GetTobaccoFrontOfficeVarianceByDate(siteCode, startDt, endDt, categoryId: 4, subCategoryId: 26, label: "Tobacco (Chewing)"),
@@ -76,7 +59,6 @@ namespace IMS.Report
                 var eCigFrontByDate = GetECigaretteFrontVarianceByDate(siteCode, startDt, endDt, categoryId: 7);
                 var lottoFrontByDate = GetLottoFrontOfficeVarianceByDate(siteCode, startDt, endDt);
 
-                // Bank Drop and Lotto Online data
                 var allReportProvider = new AllReportProvider();
                 var bankDropData = allReportProvider.GetBankReceiveReport(ReportTypeEnum.BankDropDailyReport, siteCode, startDt, endDt) ?? new List<BankReceiveReportModel>();
                 var lottoSoldData = allReportProvider.GetDepartmentSalesReport(ReportTypeEnum.DepartmentSalesDailyReport, siteCode, startDt, endDt) ?? new List<DepartmentSalesReportModel>();
@@ -105,11 +87,10 @@ namespace IMS.Report
                     var row = new VarianceSummaryReportModel
                     {
                         ReportName = "Variance Summary Report",
+                        SiteName = siteName ?? string.Empty,
                         StrDate = dt.ToString("d-MMM-yyyy", CultureInfo.InvariantCulture),
                     };
-                    var rowDateForLinks = dt; // always use the grid's first-column date for hyperlinks
-                    // "Variance Report Back office" columns:
-                    // Show ALL items (non-zero differences) from Tobacco Back office + Lotto Back office sources for that date.
+                    var rowDateForLinks = dt;
                     var backCandidates = new List<InventoryReportModel>();
                     if (tobaccoBackDay != null) backCandidates.AddRange(tobaccoBackDay);
                     if (lottoBackDay != null) backCandidates.AddRange(lottoBackDay);
@@ -118,18 +99,15 @@ namespace IMS.Report
                     row.VarianceBackOfficeDifferenceText = backFmt.DiffsHtml;
                     row.VarianceBackOfficeDifference = backFmt.SumAbsDiff;
 
-                    // "Variance Report Front office" columns:
-                    // Show ALL items (non-zero differences) from Tobacco Front office + E-Cigarette + Lotto Front sources.
                     var frontCandidates = new List<InventoryReportModel>();
                     if (tobaccoFrontDay != null) frontCandidates.AddRange(tobaccoFrontDay);
                     if (eCigFrontDay != null) frontCandidates.AddRange(eCigFrontDay);
                     if (lottoFrontDay != null) frontCandidates.AddRange(lottoFrontDay);
-                    var frontFmt = BuildCategoryWiseDisplay(frontCandidates, x => x.Item ,LinkContext.VarianceFrontOffice, rowDateForLinks, siteCode);
+                    var frontFmt = BuildCategoryWiseDisplay(frontCandidates, x => x.Item, LinkContext.VarianceFrontOffice, rowDateForLinks, siteCode);
                     row.VarianceFrontOfficeCategoryName = frontFmt.NamesHtml;
                     row.VarianceFrontOfficeDifferenceText = frontFmt.DiffsHtml;
                     row.VarianceFrontOfficeDifference = frontFmt.SumAbsDiff;
 
-                    // "Inventory Report" columns: show ALL items (non-zero differences) for each stockpoint.
                     var invBackFmt = BuildCategoryWiseDisplay(invBackDay, x => x.Item, LinkContext.InventoryBackOffice, rowDateForLinks, siteCode);
                     row.InventoryBackOfficeItemName = invBackFmt.NamesHtml;
                     row.InventoryBackOfficeDifferenceText = invBackFmt.DiffsHtml;
@@ -140,7 +118,6 @@ namespace IMS.Report
                     row.InventoryFrontOfficeDifferenceText = invFrontFmt.DiffsHtml;
                     row.InventoryFrontOfficeDifference = invFrontFmt.SumAbsDiff;
 
-                    // Milk / WWF (all stockpoints combined): show ALL items (non-zero differences) for that category.
                     var milkFmt = BuildCategoryWiseDisplay(
                         (invAllDay ?? new List<InventoryReportModel>()).Where(x => x != null && string.Equals(x.ItemCategoryName, "Milk", StringComparison.OrdinalIgnoreCase)),
                         x => x.Item,
@@ -161,19 +138,16 @@ namespace IMS.Report
                     row.WwfDifferenceText = wwfFmt.DiffsHtml;
                     row.WwfDifference = wwfFmt.SumAbsDiff;
 
-                    // Electronic settlement: use the day record.
                     if (settleDay != null)
                     {
-                        row.SumDayDifference = settleDay.DayDifference;                        
+                        row.SumDayDifference = settleDay.DayDifference;
                     }
 
-                    // Bank drop + Lotto online
                     row.BankDropName = "Bank Drop Difference";
                     row.BankDropDifference = bankDropDay?.SumOfDifference ?? 0;
                     row.LottoOnlineDifferenceSold = lottoSoldDay?.OnlineLottoSale ?? 0;
                     row.LottoOnlineDifferencePayout = lottoPayoutDay?.CashLottoPayout ?? 0;
 
-                    // Final Sum of Difference: sum abs across the populated numeric diffs
                     row.SumOfDifference =
                         Math.Abs(row.VarianceBackOfficeDifference) +
                         Math.Abs(row.VarianceFrontOfficeDifference) +
@@ -191,9 +165,39 @@ namespace IMS.Report
             }
             catch
             {
-                // return what we have (or empty list) without throwing to the client
             }
 
+            return rows;
+        }
+
+        private enum LinkContext
+        {
+            VarianceBackOffice,
+            VarianceFrontOffice,
+            InventoryBackOffice,
+            InventoryFrontOffice,
+            Milk,
+            WWF
+        }
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+        }
+
+        [WebMethod]
+        public static string GetVarianceSummaryReport1(string siteCode, string fromDate, string toDate)
+        {
+            var rows = new List<VarianceSummaryReportModel>();
+
+            if (!TryParseUiDate(fromDate, out DateTime startDt) || !TryParseUiDate(toDate, out DateTime endDt))
+                return Serialize(rows);
+
+            startDt = startDt.Date;
+            endDt = endDt.Date;
+            if (endDt < startDt) return Serialize(rows);
+
+            string siteName = report.GetSiteNameByCode(siteCode) ?? siteCode;
+            rows = BuildVarianceSummaryRowsForSite(siteCode, siteName, startDt, endDt);
             return Serialize(rows);
         }
 

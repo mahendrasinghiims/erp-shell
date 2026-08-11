@@ -81,7 +81,9 @@
     <Compile Include="EODMilkModel.cs" />
     <Compile Include="FrontOfficePhysicalInventoryDetailModel.cs" />
     <Compile Include="FrontOfficePhysicalInventoryModel.cs" />
+    <Compile Include="GSTCollectedPaidEntryModel.cs" />
     <Compile Include="GSTPayableModel.cs" />
+    <Compile Include="Interfaces\IGSTCollectedPaidEntry.cs" />
     <Compile Include="Interfaces\IGSTPayable.cs" />
     <Compile Include="Interfaces\ILoanAccount.cs" />
     <Compile Include="Interfaces\IReport.cs" />

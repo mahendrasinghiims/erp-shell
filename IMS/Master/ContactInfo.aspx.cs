@@ -21,7 +21,7 @@ namespace IMS.Master
         String sql, field; DataSet ds; IDataReader DataReader = null;
         protected void Page_Load(object sender, EventArgs e)
         {
-            db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMSPark"].ToString());
+            db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
             if (!IsPostBack)
             {
                 gvbind();
@@ -71,7 +71,7 @@ namespace IMS.Master
                 }
                 sql = "";
                 sql = "INSERT INTO [tbl_contactinfo](Name,Email,MobileNo) VALUES('" + txtName.Text + "','" + txtEmail.Text.Trim() + "','" + txtPhone.Text.Trim() + "')";
-                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMSPark"].ToString());
+                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                 if (db.ExecuteNonQuery(CommandType.Text, sql) == 1)
                 {
                     lblMsg.Text = "Saved Successfully.";
@@ -112,7 +112,7 @@ namespace IMS.Master
             {
                 sql = "";
                 sql = "UPDATE [tbl_contactinfo] SET [Name]='" + txtName.Text.Trim() + "',[Email]='" + txtEmail.Text.Trim() + "',[MobileNo]='" + txtPhone.Text.Trim() + "' WHERE [ID]='" + txtId.Text + "'";
-                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMSPark"].ToString());
+                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                 if (db.ExecuteNonQuery(CommandType.Text, sql) == 1)
                 {
                     lblMsg.Text = "Updated Successfully.";
@@ -137,7 +137,7 @@ namespace IMS.Master
             {
                 sql = "";
                 sql = "DELETE FROM [tbl_contactinfo] WHERE [ID]='" + txtId.Text + "'";
-                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMSPark"].ToString());
+                db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
                 if (db.ExecuteNonQuery(CommandType.Text, sql) == 1)
                 {
                     lblMsg.Text = "Deleted Successfully.";
