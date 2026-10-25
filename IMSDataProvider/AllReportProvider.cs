@@ -1794,15 +1794,16 @@ namespace IMSDataProvider
         {
             var first = siteItems.First();
             decimal salesGstCollected = siteItems.Sum(x => x.SalesGstCollected);
-            decimal pdiGstCollectedReceived = siteItems.Sum(x => x.PdiGstCollectedReceived);
-            decimal otherGstReceived = siteItems.Sum(x => x.OtherGstReceived);
             decimal invoiceGstPaid = siteItems.Sum(x => x.InvoiceGstPaid);
-            decimal pdiGstPaid = siteItems.Sum(x => x.PdiGstPaid);
-            decimal otherGstPaid = siteItems.Sum(x => x.OtherGstPaid);
+            decimal shellEftDeposit = siteItems.Sum(x => x.ShellEftDeposit);
+            decimal cashNightDeposit = siteItems.Sum(x => x.CashNightDeposit);
+            decimal bankDepositGstReceived = siteItems.Sum(x => x.BankDepositGstReceived);
+            decimal shellEftWithdrawal = siteItems.Sum(x => x.ShellEftWithdrawal);
+            decimal bankWithdrawalGstPaid = siteItems.Sum(x => x.BankWithdrawalGstPaid);
             decimal totalSales = siteItems.Sum(x => x.TotalSales);
             decimal totalInvoiceAmount = siteItems.Sum(x => x.TotalInvoiceAmount);
-            decimal totalGstReceived = salesGstCollected + pdiGstCollectedReceived + otherGstReceived;
-            decimal totalGstPaid = invoiceGstPaid + pdiGstPaid + otherGstPaid;
+            decimal totalGstReceived = salesGstCollected + bankDepositGstReceived;
+            decimal totalGstPaid = invoiceGstPaid + bankWithdrawalGstPaid;
 
             return new GSTCollectedPaidReportModel
             {
@@ -1816,13 +1817,18 @@ namespace IMSDataProvider
                 MonthNumber = first.MonthNumber,
                 MonthName = isMonthly ? first.MonthName : string.Empty,
                 SalesGstCollected = salesGstCollected,
-                PdiGstCollectedReceived = pdiGstCollectedReceived,
-                OtherGstReceived = otherGstReceived,
+                PdiGstCollectedReceived = bankDepositGstReceived,
+                OtherGstReceived = 0M,
                 TotalGstReceived = totalGstReceived,
+                ShellEftDeposit = shellEftDeposit,
+                CashNightDeposit = cashNightDeposit,
+                BankDepositGstReceived = bankDepositGstReceived,
                 InvoiceGstPaid = invoiceGstPaid,
-                PdiGstPaid = pdiGstPaid,
-                OtherGstPaid = otherGstPaid,
+                PdiGstPaid = bankWithdrawalGstPaid,
+                OtherGstPaid = 0M,
                 TotalGstPaid = totalGstPaid,
+                ShellEftWithdrawal = shellEftWithdrawal,
+                BankWithdrawalGstPaid = bankWithdrawalGstPaid,
                 TotalGstPayable = totalGstReceived - totalGstPaid,
                 TotalSales = totalSales,
                 TotalInvoiceAmount = totalInvoiceAmount
@@ -1846,37 +1852,14 @@ namespace IMSDataProvider
                 .ToList()
                 .Sum(c => c.Tax ?? 0M);
 
-            var pdiRows = db.TenderDetailNews
-                .Where(p => (p.SiteCode == siteCode)
-                    && p.SaleDocDate >= rangeStart && p.SaleDocDate <= rangeEnd)
-                .ToList();
-
             var tenderRows = db.TenderDetailNews
                .Where(p => (p.SiteCode == siteCode)
                    && p.SaleDocDate >= rangeStart && p.SaleDocDate <= rangeEnd)
                .ToList();
 
-            //decimal pdiGstCollectedReceived = pdiRows.Sum(p =>
-            //    (p.GstReceivedOnFuelCommission ?? 0M)
-            //    + (p.SkipCstoreSaleandGstRefund ?? 0M)
-            //    + (p.DoordashCstoreSaleandGstRefund ?? 0M)
-            //    + (p.UberCstoreSaleandGstRefund ?? 0M));
-
-            decimal pdiGstCollectedReceived = pdiRows.Sum(p =>
-                 (p.Taxes ?? 0M));
-
             // TenderDetailNew has no CStoreSale; TotalPosSale is the POS sale total for the day.
             decimal TotalSale = tenderRows.Sum(p =>
                  (p.TotalPosSale ?? 0M));
-
-            decimal pdiGstPaid = pdiRows.Sum(p => p.Taxes ?? 0M);
-            decimal otherGstReceived = 0;
-            //decimal otherGstReceived = db.tbl_CarWash
-            //    .Where(c => (c.SiteCode == siteCode)
-            //        && c.Date.HasValue
-            //        && c.Date.Value >= rangeStart && c.Date.Value <= rangeEnd)
-            //    .ToList()
-            //    .Sum(c => (c.GSTCollected ?? 0M) + (c.GSTOnAutomative ?? 0M) + (c.GSTOnOneMinCarWash ?? 0M));
 
             decimal invoiceGstPaid = 0M;
             decimal invoiceAmount = 0M;
@@ -1925,8 +1908,73 @@ namespace IMSDataProvider
                     siteCode, rangeStart, rangeEnd).FirstOrDefault() ?? 0M;
             }
 
-            decimal totalGstReceived = salesGstCollected + pdiGstCollectedReceived + otherGstReceived;
-            decimal totalGstPaid = invoiceGstPaid + pdiGstPaid;
+            // BankTrans – site and date filtered
+            // Received:
+            //   3. a = SUM(BCredit) Description like %Direct Deposit Accounts Payable%  (Shell EFT Deposit)
+            //   4. b = SUM(BCredit) Description like %Deposit Night%                    (Cash Deposit)
+            //   5. GST = (a + b) / 105 * 5
+            // Paid:
+            //   3. a = SUM(BDebit)  Description like %Direct Debit Accounts Payable%   (Shell EFT Withdrawal)
+            //   4. GST = a / 105 * 5
+            decimal shellEftDeposit = 0M;
+            decimal cashNightDeposit = 0M;
+            decimal shellEftWithdrawal = 0M;
+            try
+            {
+                shellEftDeposit = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(BCredit, 0))
+                      FROM dbo.BankTrans
+                      WHERE SiteId = {0}
+                        AND CONVERT(DATE, TransactionDate) >= {1}
+                        AND CONVERT(DATE, TransactionDate) <= {2}
+                        AND Description LIKE {3}",
+                    siteCode, rangeStart, rangeEnd, "%Direct Deposit Accounts Payable%").FirstOrDefault() ?? 0M;
+
+                cashNightDeposit = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(BCredit, 0))
+                      FROM dbo.BankTrans
+                      WHERE SiteId = {0}
+                        AND CONVERT(DATE, TransactionDate) >= {1}
+                        AND CONVERT(DATE, TransactionDate) <= {2}
+                        AND Description LIKE {3}",
+                    siteCode, rangeStart, rangeEnd, "%Deposit Night%").FirstOrDefault() ?? 0M;
+
+                shellEftWithdrawal = db.Database.SqlQuery<decimal?>(
+                    @"SELECT SUM(ISNULL(BDebit, 0))
+                      FROM dbo.BankTrans
+                      WHERE SiteId = {0}
+                        AND CONVERT(DATE, TransactionDate) >= {1}
+                        AND CONVERT(DATE, TransactionDate) <= {2}
+                        AND Description LIKE {3}",
+                    siteCode, rangeStart, rangeEnd, "%Direct Debit Accounts Payable%").FirstOrDefault() ?? 0M;
+            }
+            catch
+            {
+                var bankRows = db.BankTrans
+                    .Where(b => b.SiteId == siteCode
+                        && b.TransactionDate >= rangeStart
+                        && b.TransactionDate <= rangeEnd
+                        && b.Description != null)
+                    .ToList();
+
+                shellEftDeposit = bankRows
+                    .Where(b => b.Description.IndexOf("Direct Deposit Accounts Payable", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Sum(b => b.BCredit ?? 0M);
+
+                cashNightDeposit = bankRows
+                    .Where(b => b.Description.IndexOf("Deposit Night", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Sum(b => b.BCredit ?? 0M);
+
+                shellEftWithdrawal = bankRows
+                    .Where(b => b.Description.IndexOf("Direct Debit Accounts Payable", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Sum(b => b.BDebit ?? 0M);
+            }
+
+            decimal bankDepositGstReceived = Math.Round((shellEftDeposit + cashNightDeposit) / 105M * 5M, 2, MidpointRounding.AwayFromZero);
+            decimal bankWithdrawalGstPaid = Math.Round(shellEftWithdrawal / 105M * 5M, 2, MidpointRounding.AwayFromZero);
+
+            decimal totalGstReceived = salesGstCollected + bankDepositGstReceived;
+            decimal totalGstPaid = invoiceGstPaid + bankWithdrawalGstPaid;
 
             return new GSTCollectedPaidReportModel
             {
@@ -1941,13 +1989,18 @@ namespace IMSDataProvider
                     ? System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(fromDate.Month)
                     : string.Empty,
                 SalesGstCollected = salesGstCollected,
-                PdiGstCollectedReceived = pdiGstCollectedReceived,
-                OtherGstReceived = otherGstReceived,
+                PdiGstCollectedReceived = bankDepositGstReceived,
+                OtherGstReceived = 0M,
                 TotalGstReceived = totalGstReceived,
+                ShellEftDeposit = shellEftDeposit,
+                CashNightDeposit = cashNightDeposit,
+                BankDepositGstReceived = bankDepositGstReceived,
                 InvoiceGstPaid = invoiceGstPaid,
-                PdiGstPaid = pdiGstPaid,
-                OtherGstPaid = 0,
+                PdiGstPaid = bankWithdrawalGstPaid,
+                OtherGstPaid = 0M,
                 TotalGstPaid = totalGstPaid,
+                ShellEftWithdrawal = shellEftWithdrawal,
+                BankWithdrawalGstPaid = bankWithdrawalGstPaid,
                 TotalGstPayable = totalGstReceived - totalGstPaid,
                 TotalSales = TotalSale,
                 TotalInvoiceAmount = invoiceAmount

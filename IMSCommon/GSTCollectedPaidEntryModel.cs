@@ -17,14 +17,15 @@ namespace IMSCommon
 
         public decimal TotalSales { get; set; }
         public decimal SalesGstCollected { get; set; }
-        public decimal PdiGstCollectedReceived { get; set; }
-        public decimal OtherGstReceived { get; set; }
+        public decimal ShellEftDeposit { get; set; }
+        public decimal CashNightDeposit { get; set; }
+        public decimal BankDepositGstReceived { get; set; }
         public decimal TotalGstReceived { get; set; }
 
         public decimal TotalInvoiceAmount { get; set; }
         public decimal InvoiceGstPaid { get; set; }
-        public decimal PdiGstPaid { get; set; }
-        public decimal OtherGstPaid { get; set; }
+        public decimal ShellEftWithdrawal { get; set; }
+        public decimal BankWithdrawalGstPaid { get; set; }
         public decimal TotalGstPaid { get; set; }
 
         public decimal TotalGstPayable { get; set; }
@@ -38,8 +39,6 @@ namespace IMSCommon
         public string InitiateBy { get; set; }
         public string Remarks { get; set; }
         public decimal InvoiceGstAdjusted { get; set; }
-        public decimal PdiGstAdjusted { get; set; }
-        public decimal OtherGstAdjusted { get; set; }
 
         public string StrFromDate { get; set; }
         public string StrToDate { get; set; }

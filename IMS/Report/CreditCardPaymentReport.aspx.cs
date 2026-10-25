@@ -34,10 +34,25 @@ namespace IMS.Report
         {
             // Required for rendering controls
         }
+        //private void BindGridview()
+        //{
+        //    DataTable dtPayment = new DataTable();
+        //    dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate FROM [tbl_CrCardPay] WHERE [CrCard]='" + ddlCreditCard.SelectedValue + "' and bank='" + ddlCreditCardAccount.SelectedValue + "' ORDER BY [CreateDt]");
+        //    if (dtPayment.Rows.Count > 0)
+        //    {
+        //        gvcreditcard.DataSource = dtPayment;
+        //        gvcreditcard.DataBind();
+        //    }
+        //    else
+        //    {
+        //        gvcreditcard.DataSource = null;
+        //        gvcreditcard.DataBind();
+        //    }
+        //}
         private void BindGridview()
         {
             DataTable dtPayment = new DataTable();
-            dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate FROM [tbl_CrCardPay] WHERE [CrCard]='" + ddlCreditCard.SelectedValue + "' and bank='" + ddlCreditCardAccount.SelectedValue + "' ORDER BY [CreateDt]");
+            dtPayment = Query.ShowResult.FetchDataTable("EXEC usp_getcreditcardPaymentlist'" + ddlCreditCard.SelectedValue + "','" + ddlCreditCardAccount.SelectedValue + "'");
             if (dtPayment.Rows.Count > 0)
             {
                 gvcreditcard.DataSource = dtPayment;

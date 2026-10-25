@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true"
+<%@ Page Language="C#" MasterPageFile="~/Controls/IMS.Master" AutoEventWireup="true"
     CodeBehind="GSTCollectedPaidEntryReport.aspx.cs" Inherits="IMS.Report.GSTCollectedPaidEntryReport" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
@@ -197,16 +197,15 @@
                                                 <th class="thead1">Month</th>
                                                 <th class="thead1">Total Sales</th>
                                                 <th class="thead1">Sales GST</th>
-                                                <th class="thead1">PDI GST Rec.</th>
-                                                <th class="thead1">Other GST Rec.</th>
+                                                <th class="thead1">Shell EFT Dep.</th>
+                                                <th class="thead1">Cash Night Dep.</th>
+                                                <th class="thead1">Bank Dep. GST</th>
                                                 <th class="thead1">Total GST Received</th>
                                                 <th class="thead1">Total Invoice Amount</th>
                                                 <th class="thead1">Invoice GST Paid</th>
-                                                <th class="thead1">PDI GST Paid</th>
-                                                <th class="thead1">Other GST Paid</th>
+                                                <th class="thead1">Shell EFT W/D</th>
+                                                <th class="thead1">Bank W/D GST</th>
                                                 <th class="thead1">Inv. Adj</th>
-                                                <th class="thead1">PDI Adj</th>
-                                                <th class="thead1">Other Adj</th>
                                                 <th class="thead1">Total Adj</th>
                                                 <th class="thead1">Total GST Paid</th>
                                                 <th class="thead1">GST Paid Date</th>
@@ -220,16 +219,15 @@
                                                 <td colspan="6"><strong>Total:</strong></td>
                                                 <td class="tableAmount"><label id="lbl_TotalSales"></label></td>
                                                 <td class="tableAmount"><label id="lbl_SalesGstCollected"></label></td>
-                                                <td class="tableAmount"><label id="lbl_PdiGstCollectedReceived"></label></td>
-                                                <td class="tableAmount"><label id="lbl_OtherGstReceived"></label></td>
+                                                <td class="tableAmount"><label id="lbl_ShellEftDeposit"></label></td>
+                                                <td class="tableAmount"><label id="lbl_CashNightDeposit"></label></td>
+                                                <td class="tableAmount"><label id="lbl_BankDepositGstReceived"></label></td>
                                                 <td class="tableAmount"><label id="lbl_TotalGstReceived"></label></td>
                                                 <td class="tableAmount"><label id="lbl_TotalInvoiceAmount"></label></td>
                                                 <td class="tableAmount"><label id="lbl_InvoiceGstPaid"></label></td>
-                                                <td class="tableAmount"><label id="lbl_PdiGstPaid"></label></td>
-                                                <td class="tableAmount"><label id="lbl_OtherGstPaid"></label></td>
+                                                <td class="tableAmount"><label id="lbl_ShellEftWithdrawal"></label></td>
+                                                <td class="tableAmount"><label id="lbl_BankWithdrawalGstPaid"></label></td>
                                                 <td class="tableAmount"><label id="lbl_InvoiceGstAdjusted"></label></td>
-                                                <td class="tableAmount"><label id="lbl_PdiGstAdjusted"></label></td>
-                                                <td class="tableAmount"><label id="lbl_OtherGstAdjusted"></label></td>
                                                 <td class="tableAmount"><label id="lbl_Adjustment"></label></td>
                                                 <td class="tableAmount"><label id="lbl_TotalGstPaid"></label></td>
                                                 <td></td>
@@ -344,9 +342,9 @@
             tblEntriesBody.empty();
             tblInvoicesBody.empty();
             $('#divEntryDetails').empty();
-            $('#lbl_TotalSales, #lbl_SalesGstCollected, #lbl_PdiGstCollectedReceived, #lbl_OtherGstReceived, #lbl_TotalGstReceived').text('');
-            $('#lbl_TotalInvoiceAmount, #lbl_InvoiceGstPaid, #lbl_PdiGstPaid, #lbl_OtherGstPaid').text('');
-            $('#lbl_InvoiceGstAdjusted, #lbl_PdiGstAdjusted, #lbl_OtherGstAdjusted, #lbl_Adjustment').text('');
+            $('#lbl_TotalSales, #lbl_SalesGstCollected, #lbl_ShellEftDeposit, #lbl_CashNightDeposit, #lbl_BankDepositGstReceived, #lbl_TotalGstReceived').text('');
+            $('#lbl_TotalInvoiceAmount, #lbl_InvoiceGstPaid, #lbl_ShellEftWithdrawal, #lbl_BankWithdrawalGstPaid').text('');
+            $('#lbl_InvoiceGstAdjusted, #lbl_Adjustment').text('');
             $('#lbl_TotalGstPaid, #lbl_TotalGstPayable, #lbl_InvoiceCount').text('');
             $('#lbl_SumInvoiceGST, #lbl_SumPaidGST').text('');
         }
@@ -406,14 +404,10 @@
 
         function buildEntryDetailHtml(item, index) {
             var invAdj = num(item.InvoiceGstAdjusted);
-            var pdiAdj = num(item.PdiGstAdjusted);
-            var otherAdj = num(item.OtherGstAdjusted);
             var totalAdj = num(item.Adjustment);
-            if (totalAdj === 0) totalAdj = invAdj + pdiAdj + otherAdj;
+            if (totalAdj === 0) totalAdj = invAdj;
 
             var invBase = basePaid(item.InvoiceGstPaid, invAdj);
-            var pdiBase = basePaid(item.PdiGstPaid, pdiAdj);
-            var otherBase = basePaid(item.OtherGstPaid, otherAdj);
 
             return '' +
                 '<div class="entry-block" id="entryDetail_' + item.ID + '" data-id="' + item.ID + '">' +
@@ -432,9 +426,10 @@
                 '<tbody>' +
                 '<tr><td>1</td><td>Total Sales</td><td class="amount">' + fmt(item.TotalSales) + '</td></tr>' +
                 '<tr><td>2</td><td>Sales (Total) GST Collected</td><td class="amount">' + fmt(item.SalesGstCollected) + '</td></tr>' +
-                '<tr><td>3</td><td>PDI Calculations - Total GST Collected and received</td><td class="amount">' + fmt(item.PdiGstCollectedReceived) + '</td></tr>' +
-                '<tr><td>4</td><td>Other Gst received</td><td class="amount">' + fmt(item.OtherGstReceived) + '</td></tr>' +
-                '<tr><td></td><td><strong>Total GST Received (2+3+4)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstReceived) + '</strong></td></tr>' +
+                '<tr><td>3</td><td>Shell EFT Deposit<br/><small>SUM(BCredit) Direct Deposit Accounts Payable</small></td><td class="amount">' + fmt(item.ShellEftDeposit) + '</td></tr>' +
+                '<tr><td>4</td><td>Cash Deposit Night<br/><small>SUM(BCredit) Deposit Night</small></td><td class="amount">' + fmt(item.CashNightDeposit) + '</td></tr>' +
+                '<tr><td>5</td><td>Bank Deposit GST<br/><small>(3 + 4) / 105 &times; 5</small></td><td class="amount">' + fmt(item.BankDepositGstReceived) + '</td></tr>' +
+                '<tr><td></td><td><strong>Total GST Received (2+5)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstReceived) + '</strong></td></tr>' +
                 '</tbody></table>' +
                 '</div>' +
                 '<div class="col-md-6">' +
@@ -443,15 +438,15 @@
                 '<tbody>' +
                 '<tr><td>1</td><td>Total Invoice Amount</td><td class="amount"></td><td class="amount">' + fmt(item.TotalInvoiceAmount) + '</td></tr>' +
                 '<tr><td>2</td><td>Invoices (Total) GST PAID</td><td class="amount">' + fmt(invAdj) + '</td><td class="amount">' + fmt(item.InvoiceGstPaid) + '</td></tr>' +
-                '<tr><td>3</td><td>PDI Calculations - Total GST PAID</td><td class="amount">' + fmt(pdiAdj) + '</td><td class="amount">' + fmt(item.PdiGstPaid) + '</td></tr>' +
-                '<tr><td>4</td><td>Other Gst Paid</td><td class="amount">' + fmt(otherAdj) + '</td><td class="amount">' + fmt(item.OtherGstPaid) + '</td></tr>' +
-                '<tr><td></td><td><strong>Total Gst Paid (2+3+4)</strong></td><td class="amount"><strong>' + fmt(totalAdj) + '</strong></td><td class="amount"><strong>' + fmt(item.TotalGstPaid) + '</strong></td></tr>' +
+                '<tr><td>3</td><td>Shell EFT Withdrawal<br/><small>SUM(BDebit) Direct Debit Accounts Payable</small></td><td class="amount"></td><td class="amount">' + fmt(item.ShellEftWithdrawal) + '</td></tr>' +
+                '<tr><td>4</td><td>Shell EFT Withdrawal GST<br/><small>3 / 105 &times; 5</small></td><td class="amount"></td><td class="amount">' + fmt(item.BankWithdrawalGstPaid) + '</td></tr>' +
+                '<tr><td></td><td><strong>Total Gst Paid (2+4)</strong></td><td class="amount"><strong>' + fmt(totalAdj) + '</strong></td><td class="amount"><strong>' + fmt(item.TotalGstPaid) + '</strong></td></tr>' +
                 '</tbody></table>' +
                 '<div class="gst-summary-row">' +
                 '<div>Total GST Payable: ' + fmt(item.TotalGstPayable) + ' <small>(Received - Paid)</small></div>' +
                 '<div>Total GST Paid: ' + fmt(item.NetGstPayable || item.TotalGstPaid) + '</div>' +
                 '<div>GST Paid Date: ' + (item.StrGstPaidDate || '') + '</div>' +
-                '<div style="font-weight:normal;font-size:12px;color:#666;margin-top:4px;">Base paid before adj — Invoice: ' + fmt(invBase) + ', PDI: ' + fmt(pdiBase) + ', Other: ' + fmt(otherBase) + '</div>' +
+                '<div style="font-weight:normal;font-size:12px;color:#666;margin-top:4px;">Base paid before adj &mdash; Invoice: ' + fmt(invBase) + '</div>' +
                 '</div>' +
                 '</div>' +
                 '</div>' +
@@ -474,7 +469,7 @@
             var companyName = getSelectedCompanyName();
             if (!companyName) {
                 reset();
-                tblEntriesBody.append('<tr><td colspan="23" class="text-center">Please select a company.</td></tr>');
+                tblEntriesBody.append('<tr><td colspan="22" class="text-center">Please select a company.</td></tr>');
                 $('#divEntryDetails').html('<div class="text-center" style="padding:12px;">Please select a company.</div>');
                 return;
             }
@@ -483,7 +478,7 @@
             var toDate = $('#to_Datepicker').val();
             if (!fromDate || !toDate) {
                 reset();
-                tblEntriesBody.append('<tr><td colspan="23" class="text-center">Please select From and To dates.</td></tr>');
+                tblEntriesBody.append('<tr><td colspan="22" class="text-center">Please select From and To dates.</td></tr>');
                 return;
             }
 
@@ -503,7 +498,7 @@
                 cache: false,
                 success: function (response) {
                     if (!response || !response.d) {
-                        tblEntriesBody.append('<tr><td colspan="23" class="text-center">NO RECORDS FOUND</td></tr>');
+                        tblEntriesBody.append('<tr><td colspan="22" class="text-center">NO RECORDS FOUND</td></tr>');
                         tblInvoicesBody.append('<tr><td colspan="10" class="text-center">NO RECORDS FOUND</td></tr>');
                         renderEntryDetails([]);
                         return;
@@ -515,29 +510,28 @@
                     count = cachedEntries.length;
 
                     if (cachedEntries.length === 0) {
-                        tblEntriesBody.append('<tr><td colspan="23" class="text-center">NO RECORDS FOUND</td></tr>');
+                        tblEntriesBody.append('<tr><td colspan="22" class="text-center">NO RECORDS FOUND</td></tr>');
                         renderEntryDetails([]);
                     } else {
                         var totals = {
-                            TotalSales: 0, SalesGstCollected: 0, PdiGstCollectedReceived: 0, OtherGstReceived: 0, TotalGstReceived: 0,
-                            TotalInvoiceAmount: 0, InvoiceGstPaid: 0, PdiGstPaid: 0, OtherGstPaid: 0,
-                            InvoiceGstAdjusted: 0, PdiGstAdjusted: 0, OtherGstAdjusted: 0, Adjustment: 0,
+                            TotalSales: 0, SalesGstCollected: 0, ShellEftDeposit: 0, CashNightDeposit: 0, BankDepositGstReceived: 0, TotalGstReceived: 0,
+                            TotalInvoiceAmount: 0, InvoiceGstPaid: 0, ShellEftWithdrawal: 0, BankWithdrawalGstPaid: 0,
+                            InvoiceGstAdjusted: 0, Adjustment: 0,
                             TotalGstPaid: 0, TotalGstPayable: 0, InvoiceCount: 0
                         };
 
                         $.each(cachedEntries, function (index, item) {
                             totals.TotalSales += num(item.TotalSales);
                             totals.SalesGstCollected += num(item.SalesGstCollected);
-                            totals.PdiGstCollectedReceived += num(item.PdiGstCollectedReceived);
-                            totals.OtherGstReceived += num(item.OtherGstReceived);
+                            totals.ShellEftDeposit += num(item.ShellEftDeposit);
+                            totals.CashNightDeposit += num(item.CashNightDeposit);
+                            totals.BankDepositGstReceived += num(item.BankDepositGstReceived);
                             totals.TotalGstReceived += num(item.TotalGstReceived);
                             totals.TotalInvoiceAmount += num(item.TotalInvoiceAmount);
                             totals.InvoiceGstPaid += num(item.InvoiceGstPaid);
-                            totals.PdiGstPaid += num(item.PdiGstPaid);
-                            totals.OtherGstPaid += num(item.OtherGstPaid);
+                            totals.ShellEftWithdrawal += num(item.ShellEftWithdrawal);
+                            totals.BankWithdrawalGstPaid += num(item.BankWithdrawalGstPaid);
                             totals.InvoiceGstAdjusted += num(item.InvoiceGstAdjusted);
-                            totals.PdiGstAdjusted += num(item.PdiGstAdjusted);
-                            totals.OtherGstAdjusted += num(item.OtherGstAdjusted);
                             totals.Adjustment += num(item.Adjustment);
                             totals.TotalGstPaid += num(item.NetGstPayable || item.TotalGstPaid);
                             totals.TotalGstPayable += num(item.TotalGstPayable);
@@ -553,16 +547,15 @@
                                 '<td>' + (item.MonthName || '') + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.TotalSales) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.SalesGstCollected) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.PdiGstCollectedReceived) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.OtherGstReceived) + '</td>' +
+                                '<td class="tableAmount">' + fmt(item.ShellEftDeposit) + '</td>' +
+                                '<td class="tableAmount">' + fmt(item.CashNightDeposit) + '</td>' +
+                                '<td class="tableAmount">' + fmt(item.BankDepositGstReceived) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.TotalGstReceived) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.TotalInvoiceAmount) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.InvoiceGstPaid) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.PdiGstPaid) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.OtherGstPaid) + '</td>' +
+                                '<td class="tableAmount">' + fmt(item.ShellEftWithdrawal) + '</td>' +
+                                '<td class="tableAmount">' + fmt(item.BankWithdrawalGstPaid) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.InvoiceGstAdjusted) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.PdiGstAdjusted) + '</td>' +
-                                '<td class="tableAmount">' + fmt(item.OtherGstAdjusted) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.Adjustment) + '</td>' +
                                 '<td class="tableAmount">' + fmt(item.NetGstPayable || item.TotalGstPaid) + '</td>' +
                                 '<td>' + (item.StrGstPaidDate || '') + '</td>' +
@@ -574,16 +567,15 @@
 
                         $('#lbl_TotalSales').text(fmt(totals.TotalSales));
                         $('#lbl_SalesGstCollected').text(fmt(totals.SalesGstCollected));
-                        $('#lbl_PdiGstCollectedReceived').text(fmt(totals.PdiGstCollectedReceived));
-                        $('#lbl_OtherGstReceived').text(fmt(totals.OtherGstReceived));
+                        $('#lbl_ShellEftDeposit').text(fmt(totals.ShellEftDeposit));
+                        $('#lbl_CashNightDeposit').text(fmt(totals.CashNightDeposit));
+                        $('#lbl_BankDepositGstReceived').text(fmt(totals.BankDepositGstReceived));
                         $('#lbl_TotalGstReceived').text(fmt(totals.TotalGstReceived));
                         $('#lbl_TotalInvoiceAmount').text(fmt(totals.TotalInvoiceAmount));
                         $('#lbl_InvoiceGstPaid').text(fmt(totals.InvoiceGstPaid));
-                        $('#lbl_PdiGstPaid').text(fmt(totals.PdiGstPaid));
-                        $('#lbl_OtherGstPaid').text(fmt(totals.OtherGstPaid));
+                        $('#lbl_ShellEftWithdrawal').text(fmt(totals.ShellEftWithdrawal));
+                        $('#lbl_BankWithdrawalGstPaid').text(fmt(totals.BankWithdrawalGstPaid));
                         $('#lbl_InvoiceGstAdjusted').text(fmt(totals.InvoiceGstAdjusted));
-                        $('#lbl_PdiGstAdjusted').text(fmt(totals.PdiGstAdjusted));
-                        $('#lbl_OtherGstAdjusted').text(fmt(totals.OtherGstAdjusted));
                         $('#lbl_Adjustment').text(fmt(totals.Adjustment));
                         $('#lbl_TotalGstPaid').text(fmt(totals.TotalGstPaid));
                         $('#lbl_TotalGstPayable').text(fmt(totals.TotalGstPayable));
@@ -616,7 +608,7 @@
                 },
                 error: function (error) {
                     console.log(error);
-                    tblEntriesBody.append('<tr><td colspan="23" class="text-center">Unable to load report.</td></tr>');
+                    tblEntriesBody.append('<tr><td colspan="22" class="text-center">Unable to load report.</td></tr>');
                     renderEntryDetails([]);
                 }
             });

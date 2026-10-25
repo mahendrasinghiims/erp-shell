@@ -235,17 +235,18 @@
                 '<table class="table gst-table"><thead><tr><th style="width:40px">#</th><th>GST RECEIVED</th><th style="width:140px">Amount</th></tr></thead><tbody>' +
                 '<tr><td>1</td><td>Total Sales</td><td class="amount">' + fmt(item.TotalSales) + '</td></tr>' +
                 '<tr><td>2</td><td>Sales (Total) GST Collected</td><td class="amount">' + fmt(item.SalesGstCollected) + '</td></tr>' +
-                '<tr><td>3</td><td>PDI Calculations - Total GST Collected and received</td><td class="amount">' + fmt(item.PdiGstCollectedReceived) + '</td></tr>' +
-                '<tr><td>4</td><td>Other Gst received</td><td class="amount">' + fmt(item.OtherGstReceived) + '</td></tr>' +
-                '<tr><td></td><td><strong>Total GST Received (2+3+4)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstReceived) + '</strong></td></tr>' +
+                '<tr><td>3</td><td>Shell EFT Deposit<br/><small>SUM(BCredit) Direct Deposit Accounts Payable</small></td><td class="amount">' + fmt(item.ShellEftDeposit) + '</td></tr>' +
+                '<tr><td>4</td><td>Cash Deposit Night<br/><small>SUM(BCredit) Deposit Night</small></td><td class="amount">' + fmt(item.CashNightDeposit) + '</td></tr>' +
+                '<tr><td>5</td><td>Bank Deposit GST<br/><small>(3 + 4) / 105 × 5</small></td><td class="amount">' + fmt(item.BankDepositGstReceived) + '</td></tr>' +
+                '<tr><td></td><td><strong>Total GST Received (2+5)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstReceived) + '</strong></td></tr>' +
                 '</tbody></table></div>' +
                 '<div class="col-md-6">' +
                 '<table class="table gst-table"><thead><tr><th style="width:40px">#</th><th>GST PAID</th><th style="width:140px">Amount</th></tr></thead><tbody>' +
                 '<tr><td>1</td><td>Total Invoice Amount</td><td class="amount">' + fmt(item.TotalInvoiceAmount) + '</td></tr>' +
                 '<tr><td>2</td><td>Invoices (Total) GST PAID</td><td class="amount">' + fmt(item.InvoiceGstPaid) + '</td></tr>' +
-                '<tr><td>3</td><td>PDI Calculations - Total GST PAID</td><td class="amount">' + fmt(item.PdiGstPaid) + '</td></tr>' +
-                '<tr><td>4</td><td>Other Gst Paid</td><td class="amount">' + fmt(item.OtherGstPaid) + '</td></tr>' +
-                '<tr><td></td><td><strong>Total Gst Paid (2+3+4)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstPaid) + '</strong></td></tr>' +
+                '<tr><td>3</td><td>Shell EFT Withdrawal<br/><small>SUM(BDebit) Direct Debit Accounts Payable</small></td><td class="amount">' + fmt(item.ShellEftWithdrawal) + '</td></tr>' +
+                '<tr><td>4</td><td>Shell EFT Withdrawal GST<br/><small>3 / 105 × 5</small></td><td class="amount">' + fmt(item.BankWithdrawalGstPaid) + '</td></tr>' +
+                '<tr><td></td><td><strong>Total Gst Paid (2+4)</strong></td><td class="amount"><strong>' + fmt(item.TotalGstPaid) + '</strong></td></tr>' +
                 '</tbody></table></div></div>' +
                 '<div class="gst-summary">Total GST Payable: ' + fmt(item.TotalGstPayable) + ' &nbsp; (Total GST Received - Total Gst Paid)</div>' +
                 '</div>';
@@ -308,13 +309,14 @@
                                 html += '<tr><td colspan="3">' + (item.IsConsolidated ? ('Consolidated - ' + companyName) : ('Site: ' + (item.SiteName || ''))) + ' | Period: ' + (item.MonthName || item.StrDate) + '</td></tr>';
                                 html += '<tr><td>1</td><td>Total Sales</td><td>' + fmt(item.TotalSales) + '</td></tr>';
                                 html += '<tr><td>2</td><td>Sales GST Collected</td><td>' + fmt(item.SalesGstCollected) + '</td></tr>';
-                                html += '<tr><td>3</td><td>PDI GST Received</td><td>' + fmt(item.PdiGstCollectedReceived) + '</td></tr>';
-                                html += '<tr><td>4</td><td>Other GST Received</td><td>' + fmt(item.OtherGstReceived) + '</td></tr>';
+                                html += '<tr><td>3</td><td>Shell EFT Deposit</td><td>' + fmt(item.ShellEftDeposit) + '</td></tr>';
+                                html += '<tr><td>4</td><td>Cash Deposit Night</td><td>' + fmt(item.CashNightDeposit) + '</td></tr>';
+                                html += '<tr><td>5</td><td>Bank Deposit GST</td><td>' + fmt(item.BankDepositGstReceived) + '</td></tr>';
                                 html += '<tr><td></td><td>Total GST Received</td><td>' + fmt(item.TotalGstReceived) + '</td></tr>';
                                 html += '<tr><td>1</td><td>Total Invoice Amount</td><td>' + fmt(item.TotalInvoiceAmount) + '</td></tr>';
                                 html += '<tr><td>2</td><td>Invoice GST Paid</td><td>' + fmt(item.InvoiceGstPaid) + '</td></tr>';
-                                html += '<tr><td>3</td><td>PDI GST Paid</td><td>' + fmt(item.PdiGstPaid) + '</td></tr>';
-                                html += '<tr><td>4</td><td>Other GST Paid</td><td>' + fmt(item.OtherGstPaid) + '</td></tr>';
+                                html += '<tr><td>3</td><td>Shell EFT Withdrawal</td><td>' + fmt(item.ShellEftWithdrawal) + '</td></tr>';
+                                html += '<tr><td>4</td><td>Shell EFT Withdrawal GST</td><td>' + fmt(item.BankWithdrawalGstPaid) + '</td></tr>';
                                 html += '<tr><td></td><td>Total GST Paid</td><td>' + fmt(item.TotalGstPaid) + '</td></tr>';
                                 html += '<tr><td></td><td>Total GST Payable</td><td>' + fmt(item.TotalGstPayable) + '</td></tr>';
                             });

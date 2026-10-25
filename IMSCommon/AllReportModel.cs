@@ -877,10 +877,22 @@ namespace IMSCommon
         public decimal OtherGstReceived { get; set; }
         public decimal TotalGstReceived { get; set; }
 
+        /// <summary>Received #3: SUM(BCredit) Shell EFT Deposit (Direct Deposit Accounts Payable).</summary>
+        public decimal ShellEftDeposit { get; set; }
+        /// <summary>Received #4: SUM(BCredit) Cash Deposit Night.</summary>
+        public decimal CashNightDeposit { get; set; }
+        /// <summary>Received #5: Bank deposit GST = (ShellEftDeposit + CashNightDeposit) / 105 * 5.</summary>
+        public decimal BankDepositGstReceived { get; set; }
+
         public decimal InvoiceGstPaid { get; set; }
         public decimal PdiGstPaid { get; set; }
         public decimal OtherGstPaid { get; set; }
         public decimal TotalGstPaid { get; set; }
+
+        /// <summary>Paid #3: SUM(BDebit) Shell EFT Withdrawal (Direct Debit Accounts Payable).</summary>
+        public decimal ShellEftWithdrawal { get; set; }
+        /// <summary>Paid #4: Bank withdrawal GST = ShellEftWithdrawal / 105 * 5.</summary>
+        public decimal BankWithdrawalGstPaid { get; set; }
 
         public decimal TotalGstPayable { get; set; }
 

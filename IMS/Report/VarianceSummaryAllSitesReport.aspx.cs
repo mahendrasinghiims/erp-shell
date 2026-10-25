@@ -43,7 +43,7 @@ namespace IMS.Report
             VarianceSummaryReport.EnsureReportProvider(report);
 
             List<SiteCommonModel> sites = report.GetSiteByCompanyId(companyId) ?? new List<SiteCommonModel>();
-            foreach (SiteCommonModel site in sites.OrderBy(s => s.SiteName))
+            foreach (SiteCommonModel site in sites.Where(s => s != null).OrderBy(s => s.SiteName ?? string.Empty))
             {
                 string siteCode = !string.IsNullOrWhiteSpace(site.SiteId)
                     ? site.SiteId
@@ -52,15 +52,22 @@ namespace IMS.Report
                     continue;
 
                 string siteName = site.SiteName ?? siteCode;
-                List<VarianceSummaryReportModel> siteRows =
-                    VarianceSummaryReport.BuildVarianceSummaryRowsForSite(siteCode, siteName, startDt, endDt);
-                if (siteRows != null && siteRows.Count > 0)
-                    rows.AddRange(siteRows);
+                try
+                {
+                    List<VarianceSummaryReportModel> siteRows =
+                        VarianceSummaryReport.BuildVarianceSummaryRowsForSite(siteCode, siteName, startDt, endDt);
+                    if (siteRows != null && siteRows.Count > 0)
+                        rows.AddRange(siteRows);
+                }
+                catch
+                {
+                    // Continue remaining sites if one site fails.
+                }
             }
 
             rows = rows
-                .OrderBy(r => ParseSortDate(r.StrDate))
-                .ThenBy(r => r.SiteName ?? string.Empty)
+                .OrderBy(r => r.SiteName ?? string.Empty)
+                .ThenBy(r => ParseSortDate(r.StrDate))
                 .ToList();
 
             return Serialize(rows);

@@ -254,23 +254,20 @@ namespace IMS.EOD
 
             model.TotalSales = source.Sum(x => x.TotalSales);
             model.SalesGstCollected = source.Sum(x => x.SalesGstCollected);
-            model.PdiGstCollectedReceived = source.Sum(x => x.PdiGstCollectedReceived);
-            model.OtherGstReceived = source.Sum(x => x.OtherGstReceived);
-            model.TotalGstReceived = source.Sum(x => x.TotalGstReceived);
+            model.ShellEftDeposit = source.Sum(x => x.ShellEftDeposit);
+            model.CashNightDeposit = source.Sum(x => x.CashNightDeposit);
+            model.BankDepositGstReceived = source.Sum(x => x.BankDepositGstReceived);
+            model.TotalGstReceived = model.SalesGstCollected + model.BankDepositGstReceived;
             model.TotalInvoiceAmount = source.Sum(x => x.TotalInvoiceAmount);
 
             decimal invoiceAdj = model.InvoiceGstAdjusted;
-            decimal pdiAdj = model.PdiGstAdjusted;
-            decimal otherAdj = model.OtherGstAdjusted;
 
             model.InvoiceGstPaid = source.Sum(x => x.InvoiceGstPaid) + invoiceAdj;
-            model.PdiGstPaid = source.Sum(x => x.PdiGstPaid) + pdiAdj;
-            model.OtherGstPaid = source.Sum(x => x.OtherGstPaid) + otherAdj;
+            model.ShellEftWithdrawal = source.Sum(x => x.ShellEftWithdrawal);
+            model.BankWithdrawalGstPaid = source.Sum(x => x.BankWithdrawalGstPaid);
             model.InvoiceGstAdjusted = invoiceAdj;
-            model.PdiGstAdjusted = pdiAdj;
-            model.OtherGstAdjusted = otherAdj;
-            model.Adjustment = invoiceAdj + pdiAdj + otherAdj;
-            model.TotalGstPaid = model.InvoiceGstPaid + model.PdiGstPaid + model.OtherGstPaid;
+            model.Adjustment = invoiceAdj;
+            model.TotalGstPaid = model.InvoiceGstPaid + model.BankWithdrawalGstPaid;
             // Total GST Paid (NetGstPayable) is editable on the form — keep posted/saved value
             if (preservedNetGstPaid != 0M)
                 model.NetGstPayable = preservedNetGstPaid;

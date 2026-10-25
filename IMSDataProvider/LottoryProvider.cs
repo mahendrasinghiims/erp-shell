@@ -239,7 +239,7 @@ namespace IMSDataProvider
                     PhysicalInventoryModel physicalInventoryModel = new PhysicalInventoryModel();
                     Tbl_PhysicalInventoryDetail tbl_physicalInventoryDetail = new Tbl_PhysicalInventoryDetail();
                     // Getting All Items List
-                    var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown(categoryId);
+                    var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown(categoryId) ?? new List<ItemModel>();
 
                     // Getting If Any Existing Voucher Is Saved
                     physicalInventoryModel = db.tbl_PhysicalInventory.Where(cc => DbFunctions.TruncateTime(cc.PhysicalInventoryDocDate) == voucherDt && cc.ItemCategoryID == categoryId && cc.SiteId == SiteCode && cc.StockPointID == (int)StockPointEnum.FrontOffice).ToList()
@@ -256,7 +256,7 @@ namespace IMSDataProvider
                                                                                               CreatedBy = 1,
                                                                                               InitiateComment = cc.InitiateComment,
                                                                                               IsApproved = cc.IsApproved ?? false,
-                                                                                              PhysicalInventoryVoucherDetailModelList = cc.Tbl_PhysicalInventoryDetail
+                                                                                              PhysicalInventoryVoucherDetailModelList = (cc.Tbl_PhysicalInventoryDetail ?? Enumerable.Empty<Tbl_PhysicalInventoryDetail>())
                                                                                               .Select(dd => new PhysicalInventoryDetailModel
                                                                                               {
                                                                                                   Pk_ItemId = dd.Pk_ItemId,
@@ -268,6 +268,10 @@ namespace IMSDataProvider
                     // Initializing With Default Values If No Voucher Found.!!
                     if (physicalInventoryModel == null)
                         physicalInventoryModel = new PhysicalInventoryModel();
+                    if (physicalInventoryModel.PhysicalInventoryVoucherDetailModelList == null)
+                        physicalInventoryModel.PhysicalInventoryVoucherDetailModelList = new List<PhysicalInventoryDetailModel>();
+                    if (physicalInventoryModel.PhysicalInventoryVoucherItemList == null)
+                        physicalInventoryModel.PhysicalInventoryVoucherItemList = new List<ItemModel>();
 
 
                     // Getting All Items With Existing Voucher Values, If Any.
@@ -338,7 +342,7 @@ namespace IMSDataProvider
                             {
                                 string sql = "EXEC [dbo].[usp_GetItemSoldQty] '" + voucherDt.ToString("yyyy-MM-dd") + "','" + mergedItemId + "','" + SiteCode + "'";
                                 DataTable dt = ERPDAL.ShowResult.FetchDataTable(sql);
-                                if (dt.Rows.Count > 0)
+                                if (dt != null && dt.Rows.Count > 0 && dt.Rows[0]["Quantity"] != DBNull.Value)
                                 {
                                     soldQuantity += Convert.ToDecimal(dt.Rows[0]["Quantity"]);
                                 }
@@ -387,9 +391,8 @@ namespace IMSDataProvider
 
                             string sql = "";
                             sql = "EXEC [dbo].[usp_GetItemSoldQty] '" + voucherDt.ToString("yyyy-MM-dd") + "','" + itemModel.Pk_ItemId + "','" + SiteCode + "'";
-                            DataTable dt = new DataTable();
-                            dt = ERPDAL.ShowResult.FetchDataTable(sql);
-                            if (dt.Rows.Count > 0)
+                            DataTable dt = ERPDAL.ShowResult.FetchDataTable(sql);
+                            if (dt != null && dt.Rows.Count > 0 && dt.Rows[0]["Quantity"] != DBNull.Value)
                             {
                                 itemModel.SoldQuantity = Convert.ToDecimal(dt.Rows[0]["Quantity"]);//Sold
                             }
@@ -430,12 +433,8 @@ namespace IMSDataProvider
                 {
                     PhysicalInventoryModel physicalInventoryModel = new PhysicalInventoryModel();
                     Tbl_PhysicalInventoryDetail tbl_physicalInventoryDetail = new Tbl_PhysicalInventoryDetail();
-                    if (physicalInventoryModel == null)
-                        physicalInventoryModel = new PhysicalInventoryModel();
                     // Getting All Items List
-                    var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown(categoryId);
-                    //for (DateTime voucherDt = fromDadate; voucherDt <= ToDate; voucherDt = voucherDt.AddDays(1))
-                    //{
+                    var itemList = new ProductItemProvider().GetItemListWithInventoryManagedForDropdown(categoryId) ?? new List<ItemModel>();
                     // Getting If Any Existing Voucher Is Saved
                     physicalInventoryModel = db.tbl_PhysicalInventory.Where(cc => DbFunctions.TruncateTime(cc.PhysicalInventoryDocDate) == voucherDt
                 && cc.ItemCategoryID == categoryId && cc.SiteId == SiteCode && cc.StockPointID == (int)StockPointEnum.Store).ToList()
@@ -451,8 +450,8 @@ namespace IMSDataProvider
                     CreatedDate = cc.CreatedDate,
                     CreatedBy = 1,
                     InitiateComment = cc.InitiateComment,
-                    IsApproved = Convert.ToBoolean(cc.IsApproved),
-                    PhysicalInventoryVoucherDetailModelList = cc.Tbl_PhysicalInventoryDetail
+                    IsApproved = cc.IsApproved ?? false,
+                    PhysicalInventoryVoucherDetailModelList = (cc.Tbl_PhysicalInventoryDetail ?? Enumerable.Empty<Tbl_PhysicalInventoryDetail>())
                                                                                           .Select(dd => new PhysicalInventoryDetailModel
                                                                                           {
                                                                                               Pk_ItemId = dd.Pk_ItemId,
@@ -460,6 +459,15 @@ namespace IMSDataProvider
                                                                                               ReturnQuantity = dd.ReturnQuantity,
                                                                                           }).ToList()
                 }).FirstOrDefault();
+
+                    // Initializing With Default Values If No Voucher Found.!!
+                    if (physicalInventoryModel == null)
+                        physicalInventoryModel = new PhysicalInventoryModel();
+                    if (physicalInventoryModel.PhysicalInventoryVoucherDetailModelList == null)
+                        physicalInventoryModel.PhysicalInventoryVoucherDetailModelList = new List<PhysicalInventoryDetailModel>();
+                    if (physicalInventoryModel.PhysicalInventoryVoucherItemList == null)
+                        physicalInventoryModel.PhysicalInventoryVoucherItemList = new List<ItemModel>();
+
                     foreach (var item in itemList)
                     {
                         ItemModel itemModel = new ItemModel();

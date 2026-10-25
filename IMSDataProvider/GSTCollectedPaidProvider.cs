@@ -30,10 +30,6 @@ namespace IMSDataProvider
                 const string sql = @"
 IF COL_LENGTH('dbo.tbl_GSTCollectedPaid', 'InvoiceGstAdjust') IS NULL
     ALTER TABLE dbo.tbl_GSTCollectedPaid ADD InvoiceGstAdjust DECIMAL(18, 2) NULL;
-IF COL_LENGTH('dbo.tbl_GSTCollectedPaid', 'PdiGstAdjust') IS NULL
-    ALTER TABLE dbo.tbl_GSTCollectedPaid ADD PdiGstAdjust DECIMAL(18, 2) NULL;
-IF COL_LENGTH('dbo.tbl_GSTCollectedPaid', 'OtherGstAdjust') IS NULL
-    ALTER TABLE dbo.tbl_GSTCollectedPaid ADD OtherGstAdjust DECIMAL(18, 2) NULL;
 IF COL_LENGTH('dbo.tbl_GSTCollectedPaid', 'TotalSales') IS NULL
     ALTER TABLE dbo.tbl_GSTCollectedPaid ADD TotalSales DECIMAL(18, 2) NULL;
 IF COL_LENGTH('dbo.tbl_GSTCollectedPaid', 'TotalInvoiceAmount') IS NULL
@@ -126,12 +122,13 @@ WHERE p.object_id = OBJECT_ID('dbo.spInsertUpdateGSTCollectedPaid');", cn))
                 AddSpParam(cmd, "@MonthName", model.MonthName ?? string.Empty);
                 AddSpParam(cmd, "@IsMonthly", model.IsMonthly);
                 AddSpParam(cmd, "@SalesGstCollected", model.SalesGstCollected);
-                AddSpParam(cmd, "@PdiGstCollectedReceived", model.PdiGstCollectedReceived);
-                AddSpParam(cmd, "@OtherGstReceived", model.OtherGstReceived);
+                AddSpParam(cmd, "@ShellEftDeposit", model.ShellEftDeposit);
+                AddSpParam(cmd, "@CashNightDeposit", model.CashNightDeposit);
+                AddSpParam(cmd, "@BankDepositGstReceived", model.BankDepositGstReceived);
                 AddSpParam(cmd, "@TotalGstReceived", model.TotalGstReceived);
                 AddSpParam(cmd, "@InvoiceGstPaid", model.InvoiceGstPaid);
-                AddSpParam(cmd, "@PdiGstPaid", model.PdiGstPaid);
-                AddSpParam(cmd, "@OtherGstPaid", model.OtherGstPaid);
+                AddSpParam(cmd, "@ShellEftWithdrawal", model.ShellEftWithdrawal);
+                AddSpParam(cmd, "@BankWithdrawalGstPaid", model.BankWithdrawalGstPaid);
                 AddSpParam(cmd, "@TotalGstPaid", model.TotalGstPaid);
                 AddSpParam(cmd, "@TotalGstPayable", model.TotalGstPayable);
                 AddSpParam(cmd, "@Adjustment", model.Adjustment);
@@ -140,8 +137,6 @@ WHERE p.object_id = OBJECT_ID('dbo.spInsertUpdateGSTCollectedPaid');", cn))
                 AddSpParam(cmd, "@InitiateBy", model.InitiateBy ?? string.Empty);
                 AddSpParam(cmd, "@Remarks", model.Remarks ?? string.Empty);
                 AddSpParam(cmd, "@InvoiceGstAdjust", model.InvoiceGstAdjusted);
-                AddSpParam(cmd, "@PdiGstAdjust", model.PdiGstAdjusted);
-                AddSpParam(cmd, "@OtherGstAdjust", model.OtherGstAdjusted);
                 AddSpParam(cmd, "@TotalSales", model.TotalSales);
                 AddSpParam(cmd, "@TotalInvoiceAmount", model.TotalInvoiceAmount);
                 AddSpParam(cmd, "@GstPaidDate", (object)model.GstPaidDate ?? DBNull.Value);
@@ -209,10 +204,10 @@ ORDER BY ID DESC;", cn))
             using (SqlCommand cmd = new SqlCommand(@"
 SELECT
     ID, CompanyName, SiteCode, FromDate, ToDate, MonthNo, MonthName, IsMonthly,
-    SalesGstCollected, PdiGstCollectedReceived, OtherGstReceived, TotalGstReceived,
-    InvoiceGstPaid, PdiGstPaid, OtherGstPaid, TotalGstPaid, TotalGstPayable,
+    SalesGstCollected, ShellEftDeposit, CashNightDeposit, BankDepositGstReceived, TotalGstReceived,
+    InvoiceGstPaid, ShellEftWithdrawal, BankWithdrawalGstPaid, TotalGstPaid, TotalGstPayable,
     Adjustment, NetGstPayable, IsSubmitted, InitiateBy, Remarks,
-    InvoiceGstAdjust, PdiGstAdjust, OtherGstAdjust, TotalSales, TotalInvoiceAmount, GstPaidDate
+    InvoiceGstAdjust, TotalSales, TotalInvoiceAmount, GstPaidDate
 FROM dbo.tbl_GSTCollectedPaid
 WHERE ID = @ID;", cn))
             {
@@ -232,8 +227,8 @@ WHERE ID = @ID;", cn))
                     using (SqlCommand fallback = new SqlCommand(@"
 SELECT
     ID, CompanyName, SiteCode, FromDate, ToDate, MonthNo, MonthName, IsMonthly,
-    SalesGstCollected, PdiGstCollectedReceived, OtherGstReceived, TotalGstReceived,
-    InvoiceGstPaid, PdiGstPaid, OtherGstPaid, TotalGstPaid, TotalGstPayable,
+    SalesGstCollected, ShellEftDeposit, CashNightDeposit, BankDepositGstReceived, TotalGstReceived,
+    InvoiceGstPaid, ShellEftWithdrawal, BankWithdrawalGstPaid, TotalGstPaid, TotalGstPayable,
     Adjustment, NetGstPayable, IsSubmitted, InitiateBy, Remarks
 FROM dbo.tbl_GSTCollectedPaid
 WHERE ID = @ID;", cn))
@@ -262,12 +257,13 @@ WHERE ID = @ID;", cn))
             model.MonthName = reader["MonthName"].ToString();
             model.IsMonthly = Convert.ToBoolean(reader["IsMonthly"]);
             model.SalesGstCollected = Convert.ToDecimal(reader["SalesGstCollected"]);
-            model.PdiGstCollectedReceived = Convert.ToDecimal(reader["PdiGstCollectedReceived"]);
-            model.OtherGstReceived = Convert.ToDecimal(reader["OtherGstReceived"]);
+            model.ShellEftDeposit = HasColumn(reader, "ShellEftDeposit") && reader["ShellEftDeposit"] != DBNull.Value ? Convert.ToDecimal(reader["ShellEftDeposit"]) : 0M;
+            model.CashNightDeposit = HasColumn(reader, "CashNightDeposit") && reader["CashNightDeposit"] != DBNull.Value ? Convert.ToDecimal(reader["CashNightDeposit"]) : 0M;
+            model.BankDepositGstReceived = HasColumn(reader, "BankDepositGstReceived") && reader["BankDepositGstReceived"] != DBNull.Value ? Convert.ToDecimal(reader["BankDepositGstReceived"]) : 0M;
             model.TotalGstReceived = Convert.ToDecimal(reader["TotalGstReceived"]);
             model.InvoiceGstPaid = Convert.ToDecimal(reader["InvoiceGstPaid"]);
-            model.PdiGstPaid = Convert.ToDecimal(reader["PdiGstPaid"]);
-            model.OtherGstPaid = Convert.ToDecimal(reader["OtherGstPaid"]);
+            model.ShellEftWithdrawal = HasColumn(reader, "ShellEftWithdrawal") && reader["ShellEftWithdrawal"] != DBNull.Value ? Convert.ToDecimal(reader["ShellEftWithdrawal"]) : 0M;
+            model.BankWithdrawalGstPaid = HasColumn(reader, "BankWithdrawalGstPaid") && reader["BankWithdrawalGstPaid"] != DBNull.Value ? Convert.ToDecimal(reader["BankWithdrawalGstPaid"]) : 0M;
             model.TotalGstPaid = Convert.ToDecimal(reader["TotalGstPaid"]);
             model.TotalGstPayable = Convert.ToDecimal(reader["TotalGstPayable"]);
             model.Adjustment = Convert.ToDecimal(reader["Adjustment"]);
@@ -277,10 +273,6 @@ WHERE ID = @ID;", cn))
             model.Remarks = reader["Remarks"].ToString();
             model.InvoiceGstAdjusted = HasColumn(reader, "InvoiceGstAdjust") && reader["InvoiceGstAdjust"] != DBNull.Value
                 ? Convert.ToDecimal(reader["InvoiceGstAdjust"]) : 0M;
-            model.PdiGstAdjusted = HasColumn(reader, "PdiGstAdjust") && reader["PdiGstAdjust"] != DBNull.Value
-                ? Convert.ToDecimal(reader["PdiGstAdjust"]) : 0M;
-            model.OtherGstAdjusted = HasColumn(reader, "OtherGstAdjust") && reader["OtherGstAdjust"] != DBNull.Value
-                ? Convert.ToDecimal(reader["OtherGstAdjust"]) : 0M;
             model.TotalSales = HasColumn(reader, "TotalSales") && reader["TotalSales"] != DBNull.Value
                 ? Convert.ToDecimal(reader["TotalSales"]) : 0M;
             model.TotalInvoiceAmount = HasColumn(reader, "TotalInvoiceAmount") && reader["TotalInvoiceAmount"] != DBNull.Value
@@ -306,20 +298,19 @@ WHERE ID = @ID;", cn))
 SELECT
     g.ID, g.CompanyName, g.SiteCode, g.FromDate, g.ToDate, g.MonthNo, g.MonthName, g.IsMonthly,
     ISNULL(g.SalesGstCollected, 0) AS SalesGstCollected,
-    ISNULL(g.PdiGstCollectedReceived, 0) AS PdiGstCollectedReceived,
-    ISNULL(g.OtherGstReceived, 0) AS OtherGstReceived,
+    ISNULL(g.ShellEftDeposit, 0) AS ShellEftDeposit,
+    ISNULL(g.CashNightDeposit, 0) AS CashNightDeposit,
+    ISNULL(g.BankDepositGstReceived, 0) AS BankDepositGstReceived,
     ISNULL(g.TotalGstReceived, 0) AS TotalGstReceived,
     ISNULL(g.InvoiceGstPaid, 0) AS InvoiceGstPaid,
-    ISNULL(g.PdiGstPaid, 0) AS PdiGstPaid,
-    ISNULL(g.OtherGstPaid, 0) AS OtherGstPaid,
+    ISNULL(g.ShellEftWithdrawal, 0) AS ShellEftWithdrawal,
+    ISNULL(g.BankWithdrawalGstPaid, 0) AS BankWithdrawalGstPaid,
     ISNULL(g.TotalGstPaid, 0) AS TotalGstPaid,
     ISNULL(g.TotalGstPayable, 0) AS TotalGstPayable,
     ISNULL(g.Adjustment, 0) AS Adjustment,
     ISNULL(g.NetGstPayable, 0) AS NetGstPayable,
     ISNULL(g.IsSubmitted, 0) AS IsSubmitted,
     ISNULL(g.InvoiceGstAdjust, 0) AS InvoiceGstAdjust,
-    ISNULL(g.PdiGstAdjust, 0) AS PdiGstAdjust,
-    ISNULL(g.OtherGstAdjust, 0) AS OtherGstAdjust,
     ISNULL(g.TotalSales, 0) AS TotalSales,
     ISNULL(g.TotalInvoiceAmount, 0) AS TotalInvoiceAmount,
     g.GstPaidDate,
@@ -337,12 +328,13 @@ ORDER BY g.FromDate DESC, g.ID DESC;";
 SELECT
     g.ID, g.CompanyName, g.SiteCode, g.FromDate, g.ToDate, g.MonthNo, g.MonthName, g.IsMonthly,
     ISNULL(g.SalesGstCollected, 0) AS SalesGstCollected,
-    ISNULL(g.PdiGstCollectedReceived, 0) AS PdiGstCollectedReceived,
-    ISNULL(g.OtherGstReceived, 0) AS OtherGstReceived,
+    ISNULL(g.ShellEftDeposit, 0) AS ShellEftDeposit,
+    ISNULL(g.CashNightDeposit, 0) AS CashNightDeposit,
+    ISNULL(g.BankDepositGstReceived, 0) AS BankDepositGstReceived,
     ISNULL(g.TotalGstReceived, 0) AS TotalGstReceived,
     ISNULL(g.InvoiceGstPaid, 0) AS InvoiceGstPaid,
-    ISNULL(g.PdiGstPaid, 0) AS PdiGstPaid,
-    ISNULL(g.OtherGstPaid, 0) AS OtherGstPaid,
+    ISNULL(g.ShellEftWithdrawal, 0) AS ShellEftWithdrawal,
+    ISNULL(g.BankWithdrawalGstPaid, 0) AS BankWithdrawalGstPaid,
     ISNULL(g.TotalGstPaid, 0) AS TotalGstPaid,
     ISNULL(g.TotalGstPayable, 0) AS TotalGstPayable,
     ISNULL(g.Adjustment, 0) AS Adjustment,
@@ -522,12 +514,13 @@ ORDER BY inv.InvoiceDate, inv.InvoiceNo;";
                 MonthName = reader["MonthName"] == DBNull.Value ? string.Empty : reader["MonthName"].ToString(),
                 IsMonthly = reader["IsMonthly"] != DBNull.Value && Convert.ToBoolean(reader["IsMonthly"]),
                 SalesGstCollected = Convert.ToDecimal(reader["SalesGstCollected"]),
-                PdiGstCollectedReceived = Convert.ToDecimal(reader["PdiGstCollectedReceived"]),
-                OtherGstReceived = Convert.ToDecimal(reader["OtherGstReceived"]),
+                ShellEftDeposit = HasColumn(reader, "ShellEftDeposit") && reader["ShellEftDeposit"] != DBNull.Value ? Convert.ToDecimal(reader["ShellEftDeposit"]) : 0M,
+                CashNightDeposit = HasColumn(reader, "CashNightDeposit") && reader["CashNightDeposit"] != DBNull.Value ? Convert.ToDecimal(reader["CashNightDeposit"]) : 0M,
+                BankDepositGstReceived = HasColumn(reader, "BankDepositGstReceived") && reader["BankDepositGstReceived"] != DBNull.Value ? Convert.ToDecimal(reader["BankDepositGstReceived"]) : 0M,
                 TotalGstReceived = Convert.ToDecimal(reader["TotalGstReceived"]),
                 InvoiceGstPaid = Convert.ToDecimal(reader["InvoiceGstPaid"]),
-                PdiGstPaid = Convert.ToDecimal(reader["PdiGstPaid"]),
-                OtherGstPaid = Convert.ToDecimal(reader["OtherGstPaid"]),
+                ShellEftWithdrawal = HasColumn(reader, "ShellEftWithdrawal") && reader["ShellEftWithdrawal"] != DBNull.Value ? Convert.ToDecimal(reader["ShellEftWithdrawal"]) : 0M,
+                BankWithdrawalGstPaid = HasColumn(reader, "BankWithdrawalGstPaid") && reader["BankWithdrawalGstPaid"] != DBNull.Value ? Convert.ToDecimal(reader["BankWithdrawalGstPaid"]) : 0M,
                 TotalGstPaid = Convert.ToDecimal(reader["TotalGstPaid"]),
                 TotalGstPayable = Convert.ToDecimal(reader["TotalGstPayable"]),
                 Adjustment = Convert.ToDecimal(reader["Adjustment"]),
@@ -539,10 +532,6 @@ ORDER BY inv.InvoiceDate, inv.InvoiceNo;";
                     ? Convert.ToInt32(reader["InvoiceCount"]) : 0,
                 InvoiceGstAdjusted = HasColumn(reader, "InvoiceGstAdjust") && reader["InvoiceGstAdjust"] != DBNull.Value
                     ? Convert.ToDecimal(reader["InvoiceGstAdjust"]) : 0M,
-                PdiGstAdjusted = HasColumn(reader, "PdiGstAdjust") && reader["PdiGstAdjust"] != DBNull.Value
-                    ? Convert.ToDecimal(reader["PdiGstAdjust"]) : 0M,
-                OtherGstAdjusted = HasColumn(reader, "OtherGstAdjust") && reader["OtherGstAdjust"] != DBNull.Value
-                    ? Convert.ToDecimal(reader["OtherGstAdjust"]) : 0M,
                 TotalSales = HasColumn(reader, "TotalSales") && reader["TotalSales"] != DBNull.Value
                     ? Convert.ToDecimal(reader["TotalSales"]) : 0M,
                 TotalInvoiceAmount = HasColumn(reader, "TotalInvoiceAmount") && reader["TotalInvoiceAmount"] != DBNull.Value

@@ -207,19 +207,25 @@
                                                 </tr>
                                                 <tr>
                                                     <td>3</td>
-                                                    <td>PDI Calculations - Total GST Collected and received</td>
+                                                    <td>Shell EFT Deposit<br /><small>SUM(BCredit) Direct Deposit Accounts Payable</small></td>
                                                     <td class="amount">
-                                                        <input type="text" class="form-control gst-db-value gst-received" id="txtPdiGstCollectedReceived" readonly="readonly" /></td>
+                                                        <input type="text" class="form-control gst-db-value gst-received" id="txtShellEftDeposit" readonly="readonly" /></td>
                                                 </tr>
                                                 <tr>
                                                     <td>4</td>
-                                                    <td>Other Gst received</td>
+                                                    <td>Cash Deposit Night<br /><small>SUM(BCredit) Deposit Night</small></td>
                                                     <td class="amount">
-                                                        <input type="text" class="form-control gst-db-value gst-received" id="txtOtherGstReceived" readonly="readonly" /></td>
+                                                        <input type="text" class="form-control gst-db-value gst-received" id="txtCashNightDeposit" readonly="readonly" /></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>Bank Deposit GST<br /><small>(3 + 4) / 105 × 5</small></td>
+                                                    <td class="amount">
+                                                        <input type="text" class="form-control gst-db-value gst-received" id="txtBankDepositGstReceived" readonly="readonly" /></td>
                                                 </tr>
                                                 <tr>
                                                     <td></td>
-                                                    <td><strong>Total GST Received (2+3+4)</strong></td>
+                                                    <td><strong>Total GST Received (2+5)</strong></td>
                                                     <td class="amount">
                                                         <input type="text" class="form-control" id="txtTotalGstReceived" readonly="readonly" /></td>
                                                 </tr>
@@ -254,23 +260,21 @@
                                                 </tr>
                                                 <tr>
                                                     <td>3</td>
-                                                    <td>PDI Calculations - Total GST PAID</td>
+                                                    <td>Shell EFT Withdrawal<br /><small>SUM(BDebit) Direct Debit Accounts Payable</small></td>
+                                                    <td class="amount"></td>
                                                     <td class="amount">
-                                                        <input type="text" class="form-control gst-adjust" id="txtPdiGstAdjustment" value="0.00" onkeyup="calculateTotals()" onchange="calculateTotals()" /></td>
-                                                    <td class="amount">
-                                                        <input type="text" class="form-control gst-db-value gst-paid" id="txtPdiGstPaid" readonly="readonly" /></td>
+                                                        <input type="text" class="form-control gst-db-value" id="txtShellEftWithdrawal" readonly="readonly" /></td>
                                                 </tr>
                                                 <tr>
                                                     <td>4</td>
-                                                    <td>Other Gst Paid</td>
+                                                    <td>Shell EFT Withdrawal GST<br /><small>3 / 105 &times; 5</small></td>
+                                                    <td class="amount"></td>
                                                     <td class="amount">
-                                                        <input type="text" class="form-control gst-adjust" id="txtOtherGstAdjustment" value="0.00" onkeyup="calculateTotals()" onchange="calculateTotals()" /></td>
-                                                    <td class="amount">
-                                                        <input type="text" class="form-control gst-db-value gst-paid" id="txtOtherGstPaid" readonly="readonly" /></td>
+                                                        <input type="text" class="form-control gst-db-value" id="txtBankWithdrawalGstPaid" readonly="readonly" /></td>
                                                 </tr>
                                                 <tr>
                                                     <td></td>
-                                                    <td><strong>Total Gst Paid (2+3+4)</strong></td>
+                                                    <td><strong>Total Gst Paid (2+4)</strong></td>
                                                     <td class="amount">
                                                         <input type="text" class="form-control" id="txtTotalGstAdjustment" readonly="readonly" /></td>
                                                     <td class="amount">
@@ -299,8 +303,6 @@
                                 </div>
                                 <input type="hidden" id="txtAdjustment" value="0" />
                                 <input type="hidden" id="hdInvoiceGstPaidBase" value="0" />
-                                <input type="hidden" id="hdPdiGstPaidBase" value="0" />
-                                <input type="hidden" id="hdOtherGstPaidBase" value="0" />
 
                                 <p class="gst-note">GST Paid = Database GST Paid + Adjustment. Changing any adjustment recalculates totals.</p>
                                 <p class="gst-note">Note: All invoices entered as per date selection and all those invoices should be marked as GST PAID to Govt (Reconcile Status = Reconcile).</p>

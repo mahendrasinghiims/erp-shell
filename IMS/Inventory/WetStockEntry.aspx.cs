@@ -76,10 +76,7 @@ namespace IMS.Inventory
                     return;
                 }
             }
-            else
-            {
-                ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Record Not Found !');", true);
-            }
+            
         }
         protected void btnAdd_Click(object sender, EventArgs e)
         {
@@ -202,6 +199,13 @@ namespace IMS.Inventory
                 gvWetStock.DataSource = dt;
                 gvWetStock.DataBind();
             }
+        }
+
+
+        protected void gvWetStock_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvWetStock.PageIndex = e.NewPageIndex;
+            BindWetStock();
         }
     }
 }

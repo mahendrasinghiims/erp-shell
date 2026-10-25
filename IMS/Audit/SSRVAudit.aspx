@@ -15,17 +15,32 @@
                 <div class="box box-primary">
                     <!-- /.box-header -->
                     <div class="box-body">
-                        <br />
-                        <br />
-                        <br />
-                        <asp:Panel ID="pCS" runat="server" class="form-control" Style="height: 1060px;">
+                        <div class="col-md-12" style="margin-bottom: 12px;">
+                            <div class="col-md-3">
+                                <asp:Label ID="lblDateFrom" runat="server" Text="Date From"></asp:Label>
+                                <asp:TextBox ID="txtDateFrom" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off" placeholder="dd-MMM-yyyy"></asp:TextBox>
+                            </div>
+                            <div class="col-md-3">
+                                <asp:Label ID="lblDateTo" runat="server" Text="Date To"></asp:Label>
+                                <asp:TextBox ID="txtToDate" Width="200px" runat="server" ClientIDMode="Static" autocomplete="off" placeholder="dd-MMM-yyyy"></asp:TextBox>
+                            </div>
+                            <div class="col-md-4" style="padding-top: 18px;">
+                                <asp:Button ID="btnApply" runat="server" CssClass="btn btn-primary" Text="Apply" CausesValidation="false" OnClick="btnApply_Click" />
+                                <asp:Button ID="btnReset" runat="server" CssClass="btn btn-default" Text="Reset" CausesValidation="false" OnClick="btnReset_Click" Style="margin-left: 8px;" />
+                            </div>
+                            <div class="col-md-12">
+                                <asp:Label ID="lblFilterMsg" runat="server" Font-Bold="true"></asp:Label>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <asp:Panel ID="pCS" runat="server" EnableViewState="false" class="form-control" Style="height: 1060px;">
                             <div class="col-md-6">
                                 <div class="col-md-12" style="text-align: center;">
                                     <span><b>Cash Payout</b></span>
                                 </div>
                                 <div class="col-md-12">
                                     <asp:Panel ID="pCS3" runat="server" class="form-control" Style="height: 330px; overflow: auto;">
-                                        <asp:GridView ID="gvCS3" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvCS3" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>
@@ -57,7 +72,7 @@
                                 </div>
                                 <div class="col-md-12">
                                     <asp:Panel ID="pCS2" runat="server" class="form-control" Style="height: 259px; overflow: auto;">
-                                        <asp:GridView ID="gvCS2" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvCS2" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>
@@ -90,7 +105,7 @@
                                 </div>
                                 <div class="col-md-12">
                                     <asp:Panel ID="pnlMiscDocument" runat="server" class="form-control" Style="height: 200px; overflow: auto;">
-                                        <asp:GridView ID="gvMiscDocument" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvMiscDocument" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>
@@ -122,7 +137,7 @@
                                 </div>
                                 <div class="col-md-12">
                                     <asp:Panel ID="pnlInvoiceList" runat="server" class="form-control" Style="height: 150px; overflow: auto;">
-                                        <asp:GridView ID="gvInvoiceList" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvInvoiceList" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>
@@ -158,7 +173,7 @@
 
                                 <div class="col-md-12">
                                     <asp:Panel ID="pnlPysicalInventory" runat="server" class="form-control" Style="height: 330px; overflow: auto;">
-                                        <asp:GridView ID="gvPhysicalInventory" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvPhysicalInventory" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>
@@ -193,7 +208,7 @@
                                 </div>
                                 <div class="col-md-12">
                                     <asp:Panel ID="pnlOtherInventory" runat="server" class="form-control" Style="height: 200px; overflow: auto;">
-                                        <asp:GridView ID="gvOtherInventory" runat="server" AutoGenerateColumns="false" CssClass="table-bordered">
+                                        <asp:GridView ID="gvOtherInventory" runat="server" AutoGenerateColumns="false" CssClass="table-bordered" EmptyDataText="No records for this date range." ShowHeaderWhenEmpty="true">
                                             <RowStyle Height="35" />
                                             <HeaderStyle Height="40" />
                                             <Columns>

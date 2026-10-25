@@ -68,7 +68,7 @@
                             <div class="col-md-12">
                                 <asp:GridView ID="gvWetStock" runat="server" AutoGenerateColumns="false" ShowFooter="true"
                                     class="table table-bordered" ShowHeader="true"
-                                    OnRowCommand="gvWetStock_RowCommand">
+                                    OnRowCommand="gvWetStock_RowCommand" AllowPaging="True" OnPageIndexChanging="gvWetStock_PageIndexChanging">
                                     <Columns>
                                         <asp:TemplateField HeaderText="SNo">
                                             <ItemTemplate>

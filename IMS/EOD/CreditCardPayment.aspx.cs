@@ -38,17 +38,17 @@ namespace IMS.EOD
         {
             if (Request.QueryString["SId"] != null && Request.QueryString["VId"] != null)
             {
-                dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate FROM [tbl_CrCardPay] WHERE [SNO]='" + Request.QueryString["VId"] + "' AND SiteId='" + Request.QueryString["SId"] + "' ORDER BY [CreateDt]");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
+                dtPayment = Query.ShowResult.FetchDataTable("SELECT [SNo],[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],[Particular],[InvNo],[CreateDt],[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate FROM [tbl_CrCardPay] WHERE [SNO]='" + Request.QueryString["VId"] + "' AND SiteId='" + Request.QueryString["SId"] + "' ORDER BY cp.VoucherDate DESC");//("EXEC usp_DeleteInvoice " + ddlVendor.SelectedValue + "");
             }
             else
             {
                 if (ddlVendor.SelectedIndex > 0)
                 {
-                    dtPayment = Query.ShowResult.FetchDataTable("SELECT Cp.[SNo],cp.[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],cp.[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],cp.Particular,[InvNo],cp.CreateDt,[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate,cm.Particular  as CreditCardName FROM [tbl_CrCardPay] cp Inner join CreditcardMaster cm ON cp.CrCard=cm.CrCardNo WHERE cp.CrCard='"+ddlVendor.SelectedValue+"' ORDER BY cp.CreateDt");
+                    dtPayment = Query.ShowResult.FetchDataTable("SELECT Cp.[SNo],cp.[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],cp.[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],cp.Particular,[InvNo],cp.CreateDt,[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate,cm.Particular  as CreditCardName FROM [tbl_CrCardPay] cp Inner join CreditcardMaster cm ON cp.CrCard=cm.CrCardNo WHERE cp.CrCard='"+ddlVendor.SelectedValue+ "' ORDER BY cp.VoucherDate DESC");
                 }
                 else
                 {
-                    dtPayment = Query.ShowResult.FetchDataTable("SELECT Cp.[SNo],cp.[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],cp.[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],cp.Particular,[InvNo],cp.CreateDt,[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate,cm.Particular  as CreditCardName FROM [tbl_CrCardPay] cp Inner join CreditcardMaster cm ON cp.CrCard=cm.CrCardNo ORDER BY cp.CreateDt");
+                    dtPayment = Query.ShowResult.FetchDataTable("SELECT Cp.[SNo],cp.[SiteId],[VoucherNo],CONVERT(VARCHAR(20),[VoucherDate],106) AS [VoucherDate],cp.[Bank],[CrCard],[ChequeNo],CONVERT(VARCHAR(20),[ChequeDate],106) AS [ChequeDate],[Amount],cp.Particular,[InvNo],cp.CreateDt,[EXPLink],[ReconcileStatus],StatementFrom,StatementTo,StatementBalance,AdvancePayment,DueDate,cm.Particular  as CreditCardName FROM [tbl_CrCardPay] cp Inner join CreditcardMaster cm ON cp.CrCard=cm.CrCardNo ORDER BY cp.VoucherDate DESC");
                 }
                 gvVendor.DataSource = dtPayment;
                 gvVendor.DataBind();

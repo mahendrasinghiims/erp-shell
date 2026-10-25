@@ -185,15 +185,14 @@ function clearEntryForm(message) {
     populateFromReport({
         TotalSales: 0,
         SalesGstCollected: 0,
-        PdiGstCollectedReceived: 0,
-        OtherGstReceived: 0,
+        ShellEftDeposit: 0,
+        CashNightDeposit: 0,
+        BankDepositGstReceived: 0,
         TotalInvoiceAmount: 0,
         InvoiceGstPaid: 0,
-        PdiGstPaid: 0,
-        OtherGstPaid: 0,
+        ShellEftWithdrawal: 0,
+        BankWithdrawalGstPaid: 0,
         InvoiceGstAdjusted: 0,
-        PdiGstAdjusted: 0,
-        OtherGstAdjusted: 0,
         NetGstPayable: 0,
         TotalGstPaid: 0
     });
@@ -253,27 +252,29 @@ function sumReportItems(items) {
     var agg = {
         TotalSales: 0,
         SalesGstCollected: 0,
-        PdiGstCollectedReceived: 0,
-        OtherGstReceived: 0,
+        ShellEftDeposit: 0,
+        CashNightDeposit: 0,
+        BankDepositGstReceived: 0,
         TotalInvoiceAmount: 0,
         InvoiceGstPaid: 0,
-        PdiGstPaid: 0,
-        OtherGstPaid: 0
+        ShellEftWithdrawal: 0,
+        BankWithdrawalGstPaid: 0
     };
 
     $.each(items, function (i, item) {
         agg.TotalSales += num(item.TotalSales);
         agg.SalesGstCollected += num(item.SalesGstCollected);
-        agg.PdiGstCollectedReceived += num(item.PdiGstCollectedReceived);
-        agg.OtherGstReceived += num(item.OtherGstReceived);
+        agg.ShellEftDeposit += num(item.ShellEftDeposit);
+        agg.CashNightDeposit += num(item.CashNightDeposit);
+        agg.BankDepositGstReceived += num(item.BankDepositGstReceived);
         agg.TotalInvoiceAmount += num(item.TotalInvoiceAmount);
         agg.InvoiceGstPaid += num(item.InvoiceGstPaid);
-        agg.PdiGstPaid += num(item.PdiGstPaid);
-        agg.OtherGstPaid += num(item.OtherGstPaid);
+        agg.ShellEftWithdrawal += num(item.ShellEftWithdrawal);
+        agg.BankWithdrawalGstPaid += num(item.BankWithdrawalGstPaid);
     });
 
-    agg.TotalGstReceived = agg.SalesGstCollected + agg.PdiGstCollectedReceived + agg.OtherGstReceived;
-    agg.TotalGstPaid = agg.InvoiceGstPaid + agg.PdiGstPaid + agg.OtherGstPaid;
+    agg.TotalGstReceived = agg.SalesGstCollected + agg.BankDepositGstReceived;
+    agg.TotalGstPaid = agg.InvoiceGstPaid + agg.BankWithdrawalGstPaid;
     agg.TotalGstPayable = agg.TotalGstReceived - agg.TotalGstPaid;
     return agg;
 }
@@ -295,27 +296,22 @@ function aggregateReportData(data) {
 function populateFromReport(item) {
     item = item || {};
     var invoiceAdj = num(item.InvoiceGstAdjusted);
-    var pdiAdj = num(item.PdiGstAdjusted);
-    var otherAdj = num(item.OtherGstAdjusted);
 
     // Saved entries store final paid (= base + adj). Fresh report rows have adj = 0.
     var invoiceBase = num(item.InvoiceGstPaid) - invoiceAdj;
-    var pdiBase = num(item.PdiGstPaid) - pdiAdj;
-    var otherBase = num(item.OtherGstPaid) - otherAdj;
 
     $('#txtTotalSales').val(fmt(item.TotalSales));
     $('#txtSalesGstCollected').val(fmt(item.SalesGstCollected));
-    $('#txtPdiGstCollectedReceived').val(fmt(item.PdiGstCollectedReceived));
-    $('#txtOtherGstReceived').val(fmt(item.OtherGstReceived));
+    $('#txtShellEftDeposit').val(fmt(item.ShellEftDeposit));
+    $('#txtCashNightDeposit').val(fmt(item.CashNightDeposit));
+    $('#txtBankDepositGstReceived').val(fmt(item.BankDepositGstReceived));
     $('#txtTotalInvoiceAmount').val(fmt(item.TotalInvoiceAmount));
+    $('#txtShellEftWithdrawal').val(fmt(item.ShellEftWithdrawal));
+    $('#txtBankWithdrawalGstPaid').val(fmt(item.BankWithdrawalGstPaid));
 
     $('#hdInvoiceGstPaidBase').val(fmt(invoiceBase));
-    $('#hdPdiGstPaidBase').val(fmt(pdiBase));
-    $('#hdOtherGstPaidBase').val(fmt(otherBase));
 
     $('#txtInvoiceGstAdjustment').val(fmt(invoiceAdj));
-    $('#txtPdiGstAdjustment').val(fmt(pdiAdj));
-    $('#txtOtherGstAdjustment').val(fmt(otherAdj));
 
     var paidDate = item.StrGstPaidDate || '';
     if (!paidDate && !$('#txtGstPaidDate').val()) {
@@ -342,23 +338,19 @@ function mergeSavedWithLiveReport(saved, reportItem) {
     saved = saved || {};
     var live = reportItem || {};
     var invoiceAdj = num(saved.InvoiceGstAdjusted);
-    var pdiAdj = num(saved.PdiGstAdjusted);
-    var otherAdj = num(saved.OtherGstAdjusted);
 
     var liveInvoiceBase = num(live.InvoiceGstPaid);
-    var livePdiBase = num(live.PdiGstPaid);
-    var liveOtherBase = num(live.OtherGstPaid);
+    var liveBankWithdrawalGst = num(live.BankWithdrawalGstPaid);
     var liveHasData =
-        liveInvoiceBase !== 0 || livePdiBase !== 0 || liveOtherBase !== 0 ||
+        liveInvoiceBase !== 0 || liveBankWithdrawalGst !== 0 ||
         num(live.TotalSales) !== 0 || num(live.SalesGstCollected) !== 0 ||
-        num(live.PdiGstCollectedReceived) !== 0 || num(live.TotalInvoiceAmount) !== 0 ||
-        num(live.TotalGstPaid) !== 0;
+        num(live.ShellEftDeposit) !== 0 || num(live.BankDepositGstReceived) !== 0 ||
+        num(live.TotalInvoiceAmount) !== 0 || num(live.ShellEftWithdrawal) !== 0;
 
-    // Saved paid fields are already base + adjustment
+    // Saved InvoiceGstPaid is already base + adjustment
     var invoicePaid = liveHasData ? (liveInvoiceBase + invoiceAdj) : num(saved.InvoiceGstPaid);
-    var pdiPaid = liveHasData ? (livePdiBase + pdiAdj) : num(saved.PdiGstPaid);
-    var otherPaid = liveHasData ? (liveOtherBase + otherAdj) : num(saved.OtherGstPaid);
-    var lineTotalPaid = invoicePaid + pdiPaid + otherPaid;
+    var bankWithdrawalGst = liveHasData ? liveBankWithdrawalGst : num(saved.BankWithdrawalGstPaid);
+    var lineTotalPaid = invoicePaid + bankWithdrawalGst;
     var savedNet = (saved.NetGstPayable !== undefined && saved.NetGstPayable !== null)
         ? num(saved.NetGstPayable)
         : num(saved.TotalGstPaid);
@@ -366,17 +358,16 @@ function mergeSavedWithLiveReport(saved, reportItem) {
     return {
         TotalSales: liveHasData ? live.TotalSales : saved.TotalSales,
         SalesGstCollected: liveHasData ? live.SalesGstCollected : saved.SalesGstCollected,
-        PdiGstCollectedReceived: liveHasData ? live.PdiGstCollectedReceived : saved.PdiGstCollectedReceived,
-        OtherGstReceived: liveHasData ? live.OtherGstReceived : saved.OtherGstReceived,
+        ShellEftDeposit: liveHasData ? live.ShellEftDeposit : saved.ShellEftDeposit,
+        CashNightDeposit: liveHasData ? live.CashNightDeposit : saved.CashNightDeposit,
+        BankDepositGstReceived: liveHasData ? live.BankDepositGstReceived : saved.BankDepositGstReceived,
         TotalInvoiceAmount: liveHasData ? live.TotalInvoiceAmount : saved.TotalInvoiceAmount,
         InvoiceGstPaid: invoicePaid,
-        PdiGstPaid: pdiPaid,
-        OtherGstPaid: otherPaid,
+        ShellEftWithdrawal: liveHasData ? live.ShellEftWithdrawal : saved.ShellEftWithdrawal,
+        BankWithdrawalGstPaid: bankWithdrawalGst,
         TotalGstPaid: lineTotalPaid,
         NetGstPayable: savedNet || lineTotalPaid,
         InvoiceGstAdjusted: invoiceAdj,
-        PdiGstAdjusted: pdiAdj,
-        OtherGstAdjusted: otherAdj,
         Remarks: saved.Remarks || '',
         StrGstPaidDate: saved.StrGstPaidDate || ''
     };
@@ -389,8 +380,7 @@ function onNetGstPayableChanged() {
 
 function refreshPayableFromNetPaid() {
     var totalReceived = num($('#txtSalesGstCollected').val())
-        + num($('#txtPdiGstCollectedReceived').val())
-        + num($('#txtOtherGstReceived').val());
+        + num($('#txtBankDepositGstReceived').val());
     var netPaid = num($('#txtNetGstPayable').val());
     $('#txtTotalGstReceived').val(fmt(totalReceived));
     $('#txtTotalGstPayable').val(fmt(totalReceived - netPaid));
@@ -399,25 +389,16 @@ function refreshPayableFromNetPaid() {
 function calculateTotals(options) {
     options = options || {};
     var invoiceBase = num($('#hdInvoiceGstPaidBase').val());
-    var pdiBase = num($('#hdPdiGstPaidBase').val());
-    var otherBase = num($('#hdOtherGstPaidBase').val());
-
     var invoiceAdj = num($('#txtInvoiceGstAdjustment').val());
-    var pdiAdj = num($('#txtPdiGstAdjustment').val());
-    var otherAdj = num($('#txtOtherGstAdjustment').val());
-
     var invoicePaid = invoiceBase + invoiceAdj;
-    var pdiPaid = pdiBase + pdiAdj;
-    var otherPaid = otherBase + otherAdj;
-    var totalAdjustment = invoiceAdj + pdiAdj + otherAdj;
-    var totalPaid = invoicePaid + pdiPaid + otherPaid;
+
+    var bankWithdrawalGst = num($('#txtBankWithdrawalGstPaid').val());
+    var totalPaid = invoicePaid + bankWithdrawalGst;
 
     $('#txtInvoiceGstPaid').val(fmt(invoicePaid));
-    $('#txtPdiGstPaid').val(fmt(pdiPaid));
-    $('#txtOtherGstPaid').val(fmt(otherPaid));
-    $('#txtTotalGstAdjustment').val(fmt(totalAdjustment));
+    $('#txtTotalGstAdjustment').val(fmt(invoiceAdj));
     $('#txtTotalGstPaid').val(fmt(totalPaid));
-    $('#txtAdjustment').val(fmt(totalAdjustment));
+    $('#txtAdjustment').val(fmt(invoiceAdj));
 
     // Editable Total GST Paid: auto-sync from line total unless user/saved override
     if (options.syncNetPaid || !$('#txtNetGstPayable').data('userEdited')) {
@@ -603,19 +584,18 @@ function saveRecord() {
         MonthName: $('#ddlMonth option:selected').text(),
         IsMonthly: $('#chkToggle').is(':checked'),
         SalesGstCollected: num($('#txtSalesGstCollected').val()),
-        PdiGstCollectedReceived: num($('#txtPdiGstCollectedReceived').val()),
-        OtherGstReceived: num($('#txtOtherGstReceived').val()),
+        ShellEftDeposit: num($('#txtShellEftDeposit').val()),
+        CashNightDeposit: num($('#txtCashNightDeposit').val()),
+        BankDepositGstReceived: num($('#txtBankDepositGstReceived').val()),
         TotalGstReceived: num($('#txtTotalGstReceived').val()),
         TotalSales: num($('#txtTotalSales').val()),
         TotalInvoiceAmount: num($('#txtTotalInvoiceAmount').val()),
         InvoiceGstPaid: num($('#txtInvoiceGstPaid').val()),
-        PdiGstPaid: num($('#txtPdiGstPaid').val()),
-        OtherGstPaid: num($('#txtOtherGstPaid').val()),
+        ShellEftWithdrawal: num($('#txtShellEftWithdrawal').val()),
+        BankWithdrawalGstPaid: num($('#txtBankWithdrawalGstPaid').val()),
         TotalGstPaid: num($('#txtTotalGstPaid').val()),
         TotalGstPayable: num($('#txtTotalGstPayable').val()),
         InvoiceGstAdjusted: num($('#txtInvoiceGstAdjustment').val()),
-        PdiGstAdjusted: num($('#txtPdiGstAdjustment').val()),
-        OtherGstAdjusted: num($('#txtOtherGstAdjustment').val()),
         Adjustment: num($('#txtTotalGstAdjustment').val()),
         NetGstPayable: num($('#txtNetGstPayable').val()),
         GstPaidDate: gstPaidDate,
