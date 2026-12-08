@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IMS.Helpers;
+using System;
 using System.Text;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,9 @@ namespace IMS.Controls
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (BlockLaterAuditDate())
+                return;
+           
 
             //if (Session["Datetime"] != null)
             //{
@@ -70,7 +74,7 @@ namespace IMS.Controls
                                 {
                                     if (rw["Parent_component_id"].ToString().Trim() == "315")
                                     {
-                                        objstr.Append("<li class=\"treeview\"><a href=\"#\"><i class=\"no-date-check fa fa-dashboard\"></i><span>" + rw["COMPONENT_NAME"].ToString() + "</span><span class=\"pull-right-container\"><i class=\"fa fa-angle-left pull-right\"></i></span></a><ul class=\"treeview-menu\">");//                    <li class=\"header\">" + rw["COMPONENT_NAME"].ToString() + "</li>
+                                        objstr.Append("<li class=\"treeview\"><a class='no-date-check ' href=\"#\"><i class=\"fa fa-dashboard\"></i><span>" + rw["COMPONENT_NAME"].ToString() + "</span><span class=\"pull-right-container\"><i class=\"fa fa-angle-left pull-right\"></i></span></a><ul class=\"treeview-menu\">");//                    <li class=\"header\">" + rw["COMPONENT_NAME"].ToString() + "</li>
                                         if (Session["stype"] != null)
                                         {
                                             subhdr = Query.ShowResult.FetchDataTable("SELECT A.[Parent_component_id],A.[COMPONENT_ID],B.[COMPONENT_NAME],B.[DEFAULT_VIEW],B.[LEVEL] FROM ROLE_PRIVILEGE A LEFT OUTER JOIN COMPONENT B ON A.[Parent_component_id]=B.[PARENT_COMPONENT_ID] AND A.[COMPONENT_ID]=B.[COMPONENT_ID] WHERE A.[ROLE_ID]='" + Session["stype"].ToString() + "' AND A.[Parent_component_id]='" + rw["Parent_component_id"].ToString() + "' AND B.CompId='" + Session["VId"].ToString() + "' and (b.SiteCode IS NULL OR B.SiteCode='" + Session["SId"].ToString() + "')  ORDER BY B.[ORDER_BY]");
@@ -87,7 +91,7 @@ namespace IMS.Controls
                                                         //objstr.Append("<hr/>");
                                                         _lbl = rw2["LEVEL"].ToString();
                                                     }
-                                                    objstr.Append("<li><a href=\"" + rw2["DEFAULT_VIEW"].ToString() + "\"><i class=\" no-date-check fa fa-dashboard\"></i> <span>" + rw2["COMPONENT_NAME"].ToString() + "</span></a></li>");
+                                                    objstr.Append("<li><a class='no-date-check' href=\"" + rw2["DEFAULT_VIEW"].ToString() + "\"><i class=\"no-date-check fa fa-dashboard\"></i> <span>" + rw2["COMPONENT_NAME"].ToString() + "</span></a></li>");
                                                 }
 
                                             }
@@ -157,6 +161,36 @@ namespace IMS.Controls
             }
 
         }
+        private bool BlockLaterAuditDate()
+        {
+            if (!AuditDateGate.IsEnabled || Session["mRoleID"] == null || Session["mRoleID"].ToString().Trim() != "3" || Session["SId"] == null)
+                return false;
+
+            string path = Request.Path ?? "";
+            if (path.IndexOf("/Audit/", StringComparison.OrdinalIgnoreCase) < 0)
+                return false;
+            if (path.IndexOf("SSRVAudit.aspx", StringComparison.OrdinalIgnoreCase) >= 0 || path.IndexOf("DeoAudit.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+
+            DateTime auditDate;
+            if (!AuditDateGate.TryParseAuditDate(Request.QueryString["Date"], out auditDate))
+                return false;
+
+            DateTime pending;
+            bool known;
+            bool hasPending = AuditDateGate.TryReadRemembered(Session["SId"].ToString(), out pending, out known);
+            if (!known)
+                hasPending = AuditDateGate.TryGetEarliestPending(Session["SId"].ToString(), out pending);
+            if (!hasPending || auditDate.Date <= AuditDateGate.AllowedThrough(pending))
+                return false;
+
+            string list = Session["AuditType"] != null && string.Equals(Session["AuditType"].ToString(), "deo", StringComparison.OrdinalIgnoreCase)
+                ? "~/Audit/DeoAudit.aspx"
+                : "~/Audit/SSRVAudit.aspx";
+            Response.Redirect(list);
+            return true;
+        }       
+
         protected void lnkLogout_Click(object sender, EventArgs e)
         {
             try

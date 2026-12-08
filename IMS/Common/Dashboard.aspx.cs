@@ -1,4 +1,5 @@
 ﻿using Data_Access;
+using IMS.Helpers;
 using IMSCommon;
 using IMSDataProvider;
 using Microsoft.Practices.EnterpriseLibrary.Data.Sql;
@@ -9,6 +10,8 @@ using System.Linq;
 using System.Web.UI;
 using PayrollDataAccess;
 using System.Configuration;
+using System.Globalization;
+
 namespace IMS.Common
 {
     public partial class Dashboard : System.Web.UI.Page
@@ -25,6 +28,8 @@ namespace IMS.Common
         decimal ConsolidateId = 0M;
         CommonModel model = new CommonModel();
         private int workflowcount;
+        private DateTime earliestPendingDeoDate;
+        private static readonly DateTime DeoPendingFrom = new DateTime(2026, 1, 1);
         protected void Page_Load(object sender, EventArgs e)
         {
             db = new SqlDatabase(System.Configuration.ConfigurationManager.ConnectionStrings["SwiftIMS"].ToString());
@@ -115,6 +120,14 @@ namespace IMS.Common
                                 dvDEOLastSalesEntry.Style["display"] = "inline-block";
                                 dvDEOSalesEntry.Style["display"] = "inline-block";
                                 dvDEOLastSalesEntry.Visible = dvDEOSalesEntry.Visible = txtDEOLastEntryDate.Visible = txtDEOEntryDate.Visible = true;
+                                string openDate = Session["DEODt"] == null ? txtDEOEntryDate.Text : Session["DEODt"].ToString();
+                                if (BlocksNewDeoDate(openDate))
+                                {
+                                    Session["DEODt"] = null;
+                                    txtDEOEntryDate.Text = "";
+                                    string pendingOn = earliestPendingDeoDate == DateTime.MinValue ? "01-Jan-2026" : earliestPendingDeoDate.ToString("dd-MMM-yyyy");
+                                    ScriptManager.RegisterStartupScript(this, this.GetType(), "deoPendingDate", "alert('DEO entries are still pending. The earliest pending date is " + pendingOn + ". Complete that date before starting a later date.');", true);
+                                }
                                 DEODateBind();
                                 if (!string.IsNullOrWhiteSpace(txtDEOLastEntryDate.Text))
                                     _StrSessionEntryDate = txtDEOLastEntryDate.Text;
@@ -315,14 +328,56 @@ namespace IMS.Common
         }
         void BindPaperStatus()
         {
-            sql = "";
-            sql = "EXEC [dbo].[usp_GetAuditPaperStatusList] '" + Session["SId"].ToString() + "','" + DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd") + "','" + DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") + "'";
-            DataTable dt = Query.ShowResult.FetchDataTable(sql);
-            if (dt.Rows.Count > 0)
+            if (Session["SId"] == null)
+                return;
+
+            DataTable full = AuditDateGate.GetPaperWorkAuditStatus(Session["SId"].ToString());
+            DateTime pending;
+            if (AuditDateGate.TryGetEarliestPending(full, out pending))
             {
-                gvPaperStatus.DataSource = dt;
-                gvPaperStatus.DataBind();
+                ViewState["EarliestPendingAudit"] = pending.ToString("yyyy-MM-dd");
+                AuditDateGate.Remember(Session["SId"].ToString(), pending);
             }
+            else
+            {
+                ViewState["EarliestPendingAudit"] = "";
+                AuditDateGate.Remember(Session["SId"].ToString(), null);
+            }
+
+            DataTable dt = AuditDateGate.Last30Days(full);
+            gvPaperStatus.DataSource = dt;
+            gvPaperStatus.DataBind();
+
+            //DateTime pendingDeo;
+            //if (AuditDateGate.TryGetEarliestPendingDeo(Session["SId"].ToString(), out pendingDeo))
+            //    hdnDeoCutoff.Value = pendingDeo.ToString("dd-MMM-yyyy");
+            //else
+            //    hdnDeoCutoff.Value = "";
+        }
+
+        protected void gvPaperStatus_RowDataBound(object sender, System.Web.UI.WebControls.GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType != System.Web.UI.WebControls.DataControlRowType.DataRow)
+                return;
+
+            DataRowView row = e.Row.DataItem as DataRowView;
+            if (row == null || !row.Row.Table.Columns.Contains("TransactionDate"))
+                return;
+
+            string earliest = Convert.ToString(ViewState["EarliestPendingAudit"]);
+            DateTime rowDate;
+            DateTime pendingDate;
+            if (string.IsNullOrEmpty(earliest))
+                return;
+            if (!AuditDateGate.TryParseAuditDate(Convert.ToString(row["TransactionDate"]), out rowDate))
+                return;
+            if (!AuditDateGate.TryParseAuditDate(earliest, out pendingDate))
+                return;
+            if (rowDate.Date != pendingDate.Date)
+                return;
+
+            e.Row.BackColor = System.Drawing.Color.FromArgb(255, 243, 205);
+            e.Row.ToolTip = AuditDateGate.PendingMessage(pendingDate);
         }
         void BindReturnedBankDrop()
         {
@@ -1189,10 +1244,21 @@ namespace IMS.Common
         {
             if (txtDEOEntryDate.Text.Trim() != "")
             {
+                if (BlocksNewDeoDate(txtDEOEntryDate.Text.Trim()))
+                {
+                    txtDEOEntryDate.Text = "";
+                    Session["DEODt"] = null;
+                    string pendingOn = earliestPendingDeoDate == DateTime.MinValue ? "01-Jan-2026" : earliestPendingDeoDate.ToString("dd-MMM-yyyy");
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('DEO entries are still pending. The earliest pending date is " + pendingOn + ". Complete that date before starting a later date.');", true);
+                    return;
+                }
                 if (Convert.ToInt32(hdnwork.Value) > 0)
                 {
                     txtDEOEntryDate.Text = "";
-                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please clear the pending workflows and then process the data for the next date.');", true);
+                    Session["DEODt"] = null;
+                    string pendingOn = earliestPendingDeoDate == DateTime.MinValue ? "01-Jan-2026" : earliestPendingDeoDate.ToString("dd-MMM-yyyy");
+                    //ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('Please clear the pending workflows and then process the data for the next date.');", true);
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "alert", "alert('DEO entries are still pending. The earliest pending date is " + pendingOn + ". Complete that date before starting a later date.');", true);
                     return;
                 }
                 txtDEOEntryDate.BorderColor = System.Drawing.Color.DimGray;
@@ -1437,6 +1503,101 @@ namespace IMS.Common
             }
 
         }
+        private static bool SequentialDeoEntryCheckEnabled
+        {
+            get
+            {
+                string value = ConfigurationManager.AppSettings["SequentialDeoEntryCheck"];
+                if (string.IsNullOrWhiteSpace(value))
+                    return true;
+                value = value.Trim();
+                if (string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) || value == "0")
+                    return false;
+                if (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1")
+                    return true;
+                return true;
+            }
+        }
+
+        private bool HasOpenDeoEntry(out DateTime earliestPending)
+        {
+            earliestPending = DateTime.MinValue;
+            if (Session["SId"] == null)
+                return false;
+
+            string siteId = Session["SId"].ToString().Replace("'", "''");
+            string pendingSql = @"
+DECLARE @from date = '" + DeoPendingFrom.ToString("yyyy-MM-dd") + @"';
+DECLARE @to date = '" + DateTime.Today.ToString("yyyy-MM-dd") + @"';
+DECLARE @site varchar(50) = '" + siteId + @"';
+;WITH work AS (
+    SELECT CAST(SaleDate AS date) AS SaleDate
+    FROM tbl_CStore WITH (NOLOCK)
+    WHERE SiteId = @site AND CAST(SaleDate AS date) BETWEEN @from AND @to
+    UNION
+    SELECT CAST(SaleDate AS date)
+    FROM tbl_ConsolidateFile WITH (NOLOCK)
+    WHERE SiteId = @site AND CAST(SaleDate AS date) BETWEEN @from AND @to
+),
+pending AS (
+    SELECT w.SaleDate
+    FROM work w
+    WHERE NOT EXISTS (
+        SELECT 1 FROM tbl_CStore p WITH (NOLOCK)
+        WHERE p.SiteId = @site AND CAST(p.SaleDocDate AS date) = w.SaleDate
+    )
+)
+SELECT MIN(SaleDate) AS EarliestPending FROM pending";
+
+            DataTable status = Query.ShowResult.FetchDataTable(pendingSql);
+            if (status == null || status.Rows.Count == 0 || !status.Columns.Contains("EarliestPending"))
+                return false;
+
+            DateTime parsed;
+            if (status.Rows[0]["EarliestPending"] == DBNull.Value || !TryParseEntryDate(Convert.ToString(status.Rows[0]["EarliestPending"]), out parsed))
+                return false;
+
+            earliestPending = parsed.Date;
+            return true;
+        }
+
+        private bool BlocksNewDeoDate(string selectedText)
+        {
+            if (!SequentialDeoEntryCheckEnabled)
+            {
+                if (hdnwork != null)
+                    hdnwork.Value = "0";
+                if (hdnDeoCutoff != null)
+                    hdnDeoCutoff.Value = "";
+                return false;
+            }
+
+            DateTime earliestPending;
+            bool pending = HasOpenDeoEntry(out earliestPending);
+            earliestPendingDeoDate = earliestPending;
+            if (hdnwork != null)
+                hdnwork.Value = pending ? "1" : "0";
+            if (hdnDeoCutoff != null)
+                hdnDeoCutoff.Value = pending ? earliestPending.ToString("dd-MMM-yyyy") : "";
+            if (!pending)
+                return false;
+
+            DateTime selected;
+            if (!TryParseEntryDate(selectedText, out selected))
+                return false;
+            return selected.Date > earliestPending.Date;
+        }
+
+        private static bool TryParseEntryDate(string text, out DateTime date)
+        {
+            date = DateTime.MinValue;
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+            text = text.Trim();
+            return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out date)
+                || DateTime.TryParse(text, out date);
+        }
+
         void DEODateBind()
         {
             if (Session["mRoleID"].ToString().Trim() == "1")
@@ -1457,10 +1618,10 @@ namespace IMS.Common
                             txtDEOEntryDate.BorderColor = System.Drawing.Color.DimGray;
                         }
 
-                        if (dtDEOEnty.Rows[0]["LastUpdatedDate"].ToString().Trim() != "")
-                            txtDEOLastEntryDate.Text = Convert.ToDateTime(dtDEOEnty.Rows[0]["LastUpdatedDate"].ToString()).ToString("dd-MMM-yyyy");
-                        else
-                            txtDEOLastEntryDate.Text = "";
+                        //if (dtDEOEnty.Rows[0]["LastUpdatedDate"].ToString().Trim() != "")
+                        //    txtDEOLastEntryDate.Text = Convert.ToDateTime(dtDEOEnty.Rows[0]["LastUpdatedDate"].ToString()).ToString("dd-MMM-yyyy");
+                        //else
+                        //    txtDEOLastEntryDate.Text = "";
                         DataTable dtFind = Query.ShowResult.FetchDataTable("SELECT SaleDocId FROM [tbl_CStore] WHERE CompId='" + Session["VId"].ToString() + "' AND [SiteId]='" + Session["SId"].ToString() + "' AND [InitiateBy]='" + Session["EId"].ToString() + "' AND [SaleDate]='" + txtdate.Text + "'");
                         if (dtFind != null)
                         {

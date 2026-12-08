@@ -72,6 +72,7 @@ namespace Data_Access
                 DataTable dt = new DataTable();
                 try
                 {
+                    cmd.CommandTimeout = 360; // 6 minutes
                     con.Open();
                     da.Fill(dt);
                 }

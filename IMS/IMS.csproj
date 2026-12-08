@@ -945,6 +945,8 @@
     <Content Include="Audit\DeoAudit.aspx" />
     <Content Include="Audit\EntryForm.aspx" />
     <Content Include="Audit\NewAuditCashPayout.aspx" />
+    <Content Include="Audit\BulkPhysicalInventoryApprove.aspx" />
+    <Content Include="Audit\BulkDEOAuditApprove.aspx" />
     <Content Include="Audit\SSRVAudit.aspx" />
     <Content Include="bin\AjaxControlToolkit.dll" />
     <Content Include="bin\DocumentFormat.OpenXml.dll" />
@@ -2467,6 +2469,20 @@
     <Compile Include="Audit\NewAuditCashPayout.aspx.designer.cs">
       <DependentUpon>NewAuditCashPayout.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Audit\BulkPhysicalInventoryApprove.aspx.cs">
+      <DependentUpon>BulkPhysicalInventoryApprove.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\BulkPhysicalInventoryApprove.aspx.designer.cs">
+      <DependentUpon>BulkPhysicalInventoryApprove.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\BulkDEOAuditApprove.aspx.cs">
+      <DependentUpon>BulkDEOAuditApprove.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\BulkDEOAuditApprove.aspx.designer.cs">
+      <DependentUpon>BulkDEOAuditApprove.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Audit\SSRVAudit.aspx.cs">
       <DependentUpon>SSRVAudit.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -3174,6 +3190,7 @@
     <Compile Include="error.aspx.designer.cs">
       <DependentUpon>error.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Helper\AuditDateGate.cs" />
     <Compile Include="Helper\CommonFunctions.cs" />
     <Compile Include="Helper\Logger.cs" />
     <Compile Include="Helper\ScreenMessage.cs" />

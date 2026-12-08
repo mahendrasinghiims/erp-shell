@@ -15,7 +15,7 @@
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item active">Credit Card Attachement Details</li>
                 </ol>
-                <a class="link-dark" href="CreditCardVoucher.aspx">BACK</a>
+                <a class="link-dark" href="<%= BackUrl() %>">BACK</a>
                 <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-outline-danger btn-sm" OnClick="lnkLogout_Click">
                     Logout
                 </asp:LinkButton>

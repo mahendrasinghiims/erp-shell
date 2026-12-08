@@ -169,6 +169,8 @@
                                 <br />
                                 <div class="col-md-12" style="text-align: center;">
                                     <span><b>Physical Inventory</b></span>
+                                    &nbsp;&nbsp;
+                                    <%--<a href="BulkPhysicalInventoryApprove.aspx" class="btn btn-warning btn-sm">Bulk Approve</a>--%>
                                 </div>
 
                                 <div class="col-md-12">

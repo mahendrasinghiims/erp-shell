@@ -33,6 +33,7 @@
                         <li class="breadcrumb-item active">Credit Card Payment Through Bank</li>
                     </ol>
                     <a href="CreditCardVoucher.aspx" class="btn btn-outline-danger btn-sm">RESET</a>
+                    <a href="../Report/CreditCardVoucherReport.aspx" class="btn btn-outline-primary btn-sm">Report</a>
                     <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-outline-danger btn-sm"
                         OnClick="lnkLogout_Click">
                         Logout
@@ -274,7 +275,7 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Upload File">
                                 <ItemTemplate>
-                                    <a href='<%#"CreditCardUploadFile.aspx?SNO=" + Eval("SNo") %>'
+                                    <a href='<%#"CreditCardUploadFile.aspx?SNO=" + Eval("SNo") + "&page=" + (gvCrCard.PageIndex + 1) %>'
                                         class="btn btn-sm btn-info text-white">Upload
                                     </a>
                                 </ItemTemplate>

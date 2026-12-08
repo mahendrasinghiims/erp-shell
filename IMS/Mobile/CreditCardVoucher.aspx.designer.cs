@@ -112,7 +112,7 @@ namespace IMS.Mobile
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtPST;
-        
+
         /// <summary>
         /// txtTip control.
         /// </summary>
@@ -179,26 +179,46 @@ namespace IMS.Mobile
         /// <summary>
         /// txtFilterTransDate control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtFilterTransDate;
 
         /// <summary>
         /// txtFilterAmount control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtFilterAmount;
 
         /// <summary>
         /// txtFilterTotalAmount control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtFilterTotalAmount;
 
         /// <summary>
         /// btnFilter control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnFilter;
 
         /// <summary>
         /// btnClearFilter control.
         /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnClearFilter;
 
         /// <summary>

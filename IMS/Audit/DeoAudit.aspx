@@ -27,6 +27,7 @@
                             <div class="col-md-4" style="padding-top: 18px;">
                                 <asp:Button ID="btnApply" runat="server" CssClass="btn btn-primary" Text="Apply" CausesValidation="false" OnClick="btnApply_Click" />
                                 <asp:Button ID="btnReset" runat="server" CssClass="btn btn-default" Text="Reset" CausesValidation="false" OnClick="btnReset_Click" Style="margin-left: 8px;" />
+                                <a href="BulkDEOAuditApprove.aspx" class="btn btn-warning btn-sm" style="margin-left: 8px;">Bulk Approve</a>
                             </div>
                             <div class="col-md-12">
                                 <asp:Label ID="lblFilterMsg" runat="server" Font-Bold="true"></asp:Label>

@@ -25,7 +25,7 @@ namespace IMS.Mobile
                 }
                 else
                 {
-                    Response.Redirect("CreditCardVoucher.aspx");
+                    Response.Redirect(BackUrl());
                 }
             }
         }
@@ -97,6 +97,19 @@ namespace IMS.Mobile
                 lblInvalidUser.ForeColor = System.Drawing.Color.Red;
                 lblInvalidUser.Text = "Error: " + ex.Message;
             }
+        }
+
+        protected string BackUrl()
+        {
+            int pageNumber;
+            if (!int.TryParse(Request.QueryString["page"], out pageNumber) || pageNumber < 1)
+            {
+                if (Session["CreditCardVoucherPage"] != null)
+                    int.TryParse(Session["CreditCardVoucherPage"].ToString(), out pageNumber);
+            }
+            if (pageNumber < 1)
+                pageNumber = 1;
+            return "CreditCardVoucher.aspx?page=" + pageNumber;
         }
 
         private void BindGrid()

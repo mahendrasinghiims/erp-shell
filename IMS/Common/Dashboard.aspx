@@ -4,7 +4,8 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <asp:HiddenField ID="hdnwork" runat="server" />
+    <asp:HiddenField ID="hdnwork" runat="server" Value="0" />
+    <asp:HiddenField ID="hdnDeoCutoff" runat="server" Value="" />
     <script src="../Scripts/jquery.min2.1.1.js" type="text/javascript"></script>
     <div class="content-wrapper" style="height: 2000px;">
         <div class="box-header with-border">
@@ -165,7 +166,7 @@
                             <!-- /.box-header -->
                             <div class="box-body">
                                 <div class="table-responsive" style="height: 150px; overflow: scroll;">
-                                    <asp:GridView ID="gvPaperStatus" ShowHeaderWhenEmpty="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped">
+                                    <asp:GridView ID="gvPaperStatus" ShowHeaderWhenEmpty="true" runat="server" AutoGenerateColumns="false" CssClass="table table-bordered table-striped" OnRowDataBound="gvPaperStatus_RowDataBound">
                                         <Columns>
                                             <asp:TemplateField HeaderText="SNo">
                                                 <ItemTemplate>
@@ -1884,12 +1885,51 @@
                 });
             }
 
+            function parseEntryDate(value) {
+                if (!value) return null;
+                var text = value.trim();
+                var months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+                var match = text.match(/^(\d{1,2})[-\/]([A-Za-z]{3})[-\/](\d{4})$/);
+                if (match && months[match[2].toLowerCase()] !== undefined)
+                    return new Date(parseInt(match[3], 10), months[match[2].toLowerCase()], parseInt(match[1], 10));
+                var parsed = new Date(text);
+                return isNaN(parsed.getTime()) ? null : parsed;
+            }
+
+            function restrictNextDateWhilePending(entryBox, lastBox) {
+                if (!entryBox) return;
+                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
+                clickableElements.forEach(function (element) {
+                    if (element.classList.contains('no-date-check') ||
+                        element.closest('#<%= gvReturnPhysicalInventory.ClientID %>') ||
+                        element.id === entryBox.id) {
+                        return;
+                    }
+                    element.addEventListener("click", function (event) {
+                        const entered = parseEntryDate(entryBox.value);
+                        const cutoff = lastBox ? parseEntryDate(lastBox.value) : null;
+                        if (!cutoff || !entered)
+                            return;
+                        entered.setHours(0, 0, 0, 0);
+                        const limit = cutoff || new Date();
+                        limit.setHours(0, 0, 0, 0);
+                        if (entered > limit) {
+                            event.preventDefault();
+                            var pendingText = cutoff ? cutoff.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }).replace(/ /g, "-") : "the earliest pending date";
+                            alert("DEO entries are still pending. The earliest pending date is " + pendingText + ". Complete that date before starting a later date.");
+                            return false;
+                        }
+                    });
+                });
+            }
+
             if (role === "1") {
                 const txtLastDate = document.getElementById('<%= txtDEOEntryDate.ClientID %>');
-            attachValidation(txtLastDate);
-        }
-        else if (role === "2") {
-            const txtLastDate = document.getElementById('<%= txtdate.ClientID %>');
+                attachValidation(txtLastDate);
+                
+            }
+            else if (role === "2") {
+                const txtLastDate = document.getElementById('<%= txtdate.ClientID %>');
                 attachValidation(txtLastDate);
             }
             else if (role === "3") {
@@ -1897,106 +1937,5 @@
             }
         });
     </script>
-    <%-- <script type="text/javascript">
-        document.addEventListener("DOMContentLoaded", function () {
-            var role = '<%= Session["mRoleID"].ToString() %>'
-            if (role === "1") {
-                const txtLastDate = document.getElementById('<%= txtDEOEntryDate.ClientID %>');
-
-                function isValidDate(dateString) {
-                    // Check for different valid date formats
-                    const datePattern = /^\d{2}-[A-Za-z]{3}-\d{4}$/; // Example: 30-Dec-2024
-                    if (datePattern.test(dateString)) {
-                        // Parse the date using the specified format
-                        const date = new Date(dateString);
-                        return !isNaN(date.getTime());
-                    }
-
-                    // Additional validation for other formats like YYYY-MM-DD or MM/DD/YYYY
-                    const standardDatePattern = /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/;
-                    if (standardDatePattern.test(dateString)) {
-                        const date = new Date(dateString);
-                        return !isNaN(date.getTime());
-                    }
-
-                    // If none of the patterns match, return false
-                    return false;
-                }
-
-                function validateDateInput(event) {
-                    const dateValue = txtLastDate.value.trim();
-
-                    if (!dateValue) {
-                        alert("Please enter a date before proceeding.");
-                        event.preventDefault(); // Prevent the default action
-                        return false;
-                    }
-
-                    if (!isValidDate(dateValue)) {
-                        alert("Please enter a valid date in the format DD-MMM-YYYY, YYYY-MM-DD, or MM/DD/YYYY.");
-                        event.preventDefault(); // Prevent the default action
-                        return false;
-                    }
-
-                    // If date is valid, allow the action
-                    return true;
-                }
-
-                // Attach the validation to all buttons and links
-                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
-                clickableElements.forEach(function (element) {
-                    element.addEventListener("click", validateDateInput);
-                });
-            }
-
-            else if (role === "2") {
-                const txtLastDate = document.getElementById('<%= txtdate.ClientID %>');
-                function isValidDate(dateString) {
-                    // Check for different valid date formats
-                    const datePattern = /^\d{2}-[A-Za-z]{3}-\d{4}$/; // Example: 30-Dec-2024
-                    if (datePattern.test(dateString)) {
-                        // Parse the date using the specified format
-                        const date = new Date(dateString);
-                        return !isNaN(date.getTime());
-                    }
-
-                    // Additional validation for other formats like YYYY-MM-DD or MM/DD/YYYY
-                    const standardDatePattern = /^\d{4}-\d{2}-\d{2}$|^\d{2}\/\d{2}\/\d{4}$/;
-                    if (standardDatePattern.test(dateString)) {
-                        const date = new Date(dateString);
-                        return !isNaN(date.getTime());
-                    }
-
-                    // If none of the patterns match, return false
-                    return false;
-                }
-
-                function validateDateInput(event) {
-                    const dateValue = txtLastDate.value.trim();
-
-                    if (!dateValue) {
-                        alert("Please enter a date before proceeding.");
-                        event.preventDefault(); // Prevent the default action
-                        return false;
-                    }
-
-                    if (!isValidDate(dateValue)) {
-                        alert("Please enter a valid date in the format DD-MMM-YYYY, YYYY-MM-DD, or MM/DD/YYYY.");
-                        event.preventDefault(); // Prevent the default action
-                        return false;
-                    }
-
-                    // If date is valid, allow the action
-                    return true;
-                }
-
-                // Attach the validation to all buttons and links
-                const clickableElements = document.querySelectorAll('a, button, input[type="button"], input[type="submit"]');
-                clickableElements.forEach(function (element) {
-                    element.addEventListener("click", validateDateInput);
-                });
-            }
-            else { }
-        });
-    </script>--%>
+    
 </asp:Content>

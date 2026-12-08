@@ -223,6 +223,7 @@ namespace IMS.EOD
         protected void btnSearch_Click(object sender, EventArgs e)
         {
             BindGridview();
+            BindLastUplodedGridview();
         }
         protected void btnClear_Click(object sender, EventArgs e)
         {
@@ -813,6 +814,28 @@ namespace IMS.EOD
             public string BCheque { get; set; }
             public string VendorDesc { get; set; }
             public string CustomerRefNo { get; set; }
+        }
+
+        private void BindLastUplodedGridview()
+        {
+            string CS = ConfigurationManager.ConnectionStrings["SwiftIMSPark"].ConnectionString;
+            using (SqlConnection con = new SqlConnection(CS))
+            {
+                SqlCommand cmd;
+                cmd = new SqlCommand("sp_GetLastuplodedCreditCardData", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                string[] typeCard = ddlType.SelectedValue.Split('_');
+                typeCard[0] = typeCard[0].ToString().Replace("CIB", "CIBC").Replace("WAL", "Wallmart");
+                cmd.Parameters.AddWithValue("@TYPE_NAME", SqlDbType.VarChar).Value = typeCard[0].ToString().Trim();
+                cmd.Parameters.AddWithValue("@FromDate", SqlDbType.VarChar).Value = txtDate.Text.Trim();
+                cmd.Parameters.AddWithValue("@ToDate", SqlDbType.VarChar).Value = txtToDate.Text.Trim();
+                cmd.Parameters.AddWithValue("@SiteId", SqlDbType.VarChar).Value = "0";
+                cmd.Parameters.AddWithValue("@CreditCardNo", SqlDbType.VarChar).Value = ddlType.SelectedValue;
+                con.Open();
+                gvLastUploded.DataSource = cmd.ExecuteReader();
+                gvLastUploded.DataBind();
+                con.Close();
+            }
         }
 
     }

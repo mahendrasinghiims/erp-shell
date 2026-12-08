@@ -42,12 +42,16 @@ namespace IMS.Mobile
                     ddlCrCard.Items.Insert(0, new ListItem("---Select---", "0"));
                     Query.FillDDNon(ddlVendor, "EXEC usp_getlocalvendor '0'", "VendorName", "VendorCode");
                     ddlVendor.Items.Insert(0, new ListItem("---Select---", "0"));
+                    RestorePageIndex();
                     if (Session["creditcard"] != null)
                     {
                         ddlCrCard.SelectedValue = Session["creditcard"].ToString();
                         ddlCrCard_SelectedIndexChanged(null, null);
                     }
-                    BindGridview();
+                    else
+                    {
+                        BindGridview();
+                    }
                 }
                 else
                 {
@@ -79,17 +83,38 @@ namespace IMS.Mobile
             {
                 gvCrCard.DataSource = dtCard;
                 gvCrCard.DataBind();
-
+                if (gvCrCard.PageCount > 0 && gvCrCard.PageIndex >= gvCrCard.PageCount)
+                {
+                    gvCrCard.PageIndex = gvCrCard.PageCount - 1;
+                    gvCrCard.DataSource = dtCard;
+                    gvCrCard.DataBind();
+                }
             }
             else
             {
                 gvCrCard.DataSource = gvCrCard.EmptyDataText;
                 gvCrCard.DataBind();
             }
+            Session["CreditCardVoucherPage"] = gvCrCard.PageIndex + 1;
+        }
+
+        private void RestorePageIndex()
+        {
+            int pageNumber = 1;
+            if (Request.QueryString["page"] != null)
+                int.TryParse(Request.QueryString["page"], out pageNumber);
+            else if (Session["CreditCardVoucherPage"] != null)
+                int.TryParse(Session["CreditCardVoucherPage"].ToString(), out pageNumber);
+            if (pageNumber < 1)
+                pageNumber = 1;
+            gvCrCard.PageIndex = pageNumber - 1;
+            Session["CreditCardVoucherPage"] = pageNumber;
         }
 
         protected void btnFilter_Click(object sender, EventArgs e)
         {
+            gvCrCard.PageIndex = 0;
+            Session["CreditCardVoucherPage"] = 1;
             BindGridview();
         }
 
@@ -98,6 +123,8 @@ namespace IMS.Mobile
             txtFilterTransDate.Text = string.Empty;
             txtFilterAmount.Text = string.Empty;
             txtFilterTotalAmount.Text = string.Empty;
+            gvCrCard.PageIndex = 0;
+            Session["CreditCardVoucherPage"] = 1;
             BindGridview();
         }
 
@@ -150,7 +177,6 @@ namespace IMS.Mobile
                 txtCrCardNo.Text = "";
             }
         }
-
         protected void txtTransAmount_TextChanged(object sender, EventArgs e)
         {
             double transAmt = 0;
@@ -251,6 +277,7 @@ namespace IMS.Mobile
         protected void gvCrCard_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvCrCard.PageIndex = e.NewPageIndex;
+            Session["CreditCardVoucherPage"] = e.NewPageIndex + 1;
             BindGridview();
         }
         protected void gvCrCard_RowDataBound(object sender, GridViewRowEventArgs e)
@@ -279,7 +306,7 @@ namespace IMS.Mobile
 
                 if (lnkDocument != null)
                 {
-                    lnkDocument.NavigateUrl = "CreditCardUploadFile.aspx?SNO=" + sno;
+                    lnkDocument.NavigateUrl = "CreditCardUploadFile.aspx?SNO=" + sno + "&page=" + (gvCrCard.PageIndex + 1);
                     if (documentUploaded)
                     {
                         lnkDocument.Text = "View Document";
